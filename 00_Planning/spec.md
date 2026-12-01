@@ -111,3 +111,55 @@ Keep match state, build rules, cannon controls, physics, and rendering sufficien
 - Cannon position is fixed; angle and power are adjustable.
 - Tower defeat uses the half-height threshold and two-second settle period described above.
 - Final visual style and asset requirements.
+
+# Validation plan
+
+Test values use the proposed defaults in this specification. Tuning values such as starter-tower dimensions and physics constants must remain fixed within a test run.
+
+## Test cases
+
+1. **Start a match with blank names**
+   - Exact inputs: Start Game with both name fields set to `""`.
+   - Expected output: A match starts, Player 1 is active, the build phase is displayed, and both players receive a 1,000-point budget. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same design and material set.
+
+2. **Buy and place valid structural pieces**
+   - Exact inputs: Select wood and place one piece at grid `(1, 1)` in Player 1's build area, then select brick and place one piece at `(1, 2)`, and finally select steel and place one piece at `(1, 3)`.
+   - Expected output: All three pieces appear at the requested grid coordinates and connect to the ground or the existing tower. Remaining budget is 460 points (`1000 - 100 - 180 - 260`). No pieces are placed beyond the build-area boundary.
+
+3. **Reject an overlap and preserve state**
+   - Exact inputs: Place wood at `(2, 1)`, then attempt to place brick at the same `(2, 1)` coordinate.
+   - Expected output: The first piece remains the only piece at `(2, 1)`; budget remains reduced by only 100 points; the second placement produces clear feedback; and no brick purchase is charged.
+
+4. **Reject purchases outside the budget**
+   - Exact inputs: Set the active player's remaining budget to `100` points, select brick, and attempt to place it at grid `(1, 1)` in the active player's build area.
+   - Expected output: No piece is added, the budget remains `100` points, and clear feedback states that brick costs `180` points and exceeds the remaining budget.
+
+5. **Fire once and advance the turn**
+   - Exact inputs: End building with Player 1 active, set angle to `45` degrees and power to `50` percent, press `Fire` once, wait for the shot and tower physics to settle, then press `Fire` during the resulting simulation/result state.
+   - Expected output: Exactly one cannonball is created and fired; no trajectory preview is displayed; while flight and settling occur, build and fire inputs are disabled; after Player 1's first shot settles, the active player changes to Player 2 and its build phase starts. The second `Fire` attempt before that next turn changes no state.
+
+## Property checks
+
+- Placement invariants hold after every action: all pieces are inside their player's build area, no two pieces occupy the same grid cell, every piece is grounded or supported by an existing piece, and a successful purchase charges exactly its material cost.
+- Budget invariants hold: remaining budget is always between 0 and 1,000; a successful placement changes it only by the selected material cost; failed placements and overlap, boundary, support, or purchase checks change it by 0.
+- Unspent budget never carries into the next build phase, and both players receive 1,000 points at the start of every build phase.
+- Turn invariants hold: each turn contains build then fire in that order, only the active player can place or fire, and a completed fire phase advances to the opponent.
+- Only one cannonball can exist for one fire phase; a second `Fire` action is ignored or disabled until the next turn.
+- There is no trajectory preview at any point before firing.
+- Physics determinism holds: identical starting state, angle, power, and random-seed-free conditions produce the same settled damage and tower state.
+- Win-condition invariants hold: defeat requires the highest supported piece to remain below half of the starting height for two continuous seconds after the physics settles; a simultaneous defeat of both towers produces a draw.
+- Restart and rematch reset names, budget, active player, phase, tower state, cannon settings, shot count, and physics state.
+
+## Edge cases
+
+- Both names are blank, one name is blank, or names contain leading/trailing whitespace.
+- A placement is attempted at every edge of the build area and immediately outside it.
+- A build uses wood, brick, and steel in every valid supported combination until the remaining budget is 0.
+- A placement is attempted with 0 remaining points.
+- A tower has no supported structural piece.
+- One tower reaches the defeat threshold but not the two-second settle period.
+- Both towers reach the defeat threshold after the same shot.
+- Restart is selected during flight, settling, or after a result while a two-second defeat timer is pending.
+- Fire is attempted during build, and build input is attempted during fire or simulation.
+- Angle and power are entered at the minimum and maximum boundaries: 20/70 degrees and 0/100 percent.
+- The application is loaded and played with network access disabled.

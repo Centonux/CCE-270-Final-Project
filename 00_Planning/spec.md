@@ -165,6 +165,6 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - The application is loaded and played with network access disabled.
 
 # Team Workflow
-Zachariah:
-Nathan:
-Sebastian:
+Zachariah: build tower building feature. check cannon firing
+Nathan: build cannon firing feature. check points/money
+Sebastian: build points/money feature. check tower building

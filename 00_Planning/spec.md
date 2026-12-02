@@ -165,6 +165,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - The application is loaded and played with network access disabled.
 
 # Team Workflow
-Zachariah: build tower building feature. check cannon firing
-Nathan: build cannon firing feature. check points/money
-Sebastian: build points/money feature. check tower building
+- Zachariah: build tower building feature. check cannon firing
+- Nathan: build cannon firing feature. check points/money
+- Sebastian: build points/money feature. check tower building
+- Everyone: explain in Teams chat what we built, and tell teammates that it's ready for review and the next stage. Try to avoid working at the same time to avoid overwriting each others work, and coordinate commits/pushes to keep the most updated version.

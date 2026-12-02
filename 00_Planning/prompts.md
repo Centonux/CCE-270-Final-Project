@@ -37,21 +37,21 @@
 
 ## Entry 16
 
-- **Entered by:** Zachariah
+- **Entered by:** zbaird17
 - **Prompt:** Read `spec.md`. Don't write any code. Add a Validation plan section with at least three test cases (exact inputs and expected outputs), property checks, and edge cases.
 - **Changed:** Reviewed `00_Planning/spec.md` and prepared a Validation plan with five exact test cases, property invariants, and edge cases. No repository code was changed.
 - **Worked:** Yes. The plan was approved for implementation in the specification.
 
 ## Entry 17
 
-- **Entered by:** Zachariah
+- **Entered by:** zbaird17
 - **Prompt:** Edit `spec.md` to show that draft.
 - **Changed:** Added the Validation plan section to `00_Planning/spec.md`, including five test cases, property checks, and edge cases.
 - **Worked:** Yes. The specification now contains the validation plan and its diff passed whitespace and placeholder checks.
 
 ## Entry 18
 
-- **Entered by:** Zachariah
+- **Entered by:** zbaird17
 - **Prompt:** Edit `prompts.md` to reflect those changes and commit.
 - **Changed:** Added Entries 16 and 17 to `00_Planning/prompts.md`, validated the planning changes, and committed the specification and prompt log.
 - **Worked:** Yes. The planning files pass validation and are ready to commit.

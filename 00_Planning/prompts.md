@@ -28,7 +28,7 @@
 - **Changed:** Prepared replacement text for `spec.md` and this prompt-log entry. The spec captures the confirmed hotseat turn structure, wood/brick/steel materials, last-tower-standing objective, and no-trajectory-preview rule. Proposed balance and timing values are marked for review.
 - **Worked:** Pending. The repository files were not directly editable in this session; the replacement text was provided for manual paste and review.
 
-  ## Entry 5–15
+  ## Entries 5–15
 
 - **Entered by:** zbaird17
 - **Prompts summary:** Help troubleshoot why VS Code cannot commit my current changes from the GitHub repository workspace. Do not assume I cloned the repository; preserve my existing edits. VS Code was not saving the prompts, so this entry was copied and added manually

@@ -108,7 +108,7 @@ Keep match state, build rules, cannon controls, physics, and rendering sufficien
 - 1,000-point budget per build phase; costs of 100/180/260 for wood/brick/steel.
 - Build phases last 60 seconds, with **Done Building** available to end early.
 - Fire phase has no timer.
-- Cannon position is fixed; angle and power are adjustable.
+- Cannon position is movable; angle and power are adjustable.
 - Tower defeat uses the half-height threshold and two-second settle period described above.
 - Final visual style and asset requirements.
 
@@ -142,7 +142,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 - Placement invariants hold after every action: all pieces are inside their player's build area, no two pieces occupy the same grid cell, every piece is grounded or supported by an existing piece, and a successful purchase charges exactly its material cost.
 - Budget invariants hold: remaining budget is always between 0 and 1,000; a successful placement changes it only by the selected material cost; failed placements and overlap, boundary, support, or purchase checks change it by 0.
-- Unspent budget never carries into the next build phase, and both players receive 1,000 points at the start of every build phase.
+- Unspent budget carries into the next build phase, and both players receive 1,000 points at the start of every build phase.
 - Turn invariants hold: each turn contains build then fire in that order, only the active player can place or fire, and a completed fire phase advances to the opponent.
 - Only one cannonball can exist for one fire phase; a second `Fire` action is ignored or disabled until the next turn.
 - There is no trajectory preview at any point before firing.
@@ -163,3 +163,8 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Fire is attempted during build, and build input is attempted during fire or simulation.
 - Angle and power are entered at the minimum and maximum boundaries: 20/70 degrees and 0/100 percent.
 - The application is loaded and played with network access disabled.
+
+# Team Workflow
+Zachariah:
+Nathan:
+Sebastian:

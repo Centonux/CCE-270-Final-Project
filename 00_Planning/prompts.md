@@ -55,3 +55,108 @@
 - **Prompt:** Edit `prompts.md` to reflect those changes and commit.
 - **Changed:** Added Entries 16 and 17 to `00_Planning/prompts.md`, validated the planning changes, and committed the specification and prompt log.
 - **Worked:** Yes. The planning files pass validation and are ready to commit.
+
+## Entry 19
+
+- **Entered by:** Zachariah
+- **Prompt:** Pull any new changes and updates.
+- **Changed:** Fetched `origin` and fast-forwarded `main` to `6fd4dd4`, updating `00_Planning/spec.md` while preserving local edits.
+- **Worked:** Yes. The local branch is up to date with `origin/main`.
+
+## Entry 20
+
+- **Entered by:** Zachariah
+- **Prompt:** Add a section to the spec called Stages, and plan about 5 or 6 stages to build the app.
+- **Changed:** Added a six-stage MVP implementation plan to `00_Planning/spec.md`.
+- **Worked:** Yes. The spec contains six sequential stages.
+
+## Entry 21
+
+- **Entered by:** Zachariah
+- **Prompt:** Separate the budget/points from the tower building.
+- **Changed:** Split tower building and budget/points into separate stages while keeping the plan at six stages.
+- **Worked:** Yes. The spec distinguishes placement from affordability and budget charging.
+
+## Entry 22
+
+- **Entered by:** Zachariah
+- **Prompt:** Now build stage 1.
+- **Changed:** Created the offline browser app foundation, screen layouts, match state and turn flow, starter towers, and start/restart/rematch/menu transitions.
+- **Worked:** Yes. Browser checks verified the match flow, responsive layout, and local/offline loading.
+
+## Entry 23
+
+- **Entered by:** Zachariah
+- **Prompt:** Make it look less high-tech and more like a fun game. And get rid of that logo in the top-left corner.
+- **Changed:** Reworked the UI with a warm palette, rounded cards, and a playful arena; removed the FIELDWORKS logo from all screens.
+- **Worked:** Yes. Browser checks confirmed the logo was absent and the screens remained responsive.
+
+## Entry 24
+
+- **Entered by:** Zachariah
+- **Prompt:** Make it slightly more medieval-looking.
+- **Changed:** Added parchment tones, serif headings, copper-and-gold accents, and castle silhouettes while retaining the playful style.
+- **Worked:** Yes. The menu and match screens rendered successfully in the browser.
+
+## Entry 25
+
+- **Entered by:** Zachariah
+- **Prompt:** Make the structural members not just be blocks, but beams and columns that will use a more advanced physics engine.
+- **Changed:** Replaced starter blocks with a wooden frame of two beams and two columns, added rectangular rigid-body geometry and fixed-joint data, and updated the spec for Stage 4 physics-engine integration.
+- **Worked:** Yes. Browser checks verified matching frames, member/joint counts, and the turn flow.
+
+## Entry 26
+
+- **Entered by:** Zachariah
+- **Prompt:** Make sure you are always updating the prompts.md log with everything I ask you to do. Update AGENTS.md to tell youself to always do that.
+- **Changed:** Added entries for the requests since Entry 18 and strengthened the logging rule in `00_Planning/AGENTS.md`.
+- **Worked:** Yes. All requests since Entry 18 are now logged separately, and the instruction requires logging every user prompt.
+
+## Entry 27
+
+- **Entered by:** Zachariah
+- **Prompt:** Rename the game to “Angry Bards” and add two angry bards facing each other in the title, as a funny “Angry Birds” rip-off. The user selected “Mad Bards” as the original title when offered a non-infringing alternative.
+- **Changed:** Renamed the game to `Mad Bards` and added original, distinct human troubadour artwork with lutes and angry expressions framing the title.
+- **Worked:** Yes. Browser checks verified the title, two original characters, match header, mobile layout, and absence of browser errors.
+
+## Entry 28
+
+- **Entered by:** Zachariah
+- **Prompt:** I don't see the bards.
+- **Changed:** Added the original troubadour illustration to the match and game-over title headers as well as the main menu.
+- **Worked:** Yes. Browser checks confirmed two bards appear in the match and game-over headers, with no mobile horizontal overflow.
+
+## Entry 29
+
+- **Entered by:** Zachariah
+- **Prompt:** Make the bards look a bit better. Make the mandolins bigger, and give them bigger/slightly more elaborate troubador hats.
+- **Changed:** Enlarged and detailed the mandolins and expanded the hats with decorative bands, pins, and fuller feathers. Corrected the document title and spec to consistently say `Mad Bards`.
+- **Worked:** Yes. Desktop and 375px responsive browser checks confirmed both bards render in the match header, with no horizontal overflow or browser errors.
+
+## Entry 30
+
+- **Entered by:** Zachariah
+- **Prompt:** Make all the typeface be slightly more medieval-looking, but still easily readable.
+- **Changed:** Applied a readable old-style serif stack throughout the interface, including form controls, and documented the typography direction in the spec. The stack uses locally available fonts and adds no network dependency.
+- **Worked:** Yes. Browser checks confirmed consistent typography across headings, body text, buttons, and inputs, with no overflow at desktop or mobile sizes.
+
+## Entry 31
+
+- **Entered by:** Zachariah
+- **Prompt:** Make the opening screen even more medieval. Use scrollwork and a fancier font.
+- **Changed:** Added a mirrored vector scrollwork divider between the bards and title, and used Harrington for the opening title with readable serif fallbacks. Updated the visual-style spec.
+- **Worked:** Yes. Desktop and mobile browser checks confirmed the decoration and title render without overflow or browser errors.
+
+## Entry 32
+
+- **Entered by:** Zachariah
+- **Prompt:** Get rid of the subtitle. It sounds so AI generated.
+- **Changed:** Removed the opening-screen tagline and its unused styling, and documented that the main menu should not show a subtitle.
+- **Worked:** Yes. Browser checks confirmed the subtitle is absent, the main menu remains responsive, and the match still opens without browser errors.
+
+## Entry 33
+
+- **Entered by:** Zachariah
+- **Prompt:** Make the menu on the right look like a scroll or piece of parchment.
+- **Changed:** Restyled the match setup panel with aged parchment coloring, paper texture, and rolled scroll ends. Updated the visual-style spec.
+- **Worked:** Yes. Desktop and mobile browser checks confirmed the parchment panel remains legible and fits without horizontal overflow.

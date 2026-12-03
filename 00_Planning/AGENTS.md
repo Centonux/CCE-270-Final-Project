@@ -1,5 +1,5 @@
 - Read spec.md before making any change.
-- After each prompt, add an entry to prompts.md: who entered the prompt (use the name from `git config user.name`), what they asked, what you changed, and whether it worked.
+- For every user prompt and change, append a separate entry to prompts.md immediately after handling it. Include the request, who entered it (use the name from `git config user.name`), what changed (or that nothing changed), and whether it worked. Never combine distinct prompts into a summary.
 - Pull before starting work, and push after every change that passes validation.
 - When making changes, edit the spec first, then build, then run validation cases
 - Units are US customary; label every number shown to the user.

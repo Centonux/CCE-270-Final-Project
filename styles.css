@@ -774,6 +774,23 @@ p {
   stroke: #75472c;
 }
 
+.build-ghost-endpoint {
+  fill: #e5a13e;
+  stroke: #75472c;
+  stroke-width: 1.5;
+}
+
+.build-ghost-length {
+  fill: #372b20;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 7px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #fff8df;
+  stroke-linejoin: round;
+  stroke-width: 2.5px;
+}
+
 .build-ghost.is-invalid .build-ghost-member,
 .build-ghost.is-invalid .build-ghost-brace {
   stroke: #a53d2f;

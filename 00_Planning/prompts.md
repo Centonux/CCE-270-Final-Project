@@ -181,3 +181,10 @@
 - **Prompt:** Find a way to put this image somewhere in the opening menu. And replace the bards by the title with this and the same with a different color.
 - **Changed:** Added the supplied public-domain troubadour painting as a framed opening-menu illustration. Replaced the title bards with two inward-facing copies of the supplied cartoon troubadour in purple and green, using local transparent image assets; updated the visual spec and validation plan.
 - **Worked:** Yes. Browser checks confirmed all local images load, the title artwork appears on the menu and match header, and desktop/mobile layouts have no horizontal overflow.
+
+## Entry 37
+
+- **Entered by:** Zachariah
+- **Prompt:** It's not letting me place the points to set the position and lengths of the members. See if you can fix that.
+- **Changed:** Updated the Stage 2 spec and replaced one-click fixed-size placement with two snapped endpoints for beams and columns at any angle. Added a 0.5 ft minimum length, endpoint markers, a live length preview, validation feedback, and Escape cancellation.
+- **Worked:** Yes. Browser checks verified diagonal beam and column placement, the live length label, minimum-length rejection without losing the first point, Escape reset, and no browser errors.

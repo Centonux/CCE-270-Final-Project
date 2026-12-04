@@ -34,6 +34,9 @@
         <rect class="build-ghost-member" x="-36" y="-4" width="72" height="8" rx="3"></rect>
         <line class="build-ghost-brace" x1="0" y1="0" x2="0" y2="0"></line>
         <circle class="build-ghost-anchor" cx="0" cy="0" r="3"></circle>
+        <circle class="build-ghost-endpoint build-ghost-start" cx="0" cy="0" r="3"></circle>
+        <circle class="build-ghost-endpoint build-ghost-end" cx="0" cy="0" r="3"></circle>
+        <text class="build-ghost-length" x="0" y="0" text-anchor="middle"></text>
       </g>
     `;
   }
@@ -205,6 +208,7 @@
       ? {
         editorTool: state.editorTool,
         selectedMemberId: state.selectedMemberId,
+        pendingMemberStart: state.pendingMemberStart,
         pendingBraceStart: state.pendingBraceStart,
       }
       : null;
@@ -250,8 +254,12 @@
           ? state.pendingBraceStart
             ? "Choose a second snapped anchor on a different beam or column to finish the brace. Press Escape to cancel."
             : "Choose two snapped anchors on different beams or columns to place a massless brace."
+          : state.editorTool === "beam" || state.editorTool === "column"
+            ? state.pendingMemberStart
+              ? "Choose a snapped endpoint to set the member length and angle. Members must be at least 0.5 ft long. Press Escape to cancel."
+              : "Choose a snapped start point, then an endpoint to set the member length and angle. Press Escape to cancel."
           : state.editorTool
-            ? "Move the pointer for a snapped preview, then click or tap to place. Press Escape to cancel the active tool."
+            ? "Move the pointer for a snapped preview. Press Escape to cancel the active tool."
             : "Choose a building tool to preview and place members.";
       return `
         <section class="phase-panel" aria-labelledby="phase-title">

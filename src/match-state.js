@@ -102,8 +102,8 @@
     top: 4.4,
   });
   const memberDimensions = Object.freeze({
-    beam: Object.freeze({ length: 2, thickness: 0.22, angle: 0 }),
-    column: Object.freeze({ length: 2, thickness: 0.22, angle: Math.PI / 2 }),
+    beam: Object.freeze({ thickness: 0.22 }),
+    column: Object.freeze({ thickness: 0.22 }),
   });
   const braceThickness = 0.1;
   const contactTolerance = 0.18;
@@ -122,6 +122,7 @@
       selectedMaterial: "wood",
       editorTool: "beam",
       selectedMemberId: null,
+      pendingMemberStart: null,
       pendingBraceStart: null,
       nextMemberId: 1,
       buildMessage: "",
@@ -199,10 +200,7 @@
     };
   }
 
-  function getPerpendicularConnectionPoint(member, other) {
-    if (member.type === other.type) {
-      return null;
-    }
+  function getCenterlineIntersection(member, other) {
     const memberDirection = { x: Math.cos(member.angle), y: Math.sin(member.angle) };
     const otherDirection = { x: Math.cos(other.angle), y: Math.sin(other.angle) };
     return segmentIntersection(
@@ -285,7 +283,7 @@
   }
 
   function getConnectionPoint(member, other) {
-    const crossingPoint = getPerpendicularConnectionPoint(member, other);
+    const crossingPoint = getCenterlineIntersection(member, other);
     if (crossingPoint) {
       return crossingPoint;
     }
@@ -321,9 +319,9 @@
       if (
         overlap.overlaps
         && overlap.depth > overlapTolerance
-        && !getPerpendicularConnectionPoint(member, existing)
+        && !getCenterlineIntersection(member, existing)
       ) {
-        return { error: "That spot overlaps another member. Beam-column joints may cross." };
+        return { error: "Members may cross at a joint, but cannot occupy the same space." };
       }
       if (connected) {
         connections.push({ memberId: existing.id, point: connected });
@@ -336,6 +334,35 @@
       return { error: "Place the member on the ground or connect it to the tower." };
     }
     return { connections };
+  }
+
+  function pointInsideBuildArea(point) {
+    return point.x >= buildArea.left - geometryEpsilon
+      && point.x <= buildArea.right + geometryEpsilon
+      && point.y >= buildArea.bottom - geometryEpsilon
+      && point.y <= buildArea.top + geometryEpsilon;
+  }
+
+  function createMemberFromEndpoints(type, material, start, end, id) {
+    const length = Math.hypot(end.x - start.x, end.y - start.y);
+    return {
+      id,
+      type,
+      shape: "rectangle",
+      material,
+      center: { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
+      length,
+      thickness: memberDimensions[type].thickness,
+      angle: Math.atan2(end.y - start.y, end.x - start.x),
+    };
+  }
+
+  function validateMemberEndpoints(player, type, material, start, end, id = "preview") {
+    const length = Math.hypot(end.x - start.x, end.y - start.y);
+    if (length < buildGridSize - geometryEpsilon) {
+      return { error: "A member must be at least one grid interval (0.5 ft) long." };
+    }
+    return validatePlacement(player, createMemberFromEndpoints(type, material, start, end, id));
   }
 
   function isMemberAnchor(member, point) {
@@ -400,21 +427,24 @@
     const player = state.players[state.activePlayerIndex];
     if (state.editorTool === "brace") {
       if (!state.pendingBraceStart) {
-        return { valid: false };
+        return { valid: pointInsideBuildArea(center) };
       }
-      return validateBrace(player, state.pendingBraceStart, center);
+      const brace = validateBrace(player, state.pendingBraceStart, center);
+      return { valid: !brace.error, error: brace.error };
     }
     if (state.editorTool !== "beam" && state.editorTool !== "column") {
       return { valid: false };
     }
-    const dimensions = memberDimensions[state.editorTool];
-    const member = {
-      id: "preview",
-      type: state.editorTool,
+    if (!state.pendingMemberStart) {
+      return { valid: pointInsideBuildArea(center) };
+    }
+    const result = validateMemberEndpoints(
+      player,
+      state.editorTool,
+      state.selectedMaterial,
+      state.pendingMemberStart,
       center,
-      ...dimensions,
-    };
-    const result = validatePlacement(player, member);
+    );
     return { valid: !result.error, error: result.error };
   }
 
@@ -457,6 +487,7 @@
       selectedMaterial: "wood",
       editorTool: "beam",
       selectedMemberId: null,
+      pendingMemberStart: null,
       pendingBraceStart: null,
       nextMemberId: 1,
       buildMessage: "",
@@ -488,6 +519,7 @@
           phase: "fire",
           editorTool: null,
           selectedMemberId: null,
+          pendingMemberStart: null,
           pendingBraceStart: null,
           buildMessage: "",
           buildError: false,
@@ -504,6 +536,7 @@
           shotCount: 0,
           editorTool: "beam",
           selectedMemberId: null,
+          pendingMemberStart: null,
           pendingBraceStart: null,
           buildMessage: "",
           buildError: false,
@@ -521,6 +554,7 @@
           selectedMemberType: action.memberType,
           editorTool: action.memberType,
           selectedMemberId: null,
+          pendingMemberStart: null,
           pendingBraceStart: null,
           buildMessage: "",
           buildError: false,
@@ -532,6 +566,7 @@
         return {
           ...state,
           editorTool: action.tool === "select" ? "select" : null,
+          pendingMemberStart: null,
           pendingBraceStart: null,
           buildMessage: "",
           buildError: false,
@@ -553,6 +588,7 @@
           ...state,
           editorTool: null,
           selectedMemberId: null,
+          pendingMemberStart: null,
           pendingBraceStart: null,
           buildMessage: "",
           buildError: false,
@@ -566,38 +602,79 @@
           return state;
         }
         return { ...state, selectedMaterial: action.material, buildMessage: "", buildError: false };
+      case "SET_MEMBER_START": {
+        if (
+          state.screen !== "match"
+          || state.phase !== "build"
+          || (state.editorTool !== "beam" && state.editorTool !== "column")
+          || !action.point
+          || !Number.isFinite(action.point.x)
+          || !Number.isFinite(action.point.y)
+        ) {
+          return state;
+        }
+
+        const snapped = {
+          x: Math.round(action.point.x / buildGridSize) * buildGridSize,
+          y: Math.round(action.point.y / buildGridSize) * buildGridSize,
+        };
+        if (
+          Math.abs(action.point.x - snapped.x) > geometryEpsilon
+          || Math.abs(action.point.y - snapped.y) > geometryEpsilon
+        ) {
+          return { ...state, buildMessage: "Choose a point on the grid.", buildError: true };
+        }
+        if (!pointInsideBuildArea(snapped)) {
+          return { ...state, buildMessage: "Choose a start point inside the build area.", buildError: true };
+        }
+        return {
+          ...state,
+          pendingMemberStart: snapped,
+          buildMessage: "Start point set. Choose an end point.",
+          buildError: false,
+        };
+      }
       case "PLACE_MEMBER": {
         if (
           state.screen !== "match"
           || state.phase !== "build"
           || (state.editorTool !== "beam" && state.editorTool !== "column")
-          || !action.center
-          || !Number.isFinite(action.center.x)
-          || !Number.isFinite(action.center.y)
+          || !state.pendingMemberStart
+          || !action.end
+          || !Number.isFinite(action.end.x)
+          || !Number.isFinite(action.end.y)
         ) {
           return state;
         }
 
-        const snappedX = Math.round(action.center.x / buildGridSize) * buildGridSize;
-        const snappedY = Math.round(action.center.y / buildGridSize) * buildGridSize;
+        const end = {
+          x: Math.round(action.end.x / buildGridSize) * buildGridSize,
+          y: Math.round(action.end.y / buildGridSize) * buildGridSize,
+        };
         if (
-          Math.abs(action.center.x - snappedX) > geometryEpsilon
-          || Math.abs(action.center.y - snappedY) > geometryEpsilon
+          Math.abs(action.end.x - end.x) > geometryEpsilon
+          || Math.abs(action.end.y - end.y) > geometryEpsilon
         ) {
-          return { ...state, buildMessage: "Choose a point on the grid.", buildError: true };
+          return { ...state, buildMessage: "Choose an end point on the grid.", buildError: true };
         }
 
         const memberId = `built-${state.nextMemberId}`;
-        const member = {
-          id: memberId,
-          type: state.editorTool,
-          shape: "rectangle",
-          material: state.selectedMaterial,
-          center: { x: snappedX, y: snappedY },
-          ...memberDimensions[state.selectedMemberType],
-        };
         const player = state.players[state.activePlayerIndex];
-        const placement = validatePlacement(player, member);
+        const member = createMemberFromEndpoints(
+          state.editorTool,
+          state.selectedMaterial,
+          state.pendingMemberStart,
+          end,
+          memberId,
+        );
+        const placement = validateMemberEndpoints(
+          player,
+          state.editorTool,
+          state.selectedMaterial,
+          state.pendingMemberStart,
+          end,
+          memberId,
+        );
         if (placement.error) {
           return { ...state, buildMessage: placement.error, buildError: true };
         }
@@ -619,7 +696,8 @@
           ...state,
           players,
           nextMemberId: state.nextMemberId + 1,
-          buildMessage: `${state.selectedMaterial} ${state.editorTool} placed. No budget is charged in Stage 2.`,
+          pendingMemberStart: null,
+          buildMessage: `${state.selectedMaterial} ${state.editorTool} placed (${member.length.toFixed(2)} ft). No budget is charged in Stage 2.`,
           buildError: false,
         };
       }
@@ -922,6 +1000,8 @@
             players,
             screen: "game-over",
             phase: null,
+            pendingMemberStart: null,
+            pendingBraceStart: null,
             outcome: { type: "winner", winnerIndex: shooterIndex },
           };
         }
@@ -934,6 +1014,7 @@
           shotCount: 0,
           editorTool: "beam",
           selectedMemberId: null,
+          pendingMemberStart: null,
           pendingBraceStart: null,
           buildMessage: action.brokenJoints
             ? `${action.brokenJoints} structural connection${action.brokenJoints === 1 ? "" : "s"} failed.`

@@ -73,6 +73,10 @@
       };
       const rect = ghost.querySelector(".build-ghost-member");
       ghost.querySelector(".build-ghost-brace").style.display = "none";
+      rect.removeAttribute("transform");
+      ghost.querySelectorAll(".build-ghost-endpoint, .build-ghost-length").forEach((item) => {
+        item.style.display = "none";
+      });
       rect.style.display = "";
       rect.setAttribute("x", -member.length * 18);
       rect.setAttribute("y", -member.thickness * 18);
@@ -101,18 +105,37 @@
       return;
     }
 
-    const dimensions = state.editorTool === "column"
-      ? { width: 0.22, height: 2, angle: -90 }
-      : { width: 2, height: 0.22, angle: 0 };
+    ghost.setAttribute("transform", "");
     const rect = ghost.querySelector(".build-ghost-member");
     ghost.querySelector(".build-ghost-brace").style.display = "none";
     ghost.querySelector(".build-ghost-anchor").style.display = "none";
-    rect.style.display = "";
-    rect.setAttribute("x", -dimensions.width * 18);
-    rect.setAttribute("y", -dimensions.height * 18);
-    rect.setAttribute("width", dimensions.width * 36);
-    rect.setAttribute("height", dimensions.height * 36);
-    ghost.setAttribute("transform", `translate(${120 + point.x * 36} ${160 - point.y * 36}) rotate(${dimensions.angle})`);
+    const start = state.pendingMemberStart || point;
+    const length = Math.hypot(point.x - start.x, point.y - start.y);
+    const angle = Math.atan2(point.y - start.y, point.x - start.x);
+    const center = { x: (start.x + point.x) / 2, y: (start.y + point.y) / 2 };
+    rect.style.display = length > 0 ? "" : "none";
+    rect.setAttribute("x", -length * 18);
+    rect.setAttribute("y", -0.22 * 18);
+    rect.setAttribute("width", length * 36);
+    rect.setAttribute("height", 0.22 * 36);
+    rect.setAttribute(
+      "transform",
+      `translate(${120 + center.x * 36} ${160 - center.y * 36}) rotate(${-angle * 180 / Math.PI})`,
+    );
+
+    const startMarker = ghost.querySelector(".build-ghost-start");
+    const endMarker = ghost.querySelector(".build-ghost-end");
+    const lengthLabel = ghost.querySelector(".build-ghost-length");
+    startMarker.style.display = "";
+    endMarker.style.display = state.pendingMemberStart ? "" : "none";
+    startMarker.setAttribute("cx", 120 + start.x * 36);
+    startMarker.setAttribute("cy", 160 - start.y * 36);
+    endMarker.setAttribute("cx", 120 + point.x * 36);
+    endMarker.setAttribute("cy", 160 - point.y * 36);
+    lengthLabel.style.display = state.pendingMemberStart && length > 0 ? "" : "none";
+    lengthLabel.setAttribute("x", 120 + center.x * 36);
+    lengthLabel.setAttribute("y", 160 - center.y * 36 - 8);
+    lengthLabel.textContent = `${length.toFixed(2)} ft`;
   }
 
   function updatePhysicsFrame(playerIndex, frame) {
@@ -337,7 +360,10 @@
         const target = event.target.closest("[data-member-id]");
         dispatch({ type: "SELECT_MEMBER", memberId: target ? target.dataset.memberId : null });
       } else if (state.editorTool === "beam" || state.editorTool === "column") {
-        dispatch({ type: "PLACE_MEMBER", center: point });
+        dispatch({
+          type: state.pendingMemberStart ? "PLACE_MEMBER" : "SET_MEMBER_START",
+          [state.pendingMemberStart ? "end" : "point"]: point,
+        });
       } else if (state.editorTool === "brace") {
         dispatch({
           type: state.pendingBraceStart ? "PLACE_BRACE" : "SET_BRACE_START",

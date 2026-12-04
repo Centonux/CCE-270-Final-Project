@@ -216,7 +216,10 @@
     return `
       <article class="player-panel${active ? " is-active" : ""}">
         <div class="player-panel-top">
-          <span class="player-number">PLAYER 0${index + 1}</span>
+          <div class="player-panel-identity" role="group" aria-label="${escapeHtml(player.name)} coin balance">
+            <span class="player-name">${escapeHtml(player.name)}</span>
+            <strong class="player-balance coin-value">${renderCoinIcon()}${formatCoins(player.coins)}</strong>
+          </div>
           ${active ? '<span class="active-pill"><i></i> UP NOW</span>' : '<span class="waiting-label">ON DECK</span>'}
         </div>
         <div class="tower-wrap">
@@ -303,27 +306,17 @@
   }
 
   function renderMatch(state) {
-    const activePlayer = state.players[state.activePlayerIndex];
     return `
       <main class="match-screen">
         <header class="game-header">
           ${renderGameTitleLockup()}
-          <div class="match-wallets" role="group" aria-label="Player coin balances">
-            ${state.players.map((player, index) => `
-              <div class="match-wallet${index === state.activePlayerIndex ? " is-active" : ""}">
-                <span>${escapeHtml(player.name)}</span>
-                <strong class="coin-value">${renderCoinIcon()}${formatCoins(player.coins)}</strong>
-              </div>
-            `).join("")}
-          </div>
           <nav class="game-actions" aria-label="Match actions">
             <button class="button button-quiet" type="button" data-action="restart">Restart</button>
             <button class="button button-quiet" type="button" data-action="main-menu">Main menu</button>
           </nav>
         </header>
         <div class="match-status">
-          <span class="status-player"><i></i> ${escapeHtml(activePlayer.name)}'s turn</span>
-          <div class="match-heading"><span class="yard-label">THE YARD</span><span class="turn-label">TURN ${state.turn}</span></div>
+          <span class="turn-label">TURN ${state.turn}</span>
           <span class="status-phase">${state.phase === "build" ? "BUILD PHASE" : state.phase === "simulation" ? "SHOT IN FLIGHT" : "FIRE PHASE"}</span>
         </div>
         <section class="arena" aria-label="Two player arena">

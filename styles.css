@@ -82,7 +82,6 @@ input:focus-visible {
 .eyebrow,
 .card-index,
 .status-dot,
-.player-number,
 .waiting-label,
 .active-pill,
 .phase-kicker,
@@ -321,7 +320,6 @@ p {
 
 .status-dot::before,
 .active-pill i,
-.status-player i,
 .phase-marker {
   width: 8px;
   height: 8px;
@@ -511,25 +509,6 @@ p {
   border-bottom: 2px dashed #d8cba9;
 }
 
-.match-screen .game-header {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) max-content;
-  gap: 16px;
-}
-
-.yard-label {
-  color: #456b49;
-  font-size: 15px;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-}
-
-.match-heading {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
 .turn-label {
   padding: 7px 10px;
   border: 1px solid #ddcfaa;
@@ -563,49 +542,6 @@ p {
   padding: 15px 0;
 }
 
-.match-wallets {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: 100%;
-  max-width: 620px;
-  justify-self: center;
-  gap: 8px;
-  margin: 0;
-}
-
-.match-wallet {
-  display: flex;
-  min-width: 0;
-  min-height: 44px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 2px solid #d8c7a0;
-  border-radius: 12px;
-  background: #fffaf0;
-  color: #52644d;
-}
-
-.match-wallet.is-active {
-  border-color: #e0a13c;
-  background: #fff3d4;
-}
-
-.match-wallet span {
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
-.match-wallet strong {
-  color: #315b3c;
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .coin-value {
   display: inline-flex;
   align-items: center;
@@ -618,15 +554,6 @@ p {
   width: 22px;
   height: 22px;
   filter: drop-shadow(0 1px 1px rgba(81, 53, 20, 0.3));
-}
-
-.status-player {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #385b3d;
-  font-size: 14px;
-  font-weight: 800;
 }
 
 .status-phase {
@@ -694,11 +621,33 @@ p {
 }
 
 .player-panel-top {
-  min-height: 21px;
+  min-height: 24px;
 }
 
-.player-number {
-  color: #52725b;
+.player-panel-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+
+.player-name {
+  color: #315b3c;
+  font-size: 14px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.player-balance {
+  color: #315b3c;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.player-balance .coin-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .active-pill {
@@ -1263,31 +1212,7 @@ p {
   }
 
   .match-screen .game-header {
-    grid-template-columns: minmax(0, 1fr) max-content;
     gap: 13px;
-  }
-
-  .match-screen .game-header .game-title-lockup {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .match-screen .game-header .game-actions {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .match-screen .game-header .match-wallets {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    max-width: none;
-  }
-
-  .match-heading {
-    order: 3;
-    width: 100%;
-    justify-content: center;
-    padding-top: 4px;
   }
 
   .game-actions {
@@ -1385,7 +1310,31 @@ p {
     font-size: 14px;
   }
 
-  .player-number,
+  .player-name {
+    font-size: 11px;
+  }
+
+  .player-panel-top {
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .player-panel-identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+
+  .player-balance {
+    gap: 3px;
+    font-size: 10px;
+  }
+
+  .player-balance .coin-icon {
+    width: 16px;
+    height: 16px;
+  }
+
   .active-pill,
   .waiting-label {
     font-size: 8px;
@@ -1407,32 +1356,6 @@ p {
 
   .match-screen .game-header {
     gap: 10px;
-  }
-
-  .match-wallets {
-    gap: 8px;
-  }
-
-  .match-wallet {
-    gap: 5px;
-    padding: 8px 9px;
-  }
-
-  .match-wallet span {
-    font-size: 11px;
-  }
-
-  .match-wallet strong {
-    font-size: 12px;
-  }
-
-  .match-wallet .coin-value {
-    gap: 3px;
-  }
-
-  .match-wallet .coin-icon {
-    width: 17px;
-    height: 17px;
   }
 
   .tower-wrap {

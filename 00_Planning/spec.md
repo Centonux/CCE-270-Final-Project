@@ -97,7 +97,8 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 ## Match
 - Arena showing both build areas and towers; use more of each player panel's available width for a large, readable build area while keeping it responsive.
 - Give each build area 20 feet of vertical grid space above ground, with the tower grounded near the bottom edge. Show 2-foot major grid squares and preserve 0.5-foot snapping. Do not show a build-mechanics explainer card beneath the arena.
-- Put both player names and coin balances in the match header beside the title and match actions, and avoid repeating the names inside the player panels.
+- Show each player's name and coin balance in that player's arena panel, replacing the generic player number. Keep the match header focused on the title and match actions.
+- Consolidate the status row above the arena: remove the separate player-turn sentence and **The Yard** label while retaining the turn number and phase indicator.
 - Build phase: Member placement, material costs, and **Done Building** share one horizontal toolbar on desktop and wrap responsively on narrow screens. Do not show build instructions; show feedback only when an action needs it.
 - Fire phase: angle, power, and **Fire**.
 - Active player and prominent phase indicator above the arena; do not repeat the **Build phase** heading below the build area.

@@ -1,4 +1,9 @@
 (function (global) {
+  const SCALE = 36;
+  const GROUND_Y = 190;
+  const BUILD_GRID_TOP = GROUND_Y - 5 * SCALE;
+  const BUILD_GRID_STEP = SCALE * 0.5;
+
   function escapeHtml(value) {
     return String(value)
       .replace(/&/g, "&amp;")
@@ -11,15 +16,15 @@
   function renderBuildGrid() {
     const verticalLines = Array.from({ length: 13 }, (_, index) => {
       const x = 12 + index * 18;
-      return `<line class="build-grid-line" x1="${x}" y1="16" x2="${x}" y2="160"></line>`;
+      return `<line class="build-grid-line" x1="${x}" y1="${BUILD_GRID_TOP}" x2="${x}" y2="${GROUND_Y}"></line>`;
     }).join("");
-    const horizontalLines = Array.from({ length: 9 }, (_, index) => {
-      const y = 16 + index * 18;
+    const horizontalLines = Array.from({ length: 11 }, (_, index) => {
+      const y = BUILD_GRID_TOP + index * BUILD_GRID_STEP;
       return `<line class="build-grid-line" x1="12" y1="${y}" x2="228" y2="${y}"></line>`;
     }).join("");
     return `
       <g class="build-grid" aria-hidden="true">
-        <rect class="build-grid-background" x="12" y="16" width="216" height="144" rx="3"></rect>
+        <rect class="build-grid-background" x="12" y="${BUILD_GRID_TOP}" width="216" height="${GROUND_Y - BUILD_GRID_TOP}" rx="3"></rect>
         ${verticalLines}${horizontalLines}
       </g>
     `;
@@ -40,18 +45,16 @@
   }
 
   function renderTower(tower, joints, playerName, playerIndex, buildState = null) {
-    const scale = 36;
-    const groundY = 160;
     const buildable = Boolean(buildState);
     const grid = buildable ? renderBuildGrid() : "";
     const members = tower
       .map((member) => {
         const selected = buildable && buildState.editorTool === "select"
           && buildState.selectedMemberId === member.id;
-        const x = 120 + member.center.x * scale;
-        const y = groundY - member.center.y * scale;
-        const length = member.length * scale;
-        const thickness = member.thickness * scale;
+        const x = 120 + member.center.x * SCALE;
+        const y = GROUND_Y - member.center.y * SCALE;
+        const length = member.length * SCALE;
+        const thickness = member.thickness * SCALE;
         const rotation = -member.angle * 180 / Math.PI;
         const material = ["wood", "brick", "steel"].includes(member.material)
           ? member.material
@@ -72,14 +75,14 @@
       .map((joint) => `
         <circle class="member-joint" data-joint-id="${escapeHtml(joint.id)}"
           data-joint-type="${joint.type}"
-          cx="${120 + joint.point.x * scale}"
-          cy="${groundY - joint.point.y * scale}"
+          cx="${120 + joint.point.x * SCALE}"
+          cy="${GROUND_Y - joint.point.y * SCALE}"
           r="3.2"></circle>
       `)
       .join("");
     return `
       <div class="tower-scene">
-        <svg class="tower-structure${buildable ? " is-buildable" : ""}" viewBox="0 0 240 180"
+        <svg class="tower-structure${buildable ? " is-buildable" : ""}" viewBox="0 0 240 220"
           ${buildable ? `data-build-area="true" data-editor-tool="${buildState.editorTool || ""}"` : ""}
           data-player-index="${playerIndex}"
           role="img"
@@ -87,7 +90,7 @@
           <title>${escapeHtml(playerName)}'s tower</title>
           ${grid}
           ${renderBuildGhost(buildState)}
-          <line class="tower-ground" x1="12" y1="${groundY + 1}" x2="228" y2="${groundY + 1}"></line>
+          <line class="tower-ground" x1="12" y1="${GROUND_Y + 1}" x2="228" y2="${GROUND_Y + 1}"></line>
           ${members}${connectionPoints}
           <circle class="cannonball" data-projectile-player="${playerIndex}" cx="0" cy="0" r="6" style="display:none"></circle>
         </svg>
@@ -309,10 +312,6 @@
         </section>
         <div class="phase-layout">
           ${renderPhasePanel(state)}
-          <aside class="match-note">
-            <span class="note-icon" aria-hidden="true">i</span>
-            <p>Both builders start with identical six-member wooden frames. Pinned joints connect the members; the cannonball and tower move under standard gravity.</p>
-          </aside>
         </div>
       </main>
     `;

@@ -2,6 +2,7 @@
   const app = document.getElementById("app");
   const game = global.TowerSiege;
   const physics = global.MadBardsPhysics;
+  const GROUND_Y = 190;
   let state = game.createInitialState();
   let simulation = null;
   let drag = null;
@@ -34,7 +35,7 @@
     const gridSize = game.buildGridSize;
     return {
       x: Math.round(((local.x - 120) / 36) / gridSize) * gridSize,
-      y: Math.round(((160 - local.y) / 36) / gridSize) * gridSize,
+      y: Math.round(((GROUND_Y - local.y) / 36) / gridSize) * gridSize,
     };
   }
 
@@ -69,7 +70,7 @@
       rect.setAttribute("y", -member.thickness * 18);
       rect.setAttribute("width", member.length * 36);
       rect.setAttribute("height", member.thickness * 36);
-      ghost.setAttribute("transform", `translate(${120 + center.x * 36} ${160 - center.y * 36}) rotate(${-member.angle * 180 / Math.PI})`);
+      ghost.setAttribute("transform", `translate(${120 + center.x * 36} ${GROUND_Y - center.y * 36}) rotate(${-member.angle * 180 / Math.PI})`);
       return;
     }
 
@@ -91,7 +92,7 @@
     rect.setAttribute("height", 0.22 * 36);
     rect.setAttribute(
       "transform",
-      `translate(${120 + center.x * 36} ${160 - center.y * 36}) rotate(${-angle * 180 / Math.PI})`,
+      `translate(${120 + center.x * 36} ${GROUND_Y - center.y * 36}) rotate(${-angle * 180 / Math.PI})`,
     );
 
     const startMarker = ghost.querySelector(".build-ghost-start");
@@ -100,12 +101,12 @@
     startMarker.style.display = "";
     endMarker.style.display = state.pendingMemberStart ? "" : "none";
     startMarker.setAttribute("cx", 120 + start.x * 36);
-    startMarker.setAttribute("cy", 160 - start.y * 36);
+    startMarker.setAttribute("cy", GROUND_Y - start.y * 36);
     endMarker.setAttribute("cx", 120 + point.x * 36);
-    endMarker.setAttribute("cy", 160 - point.y * 36);
+    endMarker.setAttribute("cy", GROUND_Y - point.y * 36);
     lengthLabel.style.display = state.pendingMemberStart && length > 0 ? "" : "none";
     lengthLabel.setAttribute("x", 120 + center.x * 36);
-    lengthLabel.setAttribute("y", 160 - center.y * 36 - 8);
+    lengthLabel.setAttribute("y", GROUND_Y - center.y * 36 - 8);
     lengthLabel.textContent = `${length.toFixed(2)} ft`;
   }
 
@@ -119,7 +120,7 @@
       if (element && element.matches(".structural-member")) {
         element.setAttribute(
           "transform",
-          `translate(${120 + member.center.x * 36} ${160 - member.center.y * 36}) rotate(${-member.angle * 180 / Math.PI})`,
+          `translate(${120 + member.center.x * 36} ${GROUND_Y - member.center.y * 36}) rotate(${-member.angle * 180 / Math.PI})`,
         );
       }
     }
@@ -131,7 +132,7 @@
       const element = svg.querySelector(`[data-joint-id="${joint.id}"]`);
       if (element) {
         element.setAttribute("cx", 120 + joint.point.x * 36);
-        element.setAttribute("cy", 160 - joint.point.y * 36);
+        element.setAttribute("cy", GROUND_Y - joint.point.y * 36);
       }
     }
     const ball = svg.querySelector(".cannonball");

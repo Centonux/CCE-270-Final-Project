@@ -123,7 +123,7 @@
     left: -3,
     right: 3,
     bottom: -0.11,
-    top: 4.4,
+    top: 5,
   });
   const memberThickness = 0.22;
   const contactTolerance = 0.18;

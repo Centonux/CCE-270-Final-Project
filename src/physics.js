@@ -1,7 +1,7 @@
 (function (global) {
   const SCALE = 36;
   const ORIGIN_X = 120;
-  const GROUND_Y = 160;
+  const GROUND_Y = 190;
   const STEP_MS = 1000 / 60;
   const MATERIAL_DENSITY = { wood: 0.0007, brick: 0.0013, steel: 0.002 };
   const MATERIAL_STRENGTH = { wood: 55, brick: 110, steel: 190 };

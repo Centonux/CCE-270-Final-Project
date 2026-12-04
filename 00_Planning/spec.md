@@ -18,7 +18,7 @@ Placement snaps to a 0.5-foot grid. All members are 0.22 feet thick and can be p
 
 In Select mode, drag a member to reposition it. Delete/Backspace removes the selected member, and Escape cancels pending endpoints or exits the current tool. Keep the identical wooden starter frames, with all diagonal pieces represented as ordinary solid members joined to the frame, and do not add floor masses.
 
-The initial build-area bounds are x = -3 to 3 feet and y = -0.11 to 4.4 feet. Validate each member's full footprint against the bounds, not only its endpoints or center point.
+The initial build-area bounds are x = -3 to 3 feet and y = -0.11 to 5 feet. Validate each member's full footprint against the bounds, not only its endpoints or center point.
 
 **Proposed initial budget and costs (confirm during design review):**
 - Budget: 1,000 points per player per build phase.
@@ -94,6 +94,7 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 
 ## Match
 - Arena showing both build areas and towers.
+- Give each build area 5 feet of vertical grid space above ground, with the tower grounded near the bottom edge. Do not show a build-mechanics explainer card beneath the arena.
 - Build phase: Member placement, material selection, remaining budget, and **Done Building**.
 - Fire phase: angle, power, and **Fire**.
 - Active player and phase indicator.
@@ -181,6 +182,10 @@ Test values use the proposed defaults in this specification. Tuning values such 
 8. **Load title artwork offline**
    - Exact inputs: Open `index.html` without network access at desktop width and at `375` pixels wide; start a match and inspect the title lockup.
    - Expected output: The main menu shows the public-domain troubadour painting in its frame and two inward-facing cartoon troubadours in contrasting colors. Both illustrations load from local assets, the match title lockup uses the same two cartoon figures, and neither viewport has horizontal overflow.
+
+9. **Check the expanded build area**
+   - Exact inputs: Start a match at `1280 × 800` pixels, inspect both build areas, then resize the viewport to `375 × 812` pixels.
+   - Expected output: Both towers sit lower in their build areas, the snapped grid spans 5 feet above ground within a `240 × 220` SVG viewBox, no build-mechanics explainer card appears below the arena, and the layout has no horizontal overflow at either viewport.
 
 ## Property checks
 

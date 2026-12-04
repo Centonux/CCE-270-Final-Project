@@ -704,7 +704,7 @@ p {
   flex: 1;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   min-height: 215px;
 }
 
@@ -895,15 +895,10 @@ p {
 }
 
 .phase-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(230px, 0.8fr);
-  align-items: stretch;
-  gap: 14px;
   margin-top: 20px;
 }
 
-.phase-panel,
-.match-note {
+.phase-panel {
   border: 2px solid #e1d4b5;
   border-radius: 17px;
   background: var(--panel);
@@ -1046,8 +1041,7 @@ p {
   cursor: pointer;
 }
 
-.phase-panel p,
-.match-note p {
+.phase-panel p {
   color: #687664;
   font-size: 13px;
   line-height: 1.55;
@@ -1063,31 +1057,6 @@ p {
   min-height: 42px;
   justify-content: space-between;
   font-size: 13px;
-}
-
-.match-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 22px 20px;
-}
-
-.note-icon {
-  display: grid;
-  flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
-  place-items: center;
-  border: 2px solid #e8b65b;
-  border-radius: 50%;
-  background: #fff2ce;
-  color: #946326;
-  font-size: 13px;
-  font-weight: 900;
-}
-
-.match-note p {
-  margin: 1px 0 0;
 }
 
 .game-over-screen {
@@ -1236,10 +1205,6 @@ p {
 
   .build-area-label {
     font-size: 7px;
-  }
-
-  .phase-layout {
-    grid-template-columns: 1fr;
   }
 
   .build-controls {

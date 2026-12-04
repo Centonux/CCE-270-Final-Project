@@ -9,7 +9,7 @@ Each round has a build stage followed by a fire stage. Player 1 builds, then Pla
 - Optional names for both players; default to `Player 1` and `Player 2` if blank.
 
 ## Building
-- Select wood, brick, or iron.
+- Select wood, brick, or iron; selecting a material automatically activates the Member tool.
 - Use one Member tool to place, and the Select tool to edit, structural members.
 - Every member is the same solid structural piece. The user sets its length and angle with two endpoints; there are no separate beam, column, or brace types.
 - End the build phase with **Done Building**.
@@ -162,7 +162,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 2. **Buy and place valid structural members**
    - Exact inputs: Select wood; click endpoints `(2, 0)` and `(2, 2)` feet. Select brick; click `(4, 0)` and `(4, 2)` feet. Select iron; click `(2, 2)` and `(4, 4)` feet.
-   - Expected output: All three identical member types appear at the requested endpoint pairs. Their centers are `(2, 1)`, `(4, 1)`, and `(3, 3)` feet, with lengths of 2, 2, and approximately 2.83 feet; the brick is vertical and the iron is diagonal. The wallet is 460 coins (`1000 - 100 - 180 - 260`). No member is placed beyond the build-area boundary.
+   - Expected output: Selecting each material automatically activates the Member tool, and all three identical member types appear at the requested endpoint pairs. Their centers are `(2, 1)`, `(4, 1)`, and `(3, 3)` feet, with lengths of 2, 2, and approximately 2.83 feet; the brick is vertical and the iron is diagonal. The wallet is 460 coins (`1000 - 100 - 180 - 260`). No member is placed beyond the build-area boundary.
 
 3. **Reject an overlap and preserve state**
    - Exact inputs: Place a wood member using endpoints `(2, 0)` and `(2, 2)` feet, then attempt a brick member using the same endpoints.

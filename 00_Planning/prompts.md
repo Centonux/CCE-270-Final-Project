@@ -279,3 +279,10 @@
 - **Prompt:** Make the brick wall look thicker
 - **Changed:** Made brick members render 1.75 times thicker than wood and iron, including the placement ghost, while preserving the shared collision thickness and physics. Updated the spec to document the visual-only treatment.
 - **Worked:** Yes. Browser checks confirmed the placed vertical brick member renders visibly thicker than a wood member and that the preview uses the same brick styling.
+
+## Entry 51
+
+- **Entered by:** zbaid17
+- **Prompt:** Have it automatically seelct the member tool when a material is selected
+- **Changed:** Selecting wood, brick, or iron now switches to the Member tool and clears stale selection or pending endpoints. Updated the spec and material-placement validation case.
+- **Worked:** Yes. Browser check switched from Select to Member after choosing brick, then placed a vertical brick member successfully and deducted its cost.

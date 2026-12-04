@@ -571,7 +571,15 @@
         ) {
           return state;
         }
-        return { ...state, selectedMaterial: action.material, buildMessage: "", buildError: false };
+        return {
+          ...state,
+          selectedMaterial: action.material,
+          editorTool: "member",
+          selectedMemberId: null,
+          pendingMemberStart: null,
+          buildMessage: "",
+          buildError: false,
+        };
       case "SET_MEMBER_START": {
         if (
           state.screen !== "match"

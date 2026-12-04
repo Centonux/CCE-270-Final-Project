@@ -223,3 +223,10 @@
 - **Prompt:** Remove the build instructions, put one bard on each side of the title, and use the username `zbaid17` instead of the real name in the prompt log.
 - **Changed:** Removed the build-instruction text, positioned one bard on each side of the title on the menu, match, and game-over screens, updated the spec, changed prior author labels to `zbaid17`, and updated the logging guidance to prefer requested usernames.
 - **Worked:** Yes. Browser checks verified the title is flanked at desktop and mobile widths, the build panel has no instructions, the application has no horizontal overflow or browser errors, and author labels use the requested username.
+
+## Entry 43
+
+- **Entered by:** zbaid17
+- **Prompt:** Fix this menu. Get rid of the big troubador on the right.
+- **Changed:** Removed the large historical troubadour portrait from the main menu and let the flanked title artwork use the available width. Updated the spec and prompt log.
+- **Worked:** Yes. Desktop and mobile browser checks confirmed the portrait is absent, the title bards remain on either side, and the menu has no horizontal overflow or browser errors.

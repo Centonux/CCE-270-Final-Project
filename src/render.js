@@ -151,9 +151,6 @@
                 <circle class="scrollwork-dot" cx="196" cy="25" r="2"></circle>
               </svg>
             </div>
-            <figure class="menu-historical-art">
-              <img src="assets/troubadour-public-domain.png" alt="Historical illustration of a troubadour holding a mandolin">
-            </figure>
           </div>
           <div class="menu-notes">
             <span><b>01</b> Build your tower</span>

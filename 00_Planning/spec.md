@@ -87,7 +87,7 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 - Game title: **Mad Bards**.
 - Do not show a subtitle or tagline beneath the title.
 - Flank the game title with one copy of the supplied cartoon troubadour on each side, facing inward in contrasting colors.
-- Include the supplied public-domain troubadour painting as a framed decorative illustration on the opening screen.
+- Do not show the large historical troubadour portrait to the right of the title.
 - Keep the flanking title troubadours visible on the main menu, match, and game-over screens.
 - Names for both players.
 - Start Game action.
@@ -182,7 +182,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 8. **Load title artwork offline**
    - Exact inputs: Open `index.html` without network access at desktop width and at `375` pixels wide; start a match and inspect the title lockup.
-   - Expected output: The main menu shows the public-domain troubadour painting in its frame and one inward-facing cartoon troubadour on either side of the title in contrasting colors. Both illustrations load from local assets, the match and game-over title lockups flank the title with the same two figures, and neither viewport has horizontal overflow.
+   - Expected output: The main menu shows one inward-facing cartoon troubadour on either side of the title in contrasting colors, with no large historical portrait on the right. The title art loads from local assets, the match and game-over title lockups flank the title with the same two figures, and neither viewport has horizontal overflow.
 
 9. **Check the scaled build area**
    - Exact inputs: Start a match at `1280 × 800` pixels, inspect the active build area, place a member with endpoints `(-9, 0)` and `(-8.5, 0.5)` feet, then resize the viewport to `375 × 812` pixels.

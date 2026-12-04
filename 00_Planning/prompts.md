@@ -328,3 +328,10 @@
 - **Prompt:** MKake the brick ghost point always snap the vertical
 - **Changed:** Brick end-point previews now lock to the start point's x-coordinate, and placement uses the same constrained point. Updated the spec and brick-preview validation case.
 - **Worked:** Yes. Browser checks moved the cursor diagonally and confirmed the ghost stayed at x = 4 feet with a 2-foot vertical preview; placement succeeded for 180 coins.
+
+## Entry 58
+
+- **Entered by:** zbaid17
+- **Prompt:** Make the brick redder and the wood lighter so they're easy to tell apart. Add a more brick-like texture to the brick
+- **Changed:** Lightened wood to a golden finish and gave brick a deeper red running-bond mortar pattern. Updated the spec and material appearance validation case without changing collision geometry.
+- **Worked:** Yes. Browser visuals show clearly distinct wood and brick colors, and the placed brick displays staggered joints and mortar lines.

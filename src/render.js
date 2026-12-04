@@ -88,14 +88,20 @@
         const material = ["wood", "brick", "iron"].includes(member.material)
           ? member.material
           : "wood";
+        const materialFill = material === "brick"
+          ? `fill="url(#brick-texture-${playerIndex})"`
+          : "";
+        const materialDetail = material === "brick"
+          ? ""
+          : `<path class="member-grain" d="M ${-length / 2 + 5} 0 H ${length / 2 - 5}"></path>`;
         return `
           <g class="structural-member material-${material}${selected ? " is-selected" : ""}"
             data-member-id="${escapeHtml(member.id)}"
             data-collision-shape="rectangle"
             transform="translate(${x} ${y}) rotate(${rotation})">
             <title>${material} member</title>
-            <rect x="${-length / 2}" y="${-thickness / 2}" width="${length}" height="${thickness}" rx="3"></rect>
-            <path class="member-grain" d="M ${-length / 2 + 5} 0 H ${length / 2 - 5}"></path>
+            <rect x="${-length / 2}" y="${-thickness / 2}" width="${length}" height="${thickness}" rx="3" ${materialFill}></rect>
+            ${materialDetail}
           </g>
         `;
       })
@@ -116,6 +122,15 @@
           data-player-index="${playerIndex}"
           role="img"
           aria-label="${escapeHtml(playerName)}'s tower with ${tower.length} members${buildable ? ". Major grid squares are 2 feet; maximum height is 20 feet." : ""}">
+          <defs>
+            <pattern id="brick-texture-${playerIndex}" width="36" height="8" patternUnits="userSpaceOnUse">
+              <rect width="36" height="8" fill="#c64b3c"></rect>
+              <path d="M 0 4 H 36 M 18 0 V 4 M 0 4 V 8 M 36 4 V 8"
+                fill="none" stroke="#7f3028" stroke-width="1.1"></path>
+              <path d="M 2 1.5 H 15 M 21 5.5 H 34"
+                fill="none" stroke="#e98770" stroke-width=".7" opacity=".65"></path>
+            </pattern>
+          </defs>
           <title>${escapeHtml(playerName)}'s tower</title>
           ${grid}
           ${renderBuildGhost(buildState)}

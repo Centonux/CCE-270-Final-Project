@@ -748,6 +748,10 @@ p {
   stroke-width: 1.5;
 }
 
+.build-ghost.material-brick .build-ghost-member {
+  fill: rgba(198, 75, 60, 0.42);
+}
+
 .build-ghost-endpoint {
   fill: #e5a13e;
   stroke: #75472c;
@@ -791,13 +795,12 @@ p {
 }
 
 .material-wood rect {
-  fill: #bd7139;
-  stroke: #8a4c2b;
+  fill: #d69b58;
+  stroke: #9c5e33;
 }
 
 .material-brick rect {
-  fill: #b96750;
-  stroke: #804637;
+  stroke: #7f3028;
 }
 
 .structural-member.material-brick rect,

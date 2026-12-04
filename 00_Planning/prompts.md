@@ -209,3 +209,10 @@
 - **Prompt:** Move the tower to be lower and add more space to build. Remove the box that explains the build mechanics
 - **Changed:** Expanded each build area to 5 feet of vertical grid space, lowered the towers within the arena, and removed the mechanics explainer card. Updated the specification and prompt log.
 - **Worked:** Yes. Browser checks verified the taller grid and top-edge pointer mapping, both shots resolve, the explainer card is gone, and desktop/mobile layouts have no horizontal overflow or browser errors.
+
+## Entry 41
+
+- **Entered by:** Zachariah
+- **Prompt:** Change the scale so each square is 2 feet and the max height is 20.
+- **Changed:** Updated the build areas to 20 by 20 feet, retained 0.5-foot snapping, distinguished 2-foot major grid squares, and aligned pointer and physics coordinates with the expanded arena. Updated the scale requirements and validation case in the spec.
+- **Worked:** Yes. Browser checks verified 2-foot major spacing, 0.5-foot placement, 20-by-20-foot build areas, rejection above the 20-foot ceiling, the alternating build/fire turn sequence, and responsive layout without browser errors.

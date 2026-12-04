@@ -2,7 +2,9 @@
   const app = document.getElementById("app");
   const game = global.TowerSiege;
   const physics = global.MadBardsPhysics;
-  const GROUND_Y = 190;
+  const SCALE = 36;
+  const ORIGIN_X = 360;
+  const GROUND_Y = 730;
   let state = game.createInitialState();
   let simulation = null;
   let drag = null;
@@ -34,8 +36,8 @@
     const local = point.matrixTransform(matrix.inverse());
     const gridSize = game.buildGridSize;
     return {
-      x: Math.round(((local.x - 120) / 36) / gridSize) * gridSize,
-      y: Math.round(((GROUND_Y - local.y) / 36) / gridSize) * gridSize,
+      x: Math.round(((local.x - ORIGIN_X) / SCALE) / gridSize) * gridSize,
+      y: Math.round(((GROUND_Y - local.y) / SCALE) / gridSize) * gridSize,
     };
   }
 
@@ -66,11 +68,11 @@
         item.style.display = "none";
       });
       rect.style.display = "";
-      rect.setAttribute("x", -member.length * 18);
-      rect.setAttribute("y", -member.thickness * 18);
-      rect.setAttribute("width", member.length * 36);
-      rect.setAttribute("height", member.thickness * 36);
-      ghost.setAttribute("transform", `translate(${120 + center.x * 36} ${GROUND_Y - center.y * 36}) rotate(${-member.angle * 180 / Math.PI})`);
+      rect.setAttribute("x", -member.length * SCALE / 2);
+      rect.setAttribute("y", -member.thickness * SCALE / 2);
+      rect.setAttribute("width", member.length * SCALE);
+      rect.setAttribute("height", member.thickness * SCALE);
+      ghost.setAttribute("transform", `translate(${ORIGIN_X + center.x * SCALE} ${GROUND_Y - center.y * SCALE}) rotate(${-member.angle * 180 / Math.PI})`);
       return;
     }
 
@@ -86,13 +88,13 @@
     const angle = Math.atan2(point.y - start.y, point.x - start.x);
     const center = { x: (start.x + point.x) / 2, y: (start.y + point.y) / 2 };
     rect.style.display = length > 0 ? "" : "none";
-    rect.setAttribute("x", -length * 18);
-    rect.setAttribute("y", -0.22 * 18);
-    rect.setAttribute("width", length * 36);
-    rect.setAttribute("height", 0.22 * 36);
+    rect.setAttribute("x", -length * SCALE / 2);
+    rect.setAttribute("y", -0.22 * SCALE / 2);
+    rect.setAttribute("width", length * SCALE);
+    rect.setAttribute("height", 0.22 * SCALE);
     rect.setAttribute(
       "transform",
-      `translate(${120 + center.x * 36} ${GROUND_Y - center.y * 36}) rotate(${-angle * 180 / Math.PI})`,
+      `translate(${ORIGIN_X + center.x * SCALE} ${GROUND_Y - center.y * SCALE}) rotate(${-angle * 180 / Math.PI})`,
     );
 
     const startMarker = ghost.querySelector(".build-ghost-start");
@@ -100,13 +102,13 @@
     const lengthLabel = ghost.querySelector(".build-ghost-length");
     startMarker.style.display = "";
     endMarker.style.display = state.pendingMemberStart ? "" : "none";
-    startMarker.setAttribute("cx", 120 + start.x * 36);
-    startMarker.setAttribute("cy", GROUND_Y - start.y * 36);
-    endMarker.setAttribute("cx", 120 + point.x * 36);
-    endMarker.setAttribute("cy", GROUND_Y - point.y * 36);
+    startMarker.setAttribute("cx", ORIGIN_X + start.x * SCALE);
+    startMarker.setAttribute("cy", GROUND_Y - start.y * SCALE);
+    endMarker.setAttribute("cx", ORIGIN_X + point.x * SCALE);
+    endMarker.setAttribute("cy", GROUND_Y - point.y * SCALE);
     lengthLabel.style.display = state.pendingMemberStart && length > 0 ? "" : "none";
-    lengthLabel.setAttribute("x", 120 + center.x * 36);
-    lengthLabel.setAttribute("y", GROUND_Y - center.y * 36 - 8);
+    lengthLabel.setAttribute("x", ORIGIN_X + center.x * SCALE);
+    lengthLabel.setAttribute("y", GROUND_Y - center.y * SCALE - 8);
     lengthLabel.textContent = `${length.toFixed(2)} ft`;
   }
 
@@ -120,7 +122,7 @@
       if (element && element.matches(".structural-member")) {
         element.setAttribute(
           "transform",
-          `translate(${120 + member.center.x * 36} ${GROUND_Y - member.center.y * 36}) rotate(${-member.angle * 180 / Math.PI})`,
+          `translate(${ORIGIN_X + member.center.x * SCALE} ${GROUND_Y - member.center.y * SCALE}) rotate(${-member.angle * 180 / Math.PI})`,
         );
       }
     }
@@ -131,8 +133,8 @@
     for (const joint of frame.joints) {
       const element = svg.querySelector(`[data-joint-id="${joint.id}"]`);
       if (element) {
-        element.setAttribute("cx", 120 + joint.point.x * 36);
-        element.setAttribute("cy", GROUND_Y - joint.point.y * 36);
+        element.setAttribute("cx", ORIGIN_X + joint.point.x * SCALE);
+        element.setAttribute("cy", GROUND_Y - joint.point.y * SCALE);
       }
     }
     const ball = svg.querySelector(".cannonball");

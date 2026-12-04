@@ -1,7 +1,8 @@
 (function (global) {
   const SCALE = 36;
-  const ORIGIN_X = 120;
-  const GROUND_Y = 190;
+  const BUILD_AREA_WIDTH = 20 * SCALE;
+  const ORIGIN_X = BUILD_AREA_WIDTH / 2;
+  const GROUND_Y = 20 * SCALE + 10;
   const STEP_MS = 1000 / 60;
   const MATERIAL_DENSITY = { wood: 0.0007, brick: 0.0013, steel: 0.002 };
   const MATERIAL_STRENGTH = { wood: 55, brick: 110, steel: 190 };
@@ -86,7 +87,7 @@
       compositeItems.push(body);
     }
 
-    const ground = Matter.Bodies.rectangle(ORIGIN_X, GROUND_Y + 3, 400, 6, {
+    const ground = Matter.Bodies.rectangle(ORIGIN_X, GROUND_Y + 3, BUILD_AREA_WIDTH + 80, 6, {
       isStatic: true,
       friction: 0.9,
       label: "ground",
@@ -123,7 +124,7 @@
 
     const projectileDirection = shooterIndex === 0 ? 1 : -1;
     const projectile = Matter.Bodies.circle(
-      projectileDirection > 0 ? 4 : 236,
+      projectileDirection > 0 ? 4 : BUILD_AREA_WIDTH - 4,
       GROUND_Y - 30,
       6,
       {
@@ -286,8 +287,8 @@
 
         if (!projectileRemoved && (
           projectile.position.x < -24
-          || projectile.position.x > 264
-          || projectile.position.y > 220
+          || projectile.position.x > BUILD_AREA_WIDTH + 24
+          || projectile.position.y > GROUND_Y + 60
           || shotElapsed >= 5
         )) {
           projectileRemoved = true;

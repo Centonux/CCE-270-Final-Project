@@ -120,10 +120,10 @@
 
   const buildGridSize = 0.5;
   const buildArea = Object.freeze({
-    left: -3,
-    right: 3,
+    left: -10,
+    right: 10,
     bottom: -0.11,
-    top: 5,
+    top: 20,
   });
   const memberThickness = 0.22;
   const contactTolerance = 0.18;

@@ -1,8 +1,17 @@
 (function (global) {
   const SCALE = 36;
-  const GROUND_Y = 190;
-  const BUILD_GRID_TOP = GROUND_Y - 5 * SCALE;
-  const BUILD_GRID_STEP = SCALE * 0.5;
+  const ORIGIN_X = 360;
+  const BUILD_AREA_WIDTH = 20;
+  const BUILD_AREA_HEIGHT = 20;
+  const GRID_MAJOR_SIZE = 2;
+  const GRID_MINOR_SIZE = 0.5;
+  const GROUND_Y = BUILD_AREA_HEIGHT * SCALE + 10;
+  const GRID_LEFT = 0;
+  const GRID_TOP = GROUND_Y - BUILD_AREA_HEIGHT * SCALE;
+  const GRID_WIDTH = BUILD_AREA_WIDTH * SCALE;
+  const GRID_STEP = SCALE * GRID_MINOR_SIZE;
+  const GRID_INTERVALS = BUILD_AREA_HEIGHT / GRID_MINOR_SIZE;
+  const VIEWBOX_HEIGHT = GROUND_Y + 30;
 
   function escapeHtml(value) {
     return String(value)
@@ -14,17 +23,18 @@
   }
 
   function renderBuildGrid() {
-    const verticalLines = Array.from({ length: 13 }, (_, index) => {
-      const x = 12 + index * 18;
-      return `<line class="build-grid-line" x1="${x}" y1="${BUILD_GRID_TOP}" x2="${x}" y2="${GROUND_Y}"></line>`;
+    const lineClass = (index) => `build-grid-line${index % (GRID_MAJOR_SIZE / GRID_MINOR_SIZE) === 0 ? " build-grid-line-major" : ""}`;
+    const verticalLines = Array.from({ length: GRID_INTERVALS + 1 }, (_, index) => {
+      const x = GRID_LEFT + index * GRID_STEP;
+      return `<line class="${lineClass(index)}" x1="${x}" y1="${GRID_TOP}" x2="${x}" y2="${GROUND_Y}"></line>`;
     }).join("");
-    const horizontalLines = Array.from({ length: 11 }, (_, index) => {
-      const y = BUILD_GRID_TOP + index * BUILD_GRID_STEP;
-      return `<line class="build-grid-line" x1="12" y1="${y}" x2="228" y2="${y}"></line>`;
+    const horizontalLines = Array.from({ length: GRID_INTERVALS + 1 }, (_, index) => {
+      const y = GRID_TOP + index * GRID_STEP;
+      return `<line class="${lineClass(index)}" x1="${GRID_LEFT}" y1="${y}" x2="${GRID_WIDTH}" y2="${y}"></line>`;
     }).join("");
     return `
       <g class="build-grid" aria-hidden="true">
-        <rect class="build-grid-background" x="12" y="${BUILD_GRID_TOP}" width="216" height="${GROUND_Y - BUILD_GRID_TOP}" rx="3"></rect>
+        <rect class="build-grid-background" x="${GRID_LEFT}" y="${GRID_TOP}" width="${GRID_WIDTH}" height="${BUILD_AREA_HEIGHT * SCALE}" rx="3"></rect>
         ${verticalLines}${horizontalLines}
       </g>
     `;
@@ -51,7 +61,7 @@
       .map((member) => {
         const selected = buildable && buildState.editorTool === "select"
           && buildState.selectedMemberId === member.id;
-        const x = 120 + member.center.x * SCALE;
+        const x = ORIGIN_X + member.center.x * SCALE;
         const y = GROUND_Y - member.center.y * SCALE;
         const length = member.length * SCALE;
         const thickness = member.thickness * SCALE;
@@ -75,22 +85,22 @@
       .map((joint) => `
         <circle class="member-joint" data-joint-id="${escapeHtml(joint.id)}"
           data-joint-type="${joint.type}"
-          cx="${120 + joint.point.x * SCALE}"
+          cx="${ORIGIN_X + joint.point.x * SCALE}"
           cy="${GROUND_Y - joint.point.y * SCALE}"
           r="3.2"></circle>
       `)
       .join("");
     return `
       <div class="tower-scene">
-        <svg class="tower-structure${buildable ? " is-buildable" : ""}" viewBox="0 0 240 220"
+        <svg class="tower-structure${buildable ? " is-buildable" : ""}" viewBox="0 0 ${GRID_WIDTH} ${VIEWBOX_HEIGHT}"
           ${buildable ? `data-build-area="true" data-editor-tool="${buildState.editorTool || ""}"` : ""}
           data-player-index="${playerIndex}"
           role="img"
-          aria-label="${escapeHtml(playerName)}'s tower with ${tower.length} members${buildable ? ". Use the build tools to place or edit members." : ""}">
+          aria-label="${escapeHtml(playerName)}'s tower with ${tower.length} members${buildable ? ". Use the build tools to place or edit members. Major grid squares are 2 feet; maximum height is 20 feet." : ""}">
           <title>${escapeHtml(playerName)}'s tower</title>
           ${grid}
           ${renderBuildGhost(buildState)}
-          <line class="tower-ground" x1="12" y1="${GROUND_Y + 1}" x2="228" y2="${GROUND_Y + 1}"></line>
+          <line class="tower-ground" x1="${GRID_LEFT}" y1="${GROUND_Y + 1}" x2="${GRID_WIDTH}" y2="${GROUND_Y + 1}"></line>
           ${members}${connectionPoints}
           <circle class="cannonball" data-projectile-player="${playerIndex}" cx="0" cy="0" r="6" style="display:none"></circle>
         </svg>
@@ -245,7 +255,7 @@
               </div>
             </fieldset>
           </div>
-          <p class="build-instruction">${instruction} Materials are free in this preview; budget rules arrive next.</p>
+          <p class="build-instruction">${instruction} Build area: 20 × 20 ft. Major squares: 2 ft. Snap spacing: 0.5 ft. Max height: 20 ft. Materials are free in this preview; budget rules arrive next.</p>
           ${state.buildMessage
             ? `<p class="build-feedback${state.buildError ? " is-error" : ""}" role="status">${escapeHtml(state.buildMessage)}</p>`
             : ""}

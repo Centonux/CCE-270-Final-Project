@@ -742,9 +742,15 @@ p {
 }
 
 .build-grid-line {
-  stroke: rgba(69, 107, 73, 0.28);
-  stroke-dasharray: 2 2;
-  stroke-width: 0.7;
+  stroke: rgba(69, 107, 73, 0.16);
+  stroke-dasharray: 2 3;
+  stroke-width: 1;
+}
+
+.build-grid-line-major {
+  stroke: rgba(69, 107, 73, 0.5);
+  stroke-dasharray: none;
+  stroke-width: 2.5;
 }
 
 .tower-structure.is-buildable:hover .build-grid-background {

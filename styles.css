@@ -511,6 +511,12 @@ p {
   border-bottom: 2px dashed #d8cba9;
 }
 
+.match-screen .game-header {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 16px;
+}
+
 .yard-label {
   color: #456b49;
   font-size: 15px;
@@ -553,26 +559,28 @@ p {
 }
 
 .match-status {
-  justify-content: center;
   gap: 13px;
-  padding: 24px 0;
+  padding: 15px 0;
 }
 
 .match-wallets {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: -10px 0 16px;
+  width: 100%;
+  max-width: 620px;
+  justify-self: center;
+  gap: 8px;
+  margin: 0;
 }
 
 .match-wallet {
   display: flex;
   min-width: 0;
-  min-height: 48px;
+  min-height: 44px;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 6px 10px;
   border: 2px solid #d8c7a0;
   border-radius: 12px;
   background: #fffaf0;
@@ -634,7 +642,7 @@ p {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr);
-  min-height: 370px;
+  min-height: 410px;
   border: 3px solid #6d9c66;
   border-radius: 22px;
   background:
@@ -709,32 +717,23 @@ p {
   background: #e5a13e;
 }
 
-.player-panel h2 {
-  margin: 13px 0 0;
-  overflow: hidden;
-  color: #315b3c;
-  font-family: var(--display);
-  font-size: 21px;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .tower-wrap {
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  min-height: 215px;
+  min-height: 330px;
 }
 
 .tower-scene {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(190px, 100%);
+}
+
+.match-screen .tower-scene {
+  width: min(300px, 100%);
 }
 
 .tower-structure {
@@ -978,9 +977,14 @@ p {
 
 .build-controls {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: end;
   gap: 12px;
   margin: 14px 0;
+}
+
+.build-done {
+  min-width: 168px;
 }
 
 .build-choice-group {
@@ -1257,9 +1261,25 @@ p {
     padding-top: 18px;
   }
 
-  .game-header {
-    flex-wrap: wrap;
+  .match-screen .game-header {
+    grid-template-columns: minmax(0, 1fr) max-content;
     gap: 13px;
+  }
+
+  .match-screen .game-header .game-title-lockup {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .match-screen .game-header .game-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .match-screen .game-header .match-wallets {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
   }
 
   .match-heading {
@@ -1280,19 +1300,19 @@ p {
 
   .arena {
     grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
-    min-height: 330px;
+    min-height: 350px;
   }
 
   .player-panel {
     padding: 17px 12px 14px;
   }
 
-  .player-panel h2 {
-    font-size: 17px;
+  .tower-wrap {
+    min-height: 245px;
   }
 
-  .tower-scene {
-    width: min(160px, 100%);
+  .match-screen .tower-scene {
+    width: min(220px, 100%);
   }
 
   .tower-caption {
@@ -1304,7 +1324,36 @@ p {
   }
 
   .build-controls {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    gap: 6px;
+  }
+
+  .build-choice {
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+
+  .material-choice {
+    min-width: 76px;
+    padding-right: 5px;
+    padding-left: 5px;
+  }
+
+  .build-done {
+    min-width: 125px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}
+
+@media (max-width: 660px) {
+  .build-controls {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .build-done {
+    justify-self: start;
   }
 }
 
@@ -1341,7 +1390,7 @@ p {
     font-size: 8px;
   }
 
-  .tower-scene {
+  .match-screen .tower-scene {
     width: min(130px, 100%);
   }
 
@@ -1350,12 +1399,17 @@ p {
   }
 
   .match-status {
-    padding: 18px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 12px 0;
+  }
+
+  .match-screen .game-header {
+    gap: 10px;
   }
 
   .match-wallets {
     gap: 8px;
-    margin-bottom: 12px;
   }
 
   .match-wallet {
@@ -1378,6 +1432,10 @@ p {
   .match-wallet .coin-icon {
     width: 17px;
     height: 17px;
+  }
+
+  .tower-wrap {
+    min-height: 215px;
   }
 }
 

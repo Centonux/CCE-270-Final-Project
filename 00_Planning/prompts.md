@@ -286,3 +286,10 @@
 - **Prompt:** Have it automatically seelct the member tool when a material is selected
 - **Changed:** Selecting wood, brick, or iron now switches to the Member tool and clears stale selection or pending endpoints. Updated the spec and material-placement validation case.
 - **Worked:** Yes. Browser check switched from Select to Member after choosing brick, then placed a vertical brick member successfully and deducted its cost.
+
+## Entry 52
+
+- **Entered by:** zbaid17
+- **Prompt:** Make the actual build space bigger. Move the coins and player names to the top line with the title and menu buttons, and move the done building button to the right of the materials, making that whole bottom area a single line
+- **Changed:** Enlarged the desktop build-grid display, moved each player name and balance into the match header beside the title and action buttons, and placed Done Building at the right of the material controls in a single desktop toolbar. Narrow layouts wrap the toolbar responsively.
+- **Worked:** Yes. Browser checks placed a member at the expected 2-foot length on the larger grid, confirmed the desktop header and toolbar alignment, and found no horizontal overflow at 375 pixels.

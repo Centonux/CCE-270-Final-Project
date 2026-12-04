@@ -219,7 +219,6 @@
           <span class="player-number">PLAYER 0${index + 1}</span>
           ${active ? '<span class="active-pill"><i></i> UP NOW</span>' : '<span class="waiting-label">ON DECK</span>'}
         </div>
-        <h2>${escapeHtml(player.name)}</h2>
         <div class="tower-wrap">
           ${renderTower(player.tower, player.joints, player.name, index, buildState)}
           <span class="tower-caption">${members} MEMBERS</span>
@@ -264,13 +263,13 @@
                 ${materialButton("iron")}
               </div>
             </fieldset>
+            <button class="button button-primary build-done" type="button" data-action="done-building">
+              <span>Done building</span><span class="button-arrow" aria-hidden="true">→</span>
+            </button>
           </div>
           ${state.buildMessage
             ? `<p class="build-feedback${state.buildError ? " is-error" : ""}" role="status">${escapeHtml(state.buildMessage)}</p>`
             : ""}
-          <button class="button button-primary" type="button" data-action="done-building">
-            <span>Done building</span><span class="button-arrow" aria-hidden="true">→</span>
-          </button>
         </section>
       `;
     }
@@ -310,7 +309,14 @@
       <main class="match-screen">
         <header class="game-header">
           ${renderGameTitleLockup()}
-          <div class="match-heading"><span class="yard-label">THE YARD</span><span class="turn-label">TURN ${state.turn}</span></div>
+          <div class="match-wallets" role="group" aria-label="Player coin balances">
+            ${state.players.map((player, index) => `
+              <div class="match-wallet${index === state.activePlayerIndex ? " is-active" : ""}">
+                <span>${escapeHtml(player.name)}</span>
+                <strong class="coin-value">${renderCoinIcon()}${formatCoins(player.coins)}</strong>
+              </div>
+            `).join("")}
+          </div>
           <nav class="game-actions" aria-label="Match actions">
             <button class="button button-quiet" type="button" data-action="restart">Restart</button>
             <button class="button button-quiet" type="button" data-action="main-menu">Main menu</button>
@@ -318,15 +324,8 @@
         </header>
         <div class="match-status">
           <span class="status-player"><i></i> ${escapeHtml(activePlayer.name)}'s turn</span>
+          <div class="match-heading"><span class="yard-label">THE YARD</span><span class="turn-label">TURN ${state.turn}</span></div>
           <span class="status-phase">${state.phase === "build" ? "BUILD PHASE" : state.phase === "simulation" ? "SHOT IN FLIGHT" : "FIRE PHASE"}</span>
-        </div>
-        <div class="match-wallets" role="group" aria-label="Player coin balances">
-          ${state.players.map((player, index) => `
-            <div class="match-wallet${index === state.activePlayerIndex ? " is-active" : ""}">
-              <span>${escapeHtml(player.name)}</span>
-              <strong class="coin-value">${renderCoinIcon()}${formatCoins(player.coins)}</strong>
-            </div>
-          `).join("")}
         </div>
         <section class="arena" aria-label="Two player arena">
           ${renderPlayer(state.players[0], 0, state)}

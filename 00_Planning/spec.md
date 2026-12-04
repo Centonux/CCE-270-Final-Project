@@ -57,14 +57,14 @@ Every structural piece uses two snapped endpoints to set its center position, va
 Exact member dimensions, mass, durability, friction, projectile properties, and damage values are tuning parameters. Choose values that make the three materials meaningfully different and test them through play.
 
 ## Coins and economy
-Show each player's coin balance on their player panel throughout the match, and show the active player's available coins and each material's cost during the build phase. Balances persist across rounds; successful placements deduct the selected material's cost, and invalid or unaffordable placements do not charge. Award the 200-coin height reward once per player per match when placement or movement first reaches 10 feet, and a 300-coin victory reward when a player defeats the opponent's tower. Show both final coin balances and the victory payout on the result screen.
+Show both players' coin balances prominently in a scoreboard above the arena throughout the match, and show each material's cost during the build phase. Balances persist across rounds; successful placements deduct the selected material's cost, and invalid or unaffordable placements do not charge. Award the 200-coin height reward once per player per match when placement or movement first reaches 10 feet, and a 300-coin victory reward when a player defeats the opponent's tower. Show both final coin balances and the victory payout on the result screen.
 
 ## Win condition
 A tower is defeated when its highest supported structural member remains below half of its starting height for two seconds after the physics simulation settles. If both towers meet this condition from the same shot, declare a draw.
 
 # Outputs
 - Render both towers, the arena, the active cannon, and the cannonball during its flight.
-- Show the active player, current phase, selected material and cost, each player's coin balance, angle, and power.
+- Show the active player, current phase, selected material and cost, both players' coin balances above the arena, angle, and power.
 - Show tower damage and the settled result after each shot.
 - Show whose turn is next.
 - Display a clear winner or draw message at match end.
@@ -97,7 +97,7 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 ## Match
 - Arena showing both build areas and towers.
 - Give each build area 20 feet of vertical grid space above ground, with the tower grounded near the bottom edge. Show 2-foot major grid squares and preserve 0.5-foot snapping. Do not show a build-mechanics explainer card beneath the arena.
-- Build phase: Member placement and material selection controls with prices, available coins, and **Done Building**. Do not show build instructions; show feedback only when an action needs it.
+- Build phase: Member placement and material selection controls with prices and **Done Building**. The coin scoreboard remains visible above the arena. Do not show build instructions; show feedback only when an action needs it.
 - Fire phase: angle, power, and **Fire**.
 - Active player and phase indicator.
 - Simulation state while the cannonball and structure physics resolve.
@@ -128,7 +128,7 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 - Two local players can start a match and take turns building and firing.
 - Every placed piece is the same kind of solid member, with its angle and length defined by the user's endpoints; only wood, brick, and iron are available as materials. Wood and iron can be placed at any angle; brick must be vertical.
 - Placement rejects overlaps, out-of-bounds members, and unaffordable purchases without changing the tower or wallet; unsupported members are allowed and fall under gravity during simulation.
-- Both players start with 1,000 coins; material costs are 100 coins for wood, 180 for brick, and 260 for iron. Coin balances carry over between rounds and are shown on both player panels.
+- Both players start with 1,000 coins; material costs are 100 coins for wood, 180 for brick, and 260 for iron. Coin balances carry over between rounds and remain visible in the scoreboard above the arena.
 - Reaching 10 feet during a build phase by placing or moving a member awards 200 coins once per player per match; defeating the opponent awards 300 coins and shows the victory reward and both final coin balances.
 - The Select tool supports snapped member movement and deletion; Escape cancels pending endpoints or deactivates the current tool.
 - Pinned joints permit relative rotation and connect members at detected contacts, including the starter tower's diagonal pieces; unsupported members have no joints and fall during simulation.
@@ -158,7 +158,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 1. **Start a match with blank names**
    - Exact inputs: Start Game with both name fields set to `""`.
-   - Expected output: A match starts, Player 1 is active, the build phase is displayed, and both player panels and the active build panel show 1,000 coins. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same six-member wooden frame, including two diagonal members.
+   - Expected output: A match starts, Player 1 is active, the build phase is displayed, and the coin scoreboard shows 1,000 coins for both players. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same six-member wooden frame, including two diagonal members.
 
 2. **Buy and place valid structural members**
    - Exact inputs: Select wood; click endpoints `(2, 0)` and `(2, 2)` feet. Select brick; click `(4, 0)` and `(4, 2)` feet. Select iron; click `(2, 2)` and `(4, 4)` feet.

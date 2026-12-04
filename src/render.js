@@ -205,9 +205,6 @@
           ${active ? '<span class="active-pill"><i></i> UP NOW</span>' : '<span class="waiting-label">ON DECK</span>'}
         </div>
         <h2>${escapeHtml(player.name)}</h2>
-        <div class="player-coin-balance" aria-label="${escapeHtml(player.name)} wallet">
-          <span>Wallet</span><strong>${formatCoins(player.coins)}</strong>
-        </div>
         <div class="tower-wrap">
           ${renderTower(player.tower, player.joints, player.name, index, buildState)}
           <span class="tower-caption">${members} MEMBERS</span>
@@ -219,7 +216,6 @@
 
   function renderPhasePanel(state) {
     if (state.phase === "build") {
-      const activePlayer = state.players[state.activePlayerIndex];
       const toolButton = (tool, label) => `
         <button class="build-choice${state.editorTool === tool ? " is-selected" : ""}"
           type="button" data-action="select-tool" data-tool="${tool}"
@@ -237,9 +233,6 @@
         <section class="phase-panel" aria-labelledby="phase-title">
           <div class="phase-kicker"><span class="phase-marker"></span> TURN ${state.turn} <span class="phase-divider">/</span> PHASE 01</div>
           <h2 id="phase-title">Build phase</h2>
-          <div class="wallet-balance" aria-live="polite">
-            <span>Available coins</span><strong>${formatCoins(activePlayer.coins)}</strong>
-          </div>
           <div class="build-controls">
             <fieldset class="build-choice-group">
               <legend>Tool</legend>
@@ -311,6 +304,13 @@
         <div class="match-status">
           <span class="status-player"><i></i> ${escapeHtml(activePlayer.name)}'s turn</span>
           <span class="status-phase">${state.phase === "build" ? "BUILD PHASE" : state.phase === "simulation" ? "SHOT IN FLIGHT" : "FIRE PHASE"}</span>
+        </div>
+        <div class="match-wallets" role="group" aria-label="Player coin balances">
+          ${state.players.map((player, index) => `
+            <div class="match-wallet${index === state.activePlayerIndex ? " is-active" : ""}">
+              <span>${escapeHtml(player.name)}</span><strong>${formatCoins(player.coins)}</strong>
+            </div>
+          `).join("")}
         </div>
         <section class="arena" aria-label="Two player arena">
           ${renderPlayer(state.players[0], 0, state)}

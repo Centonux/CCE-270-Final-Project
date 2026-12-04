@@ -258,3 +258,10 @@
 - **Prompt:** Make it so the brick has to be placed vertically in a wall, while allowing the wood and iron (change steel to iron) to be any angle.
 - **Changed:** Renamed steel to iron in the material selector, render styles, physics properties, state validation, and spec. Added vertical-only validation for brick placement and left wood and iron angle unrestricted.
 - **Worked:** Yes. Browser checks accepted vertical brick and angled wood/iron, rejected horizontal brick without charging coins, showed iron with its material styling, and found no browser errors or mobile overflow.
+
+## Entry 48
+
+- **Entered by:** zbaid17
+- **Prompt:** I can't see the place where it displays the coins. Make sure to add that
+- **Changed:** Replaced the small wallet labels on the player panels and build panel with a prominent two-player coin scoreboard above the arena. The active player's balance is highlighted, and the spec now identifies this scoreboard as the persistent match display.
+- **Worked:** Yes. Browser checks showed both starting balances on desktop and mobile, verified the scoreboard updates to 460 and 1,000 coins after purchases, confirmed the balances remain visible when the active player changes, and found no horizontal overflow at 375 pixels.

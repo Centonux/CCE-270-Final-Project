@@ -96,7 +96,7 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 
 ## Match
 - Arena showing both build areas and towers; use more of each player panel's available width for a large, readable build area while keeping it responsive.
-- Give each build area 20 feet of vertical grid space above ground, with the tower grounded near the bottom edge. Show 2-foot major grid squares and preserve 0.5-foot snapping. Do not show a build-mechanics explainer card beneath the arena.
+- Give each build area 20 feet of vertical grid space above ground, with the tower grounded near the bottom edge. Show 2-foot major grid squares and preserve 0.5-foot snapping. Zoom in modestly during build, then zoom out both towers during firing and simulation to increase their visible separation without changing the build grid or physics. Do not show a build-mechanics explainer card beneath the arena.
 - Show each player's name and coin balance in that player's arena panel, replacing the generic player number.
 - Put the turn number and phase indicator in the match header between the title and match actions; wrap them responsively on narrow screens. Do not show a separate status row above the arena.
 - Build phase: Member placement, material costs, and **Done Building** share one horizontal toolbar on desktop and wrap responsively on narrow screens. Do not show build instructions; show feedback only when an action needs it.
@@ -213,6 +213,10 @@ Test values use the proposed defaults in this specification. Tuning values such 
 14. **Reject a horizontal brick member**
    - Exact inputs: In a fresh Player 1 build phase, select brick and attempt to place a member using endpoints `(4, 2)` and `(6, 2)` feet.
    - Expected output: The member is rejected with clear feedback that brick members must be vertical; the tower and 1,000-coin balance remain unchanged. Wood and iron members remain placeable at non-vertical angles.
+
+15. **Zoom the arena by phase**
+   - Exact inputs: Start a match at `1280 × 800` pixels and inspect both build-area scenes. Complete both build phases, inspect the fire phase, fire once, and inspect the simulation. Repeat the view-size check at `375 × 812` pixels.
+   - Expected output: At desktop width, both scenes are 340 CSS pixels wide during build and 250 CSS pixels wide during fire and simulation, leaving a larger visible gap between towers when firing. At 375 pixels, scenes remain larger during build (about 131 pixels) than firing (about 102 pixels), with no horizontal overflow. The 20-by-20-foot build grid and 0.5-foot snapping remain unchanged.
 
 ## Property checks
 

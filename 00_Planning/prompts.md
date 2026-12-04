@@ -314,3 +314,10 @@
 - **Prompt:** Now move BuildPhase and Turn 1 to the top row, between the Angry Bards and Restart
 - **Changed:** Moved the turn and phase indicators into the match header between the title and match actions. On narrow screens, they wrap to a centered row below the title and actions.
 - **Worked:** Yes. Browser checks confirmed the indicators share the desktop header row and wrap cleanly on narrow screens, with no horizontal overflow from 375 to 1280 pixels.
+
+## Entry 56
+
+- **Entered by:** zbaid17
+- **Prompt:** Now expand the build space a bit more. Have it be a bit more zoomed in during the build phase, then zoom out to show some distance between the towers during the firing stage
+- **Changed:** Zoomed the tower scenes in during build and out during fire and simulation, with responsive sizes. Updated the spec with the phase-based zoom behavior.
+- **Worked:** Yes. Browser checks confirmed desktop scenes scale from 340 pixels during build to 250 during fire/simulation, responsive views remain overflow-free, and a 2-foot member still places at the expected length and cost.

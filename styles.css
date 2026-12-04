@@ -686,6 +686,15 @@ p {
   width: min(300px, 100%);
 }
 
+.match-screen.phase-build .tower-scene {
+  width: min(340px, 100%);
+}
+
+.match-screen.phase-fire .tower-scene,
+.match-screen.phase-simulation .tower-scene {
+  width: min(250px, 85%);
+}
+
 .tower-structure {
   display: block;
   width: 100%;
@@ -1241,6 +1250,15 @@ p {
     width: min(220px, 100%);
   }
 
+  .match-screen.phase-build .tower-scene {
+    width: min(240px, 100%);
+  }
+
+  .match-screen.phase-fire .tower-scene,
+  .match-screen.phase-simulation .tower-scene {
+    width: min(180px, 85%);
+  }
+
   .tower-caption {
     font-size: 8px;
   }
@@ -1352,6 +1370,15 @@ p {
 
   .match-screen .tower-scene {
     width: min(130px, 100%);
+  }
+
+  .match-screen.phase-build .tower-scene {
+    width: min(140px, 105%);
+  }
+
+  .match-screen.phase-fire .tower-scene,
+  .match-screen.phase-simulation .tower-scene {
+    width: min(110px, 82%);
   }
 
   .tower-caption {

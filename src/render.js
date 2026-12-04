@@ -307,7 +307,7 @@
 
   function renderMatch(state) {
     return `
-      <main class="match-screen">
+      <main class="match-screen phase-${state.phase}">
         <header class="game-header">
           ${renderGameTitleLockup()}
           <div class="match-status" role="group" aria-label="Current turn and phase">

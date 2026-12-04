@@ -272,3 +272,10 @@
 - **Prompt:** Add a cool medieval coin logo by the coin value
 - **Changed:** Added an original decorative SVG coin emblem beside scoreboard balances, material prices, final balances, and the victory payout. Updated the spec to retain the written coin units and use the emblem for displayed coin values.
 - **Worked:** Yes. Browser checks showed the emblem beside both player balances and all three material prices without changing their readable coin labels or causing desktop horizontal overflow.
+
+## Entry 50
+
+- **Entered by:** zbaid17
+- **Prompt:** Make the brick wall look thicker
+- **Changed:** Made brick members render 1.75 times thicker than wood and iron, including the placement ghost, while preserving the shared collision thickness and physics. Updated the spec to document the visual-only treatment.
+- **Worked:** Yes. Browser checks confirmed the placed vertical brick member renders visibly thicker than a wood member and that the preview uses the same brick styling.

@@ -64,7 +64,7 @@
       return "";
     }
     return `
-      <g class="build-ghost" data-build-ghost aria-hidden="true">
+      <g class="build-ghost${buildState.selectedMaterial === "brick" ? " material-brick" : ""}" data-build-ghost aria-hidden="true">
         <rect class="build-ghost-member" x="-36" y="-4" width="72" height="8" rx="3"></rect>
         <circle class="build-ghost-endpoint build-ghost-start" cx="0" cy="0" r="3"></circle>
         <circle class="build-ghost-endpoint build-ghost-end" cx="0" cy="0" r="3"></circle>
@@ -207,6 +207,7 @@
     const buildState = active && state.phase === "build"
       ? {
         editorTool: state.editorTool,
+        selectedMaterial: state.selectedMaterial,
         selectedMemberId: state.selectedMemberId,
         pendingMemberStart: state.pendingMemberStart,
       }

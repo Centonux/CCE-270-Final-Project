@@ -842,6 +842,13 @@ p {
   stroke: #804637;
 }
 
+.structural-member.material-brick rect,
+.build-ghost.material-brick .build-ghost-member {
+  transform: scaleY(1.75);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 .material-iron rect {
   fill: #7d827e;
   stroke: #4c514d;

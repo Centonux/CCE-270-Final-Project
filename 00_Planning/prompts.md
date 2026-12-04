@@ -356,3 +356,10 @@
 - **Prompt:** Put the title on a shield like a coat of arms only on the title menu
 - **Changed:** Added a gold-edged green coat-of-arms shield behind the main-menu title only. Updated the spec to keep match and game-over title lockups unshielded.
 - **Worked:** Yes. Browser checks confirmed the shield at desktop and 375-pixel widths, no horizontal overflow, and no shield treatment on the match title.
+
+## Entry 62
+
+- **Entered by:** zbaid17
+- **Prompt:** Make the shield bigger to fit the whole title logo
+- **Changed:** Expanded the main-menu shield to enclose the title, both flanking troubadours, and decorative rule.
+- **Worked:** Yes. Browser checks confirmed the full logo fits inside the shield at desktop and mobile widths; there is no horizontal overflow, and the match title remains unshielded.

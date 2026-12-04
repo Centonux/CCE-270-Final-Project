@@ -244,9 +244,8 @@
         </button>
       `;
       return `
-        <section class="phase-panel" aria-labelledby="phase-title">
+        <section class="phase-panel" aria-label="Build controls">
           <div class="phase-kicker"><span class="phase-marker"></span> TURN ${state.turn} <span class="phase-divider">/</span> PHASE 01</div>
-          <h2 id="phase-title">Build phase</h2>
           <div class="build-controls">
             <fieldset class="build-choice-group">
               <legend>Tool</legend>

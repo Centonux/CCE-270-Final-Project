@@ -100,7 +100,7 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 - Put both player names and coin balances in the match header beside the title and match actions, and avoid repeating the names inside the player panels.
 - Build phase: Member placement, material costs, and **Done Building** share one horizontal toolbar on desktop and wrap responsively on narrow screens. Do not show build instructions; show feedback only when an action needs it.
 - Fire phase: angle, power, and **Fire**.
-- Active player and phase indicator.
+- Active player and prominent phase indicator above the arena; do not repeat the **Build phase** heading below the build area.
 - Simulation state while the cannonball and structure physics resolve.
 - Restart and Main Menu actions.
 

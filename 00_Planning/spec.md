@@ -14,7 +14,9 @@ Each player's turn has a build phase followed by a fire phase. Players alternate
 - Place structural members in the active player's build area.
 - End the build phase with **Done Building**.
 
-Placement snaps to a grid. Members must be inside the build area, not overlap existing members, and connect to the ground or an existing member. Invalid placement does not change the tower or spend budget and gives clear feedback.
+Placement snaps to a 0.5-grid-unit grid. Stage 2 members are 2 grid units long and 0.22 grid units thick; beams are horizontal and columns are vertical. Click or tap the active player's grid to place the selected member and material. Members must fit inside the build area, avoid invalid overlap, and connect to the ground or an existing member. Invalid placement does not change the tower and gives clear feedback. Material selection does not charge budget until Stage 3.
+
+The initial build-area bounds are x = -3 to 3 grid units and y = -0.11 to 4.4 grid units. Validate each member's full footprint against the bounds, not only its center point.
 
 **Proposed initial budget and costs (confirm during design review):**
 - Budget: 1,000 points per player per build phase.
@@ -143,7 +145,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Expected output: A match starts, Player 1 is active, the build phase is displayed, and both players receive a 1,000-point budget. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same wooden frame with two columns, a top beam, and a base beam.
 
 2. **Buy and place valid structural members**
-   - Exact inputs: Select wood, choose column, and place one member at grid `(1, 1)` in Player 1's build area; then select brick, choose beam, and place one member at `(1, 2)`; finally select steel, choose column, and place one member at `(1, 3)`.
+   - Exact inputs: Select wood, choose column, and place one member at grid `(2, 1)` in Player 1's build area; then select brick, choose beam, and place one member at `(1.5, 2)`; finally select steel, choose column, and place one member at `(2, 3)`.
    - Expected output: All three members appear at the requested grid coordinates and connect to the ground or the existing tower. Remaining budget is 460 points (`1000 - 100 - 180 - 260`). No member is placed beyond the build-area boundary.
 
 3. **Reject an overlap and preserve state**
@@ -151,7 +153,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Expected output: The first member remains the only member at `(2, 1)`; budget remains reduced by only 100 points; the second placement produces clear feedback; and no brick purchase is charged.
 
 4. **Reject purchases outside the budget**
-   - Exact inputs: Set the active player's remaining budget to `100` points, select brick and beam, and attempt to place the member at grid `(1, 1)` in the active player's build area.
+   - Exact inputs: Set the active player's remaining budget to `100` points, select brick and beam, and attempt to place the member at grid `(2, 1)` in the active player's build area.
    - Expected output: No member is added, the budget remains `100` points, and clear feedback states that brick costs `180` points and exceeds the remaining budget.
 
 5. **Fire once and advance the turn**

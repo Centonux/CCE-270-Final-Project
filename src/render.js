@@ -8,9 +8,28 @@
       .replace(/'/g, "&#039;");
   }
 
-  function renderTower(tower, joints, playerName) {
+  function renderBuildGrid() {
+    const verticalLines = Array.from({ length: 13 }, (_, index) => {
+      const x = 12 + index * 18;
+      return `<line class="build-grid-line" x1="${x}" y1="16" x2="${x}" y2="160"></line>`;
+    }).join("");
+    const horizontalLines = Array.from({ length: 9 }, (_, index) => {
+      const y = 16 + index * 18;
+      return `<line class="build-grid-line" x1="12" y1="${y}" x2="228" y2="${y}"></line>`;
+    }).join("");
+    return `
+      <g class="build-grid" aria-hidden="true">
+        <rect class="build-grid-background" x="12" y="16" width="216" height="144" rx="3"></rect>
+        ${verticalLines}${horizontalLines}
+      </g>
+    `;
+  }
+
+  function renderTower(tower, joints, playerName, buildState = null) {
     const scale = 36;
     const groundY = 160;
+    const buildable = Boolean(buildState);
+    const grid = buildable ? renderBuildGrid() : "";
     const members = tower
       .map((member) => {
         const type = member.type === "column" ? "column" : "beam";
@@ -49,9 +68,13 @@
 
     return `
       <div class="tower-scene">
-        <svg class="tower-structure" viewBox="0 0 240 180" role="img" aria-label="${escapeHtml(playerName)}'s starter frame with ${columns} columns and ${beams} beams">
-          <title>${escapeHtml(playerName)}'s wooden starter frame</title>
-          <line class="tower-ground" x1="30" y1="${groundY + 1}" x2="210" y2="${groundY + 1}"></line>
+        <svg class="tower-structure${buildable ? " is-buildable" : ""}" viewBox="0 0 240 180"
+          ${buildable ? `data-build-area="true" data-player-index="${buildState.playerIndex}"` : ""}
+          role="img"
+          aria-label="${escapeHtml(playerName)}'s tower with ${columns} columns and ${beams} beams${buildable ? ". Click or tap a grid point to place a member." : ""}">
+          <title>${escapeHtml(playerName)}'s tower</title>
+          ${grid}
+          <line class="tower-ground" x1="12" y1="${groundY + 1}" x2="228" y2="${groundY + 1}"></line>
           ${members}${connectionPoints}
         </svg>
       </div>
@@ -192,8 +215,13 @@
     `;
   }
 
-  function renderPlayer(player, index, activePlayerIndex) {
-    const active = index === activePlayerIndex;
+  function renderPlayer(player, index, state) {
+    const active = index === state.activePlayerIndex;
+    const buildState = active && state.phase === "build"
+      ? { playerIndex: index }
+      : null;
+    const columns = player.tower.filter((member) => member.type === "column").length;
+    const beams = player.tower.filter((member) => member.type === "beam").length;
     return `
       <article class="player-panel${active ? " is-active" : ""}">
         <div class="player-panel-top">
@@ -202,21 +230,51 @@
         </div>
         <h2>${escapeHtml(player.name)}</h2>
         <div class="tower-wrap">
-          ${renderTower(player.tower, player.joints, player.name)}
-          <span class="tower-caption">WOOD FRAME <span>·</span> 2 COLUMNS + 2 BEAMS</span>
+          ${renderTower(player.tower, player.joints, player.name, buildState)}
+          <span class="tower-caption">${columns} COLUMNS <span>·</span> ${beams} BEAMS</span>
         </div>
         <div class="build-area-label"><span></span> BUILD AREA <span></span></div>
       </article>
     `;
   }
 
-  function renderPhasePanel(state, activePlayer) {
+  function renderPhasePanel(state) {
     if (state.phase === "build") {
+      const memberTypeButton = (memberType, label) => `
+        <button class="build-choice${state.selectedMemberType === memberType ? " is-selected" : ""}"
+          type="button" data-action="select-member-type" data-member-type="${memberType}"
+          aria-pressed="${state.selectedMemberType === memberType}">${label}</button>
+      `;
+      const materialButton = (material) => `
+        <button class="build-choice${state.selectedMaterial === material ? " is-selected" : ""}"
+          type="button" data-action="select-material" data-material="${material}"
+          aria-pressed="${state.selectedMaterial === material}">${material[0].toUpperCase()}${material.slice(1)}</button>
+      `;
       return `
         <section class="phase-panel" aria-labelledby="phase-title">
           <div class="phase-kicker"><span class="phase-marker"></span> TURN ${state.turn} <span class="phase-divider">/</span> PHASE 01</div>
           <h2 id="phase-title">Build phase</h2>
-          <p>Tower placement is coming in Stage 2. For now, move through the match flow and hand off turns.</p>
+          <div class="build-controls">
+            <fieldset class="build-choice-group">
+              <legend>Member</legend>
+              <div class="build-choice-list">
+                ${memberTypeButton("beam", "Beam")}
+                ${memberTypeButton("column", "Column")}
+              </div>
+            </fieldset>
+            <fieldset class="build-choice-group">
+              <legend>Material</legend>
+              <div class="build-choice-list">
+                ${materialButton("wood")}
+                ${materialButton("brick")}
+                ${materialButton("steel")}
+              </div>
+            </fieldset>
+          </div>
+          <p class="build-instruction">Click or tap a grid point in your highlighted build area to place a member. Materials are free in this preview; budget rules arrive next.</p>
+          ${state.buildMessage
+            ? `<p class="build-feedback${state.buildError ? " is-error" : ""}" role="status">${escapeHtml(state.buildMessage)}</p>`
+            : ""}
           <button class="button button-primary" type="button" data-action="done-building">
             <span>Done building</span><span class="button-arrow" aria-hidden="true">→</span>
           </button>
@@ -253,19 +311,19 @@
           <span class="status-phase">${state.phase === "build" ? "BUILD PHASE" : "FIRE PHASE"}</span>
         </div>
         <section class="arena" aria-label="Two player arena">
-          ${renderPlayer(state.players[0], 0, state.activePlayerIndex)}
+          ${renderPlayer(state.players[0], 0, state)}
           <div class="arena-center" aria-hidden="true">
             <span class="center-rule"></span>
             <span class="versus">VS</span>
             <span class="center-rule"></span>
           </div>
-          ${renderPlayer(state.players[1], 1, state.activePlayerIndex)}
+          ${renderPlayer(state.players[1], 1, state)}
         </section>
         <div class="phase-layout">
-          ${renderPhasePanel(state, activePlayer)}
+          ${renderPhasePanel(state)}
           <aside class="match-note">
             <span class="note-icon" aria-hidden="true">i</span>
-            <p>Both builders start with identical wood frames: two columns joined by a top and base beam. Building and cannon controls arrive in later stages.</p>
+            <p>Both builders start with identical wood frames: two columns joined by a top and base beam. Budget, cannon controls, and tower physics arrive in later stages.</p>
           </aside>
         </div>
       </main>

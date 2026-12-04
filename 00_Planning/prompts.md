@@ -160,3 +160,10 @@
 - **Prompt:** Make the menu on the right look like a scroll or piece of parchment.
 - **Changed:** Restyled the match setup panel with aged parchment coloring, paper texture, and rolled scroll ends. Updated the visual-style spec.
 - **Worked:** Yes. Desktop and mobile browser checks confirmed the parchment panel remains legible and fits without horizontal overflow.
+
+## Entry 34
+
+- **Entered by:** Zachariah
+- **Prompt:** Now build stage 2, the tower building feature.
+- **Changed:** Added a half-unit snapping grid, beam/column and material selection, placement validation, member joints, and placement feedback. Updated the Stage 2 specification and corrected validation coordinates to avoid the starter frame.
+- **Worked:** Yes. Browser checks verified valid grounded and connected placements, material rendering, and rejection of overlapping, out-of-bounds, and unsupported placements. The build grid is limited to the active player and hidden during the fire phase.

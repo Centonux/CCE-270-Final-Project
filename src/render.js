@@ -161,7 +161,6 @@
     return `
       <main class="menu-screen">
         <div class="menu-copy">
-          <p class="eyebrow menu-eyebrow">A TWO-PLAYER TOWER SMASHER</p>
           <div class="menu-hero">
             <div class="menu-title-stack">
               <div class="menu-title-lockup">
@@ -186,11 +185,6 @@
                 <circle class="scrollwork-dot" cx="196" cy="25" r="2"></circle>
               </svg>
             </div>
-          </div>
-          <div class="menu-notes">
-            <span><b>01</b> Build your tower</span>
-            <span><b>02</b> Take turns</span>
-            <span><b>03</b> Stand your ground</span>
           </div>
         </div>
         <section class="setup-card" aria-labelledby="setup-title">

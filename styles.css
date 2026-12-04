@@ -94,24 +94,6 @@ input:focus-visible {
   letter-spacing: 0.08em;
 }
 
-.menu-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 4px 0 20px;
-  padding: 8px 13px;
-  border: 1px solid #d9c18d;
-  border-radius: 999px;
-  background: #f7ebce;
-  color: #755628;
-  transform: rotate(-2deg);
-}
-
-.menu-eyebrow::before {
-  color: #a95135;
-  content: "⚔";
-}
-
 .menu-title-lockup {
   display: grid;
   grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.9fr) minmax(0, 0.55fr);
@@ -218,37 +200,6 @@ p {
   text-align: center;
   text-shadow: 2px 3px 0 #d9d4b7;
   transform: rotate(-2deg);
-}
-
-.menu-notes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 40px;
-  color: #49624d;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.menu-notes span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 11px;
-  border: 1px solid #dcd7ad;
-  border-radius: 999px;
-  background: rgba(255, 253, 247, 0.78);
-}
-
-.menu-notes b {
-  display: grid;
-  width: 21px;
-  height: 21px;
-  place-items: center;
-  border-radius: 50%;
-  background: #7eac69;
-  color: #fffaf0;
-  font-size: 10px;
 }
 
 .setup-card {
@@ -1199,10 +1150,6 @@ p {
 
   .menu-copy h1 {
     font-size: clamp(36px, 10vw, 62px);
-  }
-
-  .menu-notes {
-    margin-top: 27px;
   }
 
   .setup-card {

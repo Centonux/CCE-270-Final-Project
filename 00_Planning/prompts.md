@@ -342,3 +342,10 @@
 - **Prompt:** Make the ghost preview thicker so you can more easily see what you're placing
 - **Changed:** Increased placement ghost thickness to 0.32 feet for all materials and documented that this visual-only change preserves placed member geometry.
 - **Worked:** Yes. Browser checks confirmed 0.32-foot ghosts for wood, brick, and iron; brick retains its 1.75-times visual scale, while a placed 2-foot wood member remains 0.22 feet thick and costs 100 coins.
+
+## Entry 60
+
+- **Entered by:** zbaid17
+- **Prompt:** Get rid of the parts that say "a two player tower smasher" and the 3 text boxes under the title on the opening screen
+- **Changed:** Removed the opening-screen tagline and three numbered guidance boxes, along with their unused styling. Updated the main-menu spec and validation case.
+- **Worked:** Yes. Browser checks at desktop and 375-pixel widths confirmed the title and setup form remain visible, the removed elements are absent, and there is no horizontal overflow.

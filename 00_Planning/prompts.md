@@ -321,3 +321,10 @@
 - **Prompt:** Now expand the build space a bit more. Have it be a bit more zoomed in during the build phase, then zoom out to show some distance between the towers during the firing stage
 - **Changed:** Zoomed the tower scenes in during build and out during fire and simulation, with responsive sizes. Updated the spec with the phase-based zoom behavior.
 - **Worked:** Yes. Browser checks confirmed desktop scenes scale from 340 pixels during build to 250 during fire/simulation, responsive views remain overflow-free, and a 2-foot member still places at the expected length and cost.
+
+## Entry 57
+
+- **Entered by:** zbaid17
+- **Prompt:** MKake the brick ghost point always snap the vertical
+- **Changed:** Brick end-point previews now lock to the start point's x-coordinate, and placement uses the same constrained point. Updated the spec and brick-preview validation case.
+- **Worked:** Yes. Browser checks moved the cursor diagonally and confirmed the ghost stayed at x = 4 feet with a 2-foot vertical preview; placement succeeded for 180 coins.

@@ -41,6 +41,13 @@
     };
   }
 
+  function constrainBrickEndpoint(point) {
+    if (state.selectedMaterial !== "brick" || !state.pendingMemberStart) {
+      return point;
+    }
+    return { x: state.pendingMemberStart.x, y: point.y };
+  }
+
   function setGhost(svg, point, isValid, dragState = null) {
     const ghost = svg.querySelector("[data-build-ghost]");
     if (!ghost) {
@@ -247,8 +254,9 @@
       setGhost(svg, point, null, drag);
       return;
     }
-    const preview = game.previewPlacement(state, point);
-    setGhost(svg, point, preview.valid);
+    const ghostPoint = constrainBrickEndpoint(point);
+    const preview = game.previewPlacement(state, ghostPoint);
+    setGhost(svg, ghostPoint, preview.valid);
   });
 
   document.addEventListener("pointerup", (event) => {
@@ -306,9 +314,12 @@
         const target = event.target.closest("[data-member-id]");
         dispatch({ type: "SELECT_MEMBER", memberId: target ? target.dataset.memberId : null });
       } else if (state.editorTool === "member") {
+        const hasPendingStart = Boolean(state.pendingMemberStart);
         dispatch({
-          type: state.pendingMemberStart ? "PLACE_MEMBER" : "SET_MEMBER_START",
-          [state.pendingMemberStart ? "end" : "point"]: point,
+          type: hasPendingStart ? "PLACE_MEMBER" : "SET_MEMBER_START",
+          [hasPendingStart ? "end" : "point"]: hasPendingStart
+            ? constrainBrickEndpoint(point)
+            : point,
         });
       }
       return;

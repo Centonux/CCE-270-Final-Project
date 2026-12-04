@@ -14,7 +14,7 @@ Each round has a build stage followed by a fire stage. Player 1 builds, then Pla
 - Every member is the same solid structural piece. The user sets its length and angle with two endpoints; there are no separate beam, column, or brace types.
 - End the build phase with **Done Building**.
 
-Placement snaps to a 0.5-foot grid, grouped by visible 2-by-2-foot major squares. All members have the same 0.22-foot collision thickness. Render brick members 1.75 times thicker for a heavier masonry appearance without changing collision geometry or physics. Wood and iron members can be placed at any angle; brick members must be vertical, with both endpoints on the same x-coordinate. Click or tap a snapped start point, then a snapped end point; the two points determine the member's position, length, and angle. Members must span at least one grid interval (0.5 feet), fit inside the build area, and avoid invalid overlap. Members do not need to touch the ground or another member; create pinned joints only where contact is detected, and let unsupported members fall during physics. Show both endpoint markers and a live length preview labeled in feet; use a snapped ghost footprint to indicate whether placement is valid. Invalid placement does not change the tower and gives clear feedback. Escape cancels a pending member endpoint.
+Placement snaps to a 0.5-foot grid, grouped by visible 2-by-2-foot major squares. All members have the same 0.22-foot collision thickness. Render brick members 1.75 times thicker for a heavier masonry appearance without changing collision geometry or physics. Wood and iron members can be placed at any angle; brick members must be vertical, with both endpoints on the same x-coordinate. For brick previews, lock the end point's x-coordinate to the start point while the pointer moves, keeping the ghost vertically aligned. Click or tap a snapped start point, then a snapped end point; the two points determine the member's position, length, and angle. Members must span at least one grid interval (0.5 feet), fit inside the build area, and avoid invalid overlap. Members do not need to touch the ground or another member; create pinned joints only where contact is detected, and let unsupported members fall during physics. Show both endpoint markers and a live length preview labeled in feet; use a snapped ghost footprint to indicate whether placement is valid. Invalid placement does not change the tower and gives clear feedback. Escape cancels a pending member endpoint.
 
 In Select mode, drag a member to reposition it. Delete/Backspace removes the selected member, and Escape cancels pending endpoints or exits the current tool. Keep the identical wooden starter frames, with all diagonal pieces represented as ordinary solid members joined to the frame, and do not add floor masses.
 
@@ -210,9 +210,9 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Exact inputs: Resolve a Player 1 shot with the opponent marked defeated.
    - Expected output: The match ends, Player 1 receives a 300-coin victory reward, and the result screen shows that reward and both players' final coin balances. Non-defeating shots award no victory reward.
 
-14. **Reject a horizontal brick member**
-   - Exact inputs: In a fresh Player 1 build phase, select brick and attempt to place a member using endpoints `(4, 2)` and `(6, 2)` feet.
-   - Expected output: The member is rejected with clear feedback that brick members must be vertical; the tower and 1,000-coin balance remain unchanged. Wood and iron members remain placeable at non-vertical angles.
+14. **Keep brick ghosts vertical**
+   - Exact inputs: In a fresh Player 1 build phase, select brick, set the start point at `(4, 2)` feet, then move the pointer to `(6, 4)` feet before placing the end point.
+   - Expected output: The ghost end point remains at `x = 4` feet while following the pointer's snapped height, previews a 2-foot vertical member, and places that member vertically for 180 coins. A non-vertical brick member remains invalid.
 
 15. **Zoom the arena by phase**
    - Exact inputs: Start a match at `1280 × 800` pixels and inspect both build-area scenes. Complete both build phases, inspect the fire phase, fire once, and inspect the simulation. Repeat the view-size check at `375 × 812` pixels.

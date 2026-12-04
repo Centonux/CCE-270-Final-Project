@@ -667,6 +667,27 @@ p {
   white-space: nowrap;
 }
 
+.player-coin-balance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid #d8c7a0;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #687664;
+  font-size: 11px;
+}
+
+.player-coin-balance strong {
+  color: #315b3c;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .tower-wrap {
   display: flex;
   flex: 1;

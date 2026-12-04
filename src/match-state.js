@@ -120,10 +120,10 @@
 
   const buildGridSize = 0.5;
   const materialCosts = Object.freeze({ wood: 100, brick: 180, steel: 260 });
-  const startingFunds = 1000;
+  const startingCoins = 1000;
   const heightRewardThreshold = 10;
-  const heightRewardPoints = 200;
-  const towerDefeatRewardPoints = 300;
+  const heightRewardCoins = 200;
+  const towerDefeatRewardCoins = 300;
   const buildArea = Object.freeze({
     left: -10,
     right: 10,
@@ -189,17 +189,17 @@
     return {
       player: {
         ...player,
-        funds: player.funds + heightRewardPoints,
+        coins: player.coins + heightRewardCoins,
         heightRewardClaimed: true,
       },
-      awarded: heightRewardPoints,
+      awarded: heightRewardCoins,
     };
   }
 
   function getAffordabilityError(player, material) {
     const cost = materialCosts[material];
-    if (player.funds < cost) {
-      return `${material} costs ${cost} points, but only ${player.funds} points are available.`;
+    if (player.coins < cost) {
+      return `${material} costs ${cost} coins, but only ${player.coins} coins are available.`;
     }
     return null;
   }
@@ -436,7 +436,7 @@
       players: [
         {
           name: normalizeName(playerNames[0], "Player 1"),
-          funds: startingFunds,
+          coins: startingCoins,
           heightRewardClaimed: false,
           tower: starterTower.map((member) => ({
             ...member,
@@ -450,7 +450,7 @@
         },
         {
           name: normalizeName(playerNames[1], "Player 2"),
-          funds: startingFunds,
+          coins: startingCoins,
           heightRewardClaimed: false,
           tower: starterTower.map((member) => ({
             ...member,
@@ -656,7 +656,7 @@
         }));
         const heightRewardedPlayer = awardHeightReward({
           ...player,
-          funds: player.funds - materialCosts[state.selectedMaterial],
+          coins: player.coins - materialCosts[state.selectedMaterial],
           tower: [...player.tower, member],
           joints: [...player.joints, ...joints],
         });
@@ -668,7 +668,7 @@
           players,
           nextMemberId: state.nextMemberId + 1,
           pendingMemberStart: null,
-          buildMessage: `${state.selectedMaterial} member placed (${member.length.toFixed(2)} ft). Cost: ${materialCosts[state.selectedMaterial]} points.${heightRewardedPlayer.awarded ? ` Reached ${heightRewardThreshold} ft: earned ${heightRewardedPlayer.awarded} points.` : ""}`,
+          buildMessage: `${state.selectedMaterial} member placed (${member.length.toFixed(2)} ft). Cost: ${materialCosts[state.selectedMaterial]} coins.${heightRewardedPlayer.awarded ? ` Reached ${heightRewardThreshold} ft: earned ${heightRewardedPlayer.awarded} coins.` : ""}`,
           buildError: false,
         };
       }
@@ -724,7 +724,7 @@
           ...state,
           players,
           buildMessage: heightRewardedPlayer.awarded
-            ? `Member moved. Reached ${heightRewardThreshold} ft: earned ${heightRewardedPlayer.awarded} points.`
+            ? `Member moved. Reached ${heightRewardThreshold} ft: earned ${heightRewardedPlayer.awarded} coins.`
             : "Member moved.",
           buildError: false,
         };
@@ -792,7 +792,7 @@
           if (action.defeated && index === shooterIndex) {
             updatedPlayer = {
               ...updatedPlayer,
-              funds: updatedPlayer.funds + towerDefeatRewardPoints,
+              coins: updatedPlayer.coins + towerDefeatRewardCoins,
             };
           }
           return updatedPlayer;
@@ -807,7 +807,7 @@
             outcome: {
               type: "winner",
               winnerIndex: shooterIndex,
-              rewardPoints: towerDefeatRewardPoints,
+              rewardCoins: towerDefeatRewardCoins,
             },
           };
         }
@@ -858,14 +858,14 @@
   Object.assign(global.TowerSiege, {
     buildGridSize,
     createInitialState,
-    heightRewardPoints,
+    heightRewardCoins,
     heightRewardThreshold,
     materialCosts,
     previewPlacement,
     reduceMatchState,
-    startingFunds,
+    startingCoins,
     starterJoints,
     starterTower,
-    towerDefeatRewardPoints,
+    towerDefeatRewardCoins,
   });
 })(window);

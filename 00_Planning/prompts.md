@@ -244,3 +244,10 @@
 - **Prompt:** Now build stage 3. Add mateirals costs for the tower, and a way to earn money by destroying the opponents tower, as well as by reaching a certain tower height
 - **Changed:** Updated the Stage 3 specification and implemented persistent 1,000-point wallets, material prices and placement charges, affordability feedback, a one-time 200-point reward for reaching 10 feet, and a 300-point reward for defeating the opponent. Added wallet, price, reward, and final-balance displays.
 - **Worked:** Yes. Browser validation confirmed exact material deductions, unaffordable placement rejection without charge, height rewards on placement and movement only once, wallet carryover and rematch reset, and the victory payout/final balances. Desktop and mobile views had no browser errors or horizontal overflow.
+
+## Entry 46
+
+- **Entered by:** zbaid17
+- **Prompt:** Rename points to coins, and add a spot that shows how many coins each player has
+- **Changed:** Renamed the economy unit and player-state balance field to coins, updated the spec and all economy messages, and added a coin-balance display to each player's panel.
+- **Worked:** Yes. Browser checks confirmed both players' balances update independently, costs and rewards use coins throughout the interface, and desktop/mobile match and result screens have no horizontal overflow or browser errors.

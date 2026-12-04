@@ -14,8 +14,8 @@
   const GRID_INTERVALS = BUILD_AREA_HEIGHT / GRID_MINOR_SIZE;
   const VIEWBOX_HEIGHT = GROUND_Y + 30;
 
-  function formatPoints(points) {
-    return `${points.toLocaleString("en-US")} points`;
+  function formatCoins(coins) {
+    return `${coins.toLocaleString("en-US")} coins`;
   }
 
   function escapeHtml(value) {
@@ -205,6 +205,9 @@
           ${active ? '<span class="active-pill"><i></i> UP NOW</span>' : '<span class="waiting-label">ON DECK</span>'}
         </div>
         <h2>${escapeHtml(player.name)}</h2>
+        <div class="player-coin-balance" aria-label="${escapeHtml(player.name)} wallet">
+          <span>Wallet</span><strong>${formatCoins(player.coins)}</strong>
+        </div>
         <div class="tower-wrap">
           ${renderTower(player.tower, player.joints, player.name, index, buildState)}
           <span class="tower-caption">${members} MEMBERS</span>
@@ -227,7 +230,7 @@
           type="button" data-action="select-material" data-material="${material}"
           aria-pressed="${state.selectedMaterial === material}">
           <span>${material[0].toUpperCase()}${material.slice(1)}</span>
-          <span class="material-cost">${formatPoints(game.materialCosts[material])}</span>
+          <span class="material-cost">${formatCoins(game.materialCosts[material])}</span>
         </button>
       `;
       return `
@@ -235,7 +238,7 @@
           <div class="phase-kicker"><span class="phase-marker"></span> TURN ${state.turn} <span class="phase-divider">/</span> PHASE 01</div>
           <h2 id="phase-title">Build phase</h2>
           <div class="wallet-balance" aria-live="polite">
-            <span>Available funds</span><strong>${formatPoints(activePlayer.funds)}</strong>
+            <span>Available coins</span><strong>${formatCoins(activePlayer.coins)}</strong>
           </div>
           <div class="build-controls">
             <fieldset class="build-choice-group">
@@ -328,7 +331,7 @@
   function renderGameOver(state) {
     const isDraw = state.outcome && state.outcome.type === "draw";
     const winner = isDraw ? null : state.players[state.outcome.winnerIndex];
-    const victoryReward = isDraw ? 0 : (state.outcome.rewardPoints || 0);
+    const victoryReward = isDraw ? 0 : (state.outcome.rewardCoins || 0);
     return `
       <main class="game-over-screen">
         <header class="game-header">
@@ -340,7 +343,7 @@
           <h1>${isDraw ? "A draw." : `${escapeHtml(winner.name)}<br>stands tall.`}</h1>
           <p class="result-copy">${isDraw ? "Both towers fell together." : "The last tower standing wins the yard."}</p>
           ${victoryReward
-            ? `<p class="result-reward">Victory reward: +${formatPoints(victoryReward)}</p>`
+            ? `<p class="result-reward">Victory reward: +${formatCoins(victoryReward)}</p>`
             : ""}
           <div class="result-towers">
             ${state.players.map((player, index) => `
@@ -350,11 +353,11 @@
               </div>
             `).join("")}
           </div>
-          <div class="result-balances" aria-label="Final wallet balances">
+          <div class="result-balances" aria-label="Final coin balances">
             ${state.players.map((player) => `
               <p class="result-balance">
-                <span>${escapeHtml(player.name)} final balance</span>
-                <strong>${formatPoints(player.funds)}</strong>
+                <span>${escapeHtml(player.name)} final coins</span>
+                <strong>${formatCoins(player.coins)}</strong>
               </p>
             `).join("")}
           </div>

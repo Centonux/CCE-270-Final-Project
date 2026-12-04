@@ -190,16 +190,42 @@ p {
 }
 
 .menu-copy h1 {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
   margin: 0;
-  color: #315b3c;
+  padding: 24px 10px 32px;
+  color: #fff0c8;
   font-family: "Harrington", var(--display);
   font-size: clamp(64px, 9vw, 112px);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 0.88;
   text-align: center;
-  text-shadow: 2px 3px 0 #d9d4b7;
+  text-shadow: 1px 2px 0 #1f3828;
   transform: rotate(-2deg);
+}
+
+.menu-copy h1::before,
+.menu-copy h1::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  clip-path: polygon(5% 0, 95% 0, 100% 8%, 100% 62%, 50% 100%, 0 62%, 0 8%);
+  pointer-events: none;
+}
+
+.menu-copy h1::before {
+  inset: 0;
+  background: linear-gradient(145deg, #e1bd6c, #93662e);
+  filter: drop-shadow(0 5px 0 rgba(87, 59, 25, 0.34));
+}
+
+.menu-copy h1::after {
+  inset: 7px;
+  background:
+    radial-gradient(ellipse at 50% 10%, rgba(242, 214, 148, 0.18), transparent 58%),
+    linear-gradient(135deg, #426548, #274330 70%);
 }
 
 .setup-card {
@@ -1149,6 +1175,7 @@ p {
   }
 
   .menu-copy h1 {
+    padding: 30px 10px 38px;
     font-size: clamp(36px, 10vw, 62px);
   }
 
@@ -1272,6 +1299,7 @@ p {
   }
 
   .menu-copy h1 {
+    padding: 24px 10px 30px;
     font-size: clamp(31px, 9vw, 42px);
   }
 

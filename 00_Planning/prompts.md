@@ -349,3 +349,10 @@
 - **Prompt:** Get rid of the parts that say "a two player tower smasher" and the 3 text boxes under the title on the opening screen
 - **Changed:** Removed the opening-screen tagline and three numbered guidance boxes, along with their unused styling. Updated the main-menu spec and validation case.
 - **Worked:** Yes. Browser checks at desktop and 375-pixel widths confirmed the title and setup form remain visible, the removed elements are absent, and there is no horizontal overflow.
+
+## Entry 61
+
+- **Entered by:** zbaid17
+- **Prompt:** Put the title on a shield like a coat of arms only on the title menu
+- **Changed:** Added a gold-edged green coat-of-arms shield behind the main-menu title only. Updated the spec to keep match and game-over title lockups unshielded.
+- **Worked:** Yes. Browser checks confirmed the shield at desktop and 375-pixel widths, no horizontal overflow, and no shield treatment on the match title.

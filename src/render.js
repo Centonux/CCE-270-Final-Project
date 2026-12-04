@@ -71,7 +71,7 @@
         const length = member.length * SCALE;
         const thickness = member.thickness * SCALE;
         const rotation = -member.angle * 180 / Math.PI;
-        const material = ["wood", "brick", "steel"].includes(member.material)
+        const material = ["wood", "brick", "iron"].includes(member.material)
           ? member.material
           : "wood";
         return `
@@ -253,7 +253,7 @@
               <div class="build-choice-list">
                 ${materialButton("wood")}
                 ${materialButton("brick")}
-                ${materialButton("steel")}
+                ${materialButton("iron")}
               </div>
             </fieldset>
           </div>

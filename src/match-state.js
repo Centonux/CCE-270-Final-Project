@@ -119,7 +119,7 @@
   ]);
 
   const buildGridSize = 0.5;
-  const materialCosts = Object.freeze({ wood: 100, brick: 180, steel: 260 });
+  const materialCosts = Object.freeze({ wood: 100, brick: 180, iron: 260 });
   const startingCoins = 1000;
   const heightRewardThreshold = 10;
   const heightRewardCoins = 200;
@@ -400,6 +400,9 @@
     if (length < buildGridSize - geometryEpsilon) {
       return { error: "A member must be at least one grid interval (0.5 ft) long." };
     }
+    if (material === "brick" && Math.abs(start.x - end.x) > geometryEpsilon) {
+      return { error: "Brick members must be vertical." };
+    }
     return validatePlacement(player, createMemberFromEndpoints(material, start, end, id));
   }
 
@@ -564,7 +567,7 @@
         if (
           state.screen !== "match"
           || state.phase !== "build"
-          || !["wood", "brick", "steel"].includes(action.material)
+          || !["wood", "brick", "iron"].includes(action.material)
         ) {
           return state;
         }

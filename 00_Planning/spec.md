@@ -1,5 +1,5 @@
 # Purpose
-Create a 2D browser game for two local hotseat players. Players build towers from wood, brick, and steel, then fire a cannon at the opponent's tower. The goal is to be the last player with a standing tower.
+Create a 2D browser game for two local hotseat players. Players build towers from wood, brick, and iron, then fire a cannon at the opponent's tower. The goal is to be the last player with a standing tower.
 
 Each round has a build stage followed by a fire stage. Player 1 builds, then Player 2 builds; after both finish building, Player 1 fires, then Player 2 fires. Each shot targets the opponent's tower. The next round begins with Player 1 building after both shots resolve. Players repeat this sequence until a tower is defeated; if the firing shot defeats the opponent, the match ends immediately. If both towers are defeated by the same shot, the match is a draw. Both players begin with an identical starter tower so the first shots have targets.
 
@@ -9,12 +9,12 @@ Each round has a build stage followed by a fire stage. Player 1 builds, then Pla
 - Optional names for both players; default to `Player 1` and `Player 2` if blank.
 
 ## Building
-- Select wood, brick, or steel.
+- Select wood, brick, or iron.
 - Use one Member tool to place, and the Select tool to edit, structural members.
 - Every member is the same solid structural piece. The user sets its length and angle with two endpoints; there are no separate beam, column, or brace types.
 - End the build phase with **Done Building**.
 
-Placement snaps to a 0.5-foot grid, grouped by visible 2-by-2-foot major squares. All members are 0.22 feet thick and can be placed at any angle. Click or tap a snapped start point, then a snapped end point; the two points determine the member's position, length, and angle. Members must span at least one grid interval (0.5 feet), fit inside the build area, and avoid invalid overlap. Members do not need to touch the ground or another member; create pinned joints only where contact is detected, and let unsupported members fall during physics. Show both endpoint markers and a live length preview labeled in feet; use a snapped ghost footprint to indicate whether placement is valid. Invalid placement does not change the tower and gives clear feedback. Escape cancels a pending member endpoint.
+Placement snaps to a 0.5-foot grid, grouped by visible 2-by-2-foot major squares. All members are 0.22 feet thick. Wood and iron members can be placed at any angle; brick members must be vertical, with both endpoints on the same x-coordinate. Click or tap a snapped start point, then a snapped end point; the two points determine the member's position, length, and angle. Members must span at least one grid interval (0.5 feet), fit inside the build area, and avoid invalid overlap. Members do not need to touch the ground or another member; create pinned joints only where contact is detected, and let unsupported members fall during physics. Show both endpoint markers and a live length preview labeled in feet; use a snapped ghost footprint to indicate whether placement is valid. Invalid placement does not change the tower and gives clear feedback. Escape cancels a pending member endpoint.
 
 In Select mode, drag a member to reposition it. Delete/Backspace removes the selected member, and Escape cancels pending endpoints or exits the current tool. Keep the identical wooden starter frames, with all diagonal pieces represented as ordinary solid members joined to the frame, and do not add floor masses.
 
@@ -24,7 +24,7 @@ The initial build-area bounds are x = -10 to 10 feet and y = -0.11 to 20 feet. T
 - Each player starts the match with 1,000 coins. Their coin balance persists across rounds, and unused coins carry forward; restarting or rematching resets the balance.
 - Wood: 100 coins per member.
 - Brick: 180 coins per member.
-- Steel: 260 coins per member.
+- Iron: 260 coins per member.
 - Deduct a material's cost only after its member passes placement validation. Moving or deleting a member does not refund its cost.
 - During a build phase, award each player 200 coins once per match the first time any member's full footprint reaches 10 feet above ground through placement or movement. Unsupported members count toward this height.
 - Award the player who defeats the opponent's tower 300 coins. The match ends at defeat, so show this victory reward and each player's final coin balance on the result screen.
@@ -52,7 +52,7 @@ Every structural piece uses two snapped endpoints to set its center position, va
 ## Materials
 - Wood: lowest cost and durability.
 - Brick: medium cost and durability.
-- Steel: highest cost and durability.
+- Iron: highest cost and durability.
 
 Exact member dimensions, mass, durability, friction, projectile properties, and damage values are tuning parameters. Choose values that make the three materials meaningfully different and test them through play.
 
@@ -126,9 +126,9 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 # Design Review
 ## Acceptance criteria
 - Two local players can start a match and take turns building and firing.
-- Every placed piece is the same kind of solid member, with its angle and length defined by the user's endpoints; only wood, brick, and steel are available as materials.
+- Every placed piece is the same kind of solid member, with its angle and length defined by the user's endpoints; only wood, brick, and iron are available as materials. Wood and iron can be placed at any angle; brick must be vertical.
 - Placement rejects overlaps, out-of-bounds members, and unaffordable purchases without changing the tower or wallet; unsupported members are allowed and fall under gravity during simulation.
-- Both players start with 1,000 coins; material costs are 100 coins for wood, 180 for brick, and 260 for steel. Coin balances carry over between rounds and are shown on both player panels.
+- Both players start with 1,000 coins; material costs are 100 coins for wood, 180 for brick, and 260 for iron. Coin balances carry over between rounds and are shown on both player panels.
 - Reaching 10 feet during a build phase by placing or moving a member awards 200 coins once per player per match; defeating the opponent awards 300 coins and shows the victory reward and both final coin balances.
 - The Select tool supports snapped member movement and deletion; Escape cancels pending endpoints or deactivates the current tool.
 - Pinned joints permit relative rotation and connect members at detected contacts, including the starter tower's diagonal pieces; unsupported members have no joints and fall during simulation.
@@ -143,7 +143,7 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 
 ## Proposed defaults to confirm
 - Starter tower design and grid/build-area dimensions.
-- 1,000 starting coins per player; costs of 100/180/260 for wood/brick/steel; 200 coins once at 10 feet; 300 coins for defeating the opponent.
+- 1,000 starting coins per player; costs of 100/180/260 for wood/brick/iron; 200 coins once at 10 feet; 300 coins for defeating the opponent.
 - Build phases last 60 seconds, with **Done Building** available to end early.
 - Fire phase has no timer.
 - Cannon position is movable; angle and power are adjustable.
@@ -161,15 +161,15 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Expected output: A match starts, Player 1 is active, the build phase is displayed, and both player panels and the active build panel show 1,000 coins. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same six-member wooden frame, including two diagonal members.
 
 2. **Buy and place valid structural members**
-   - Exact inputs: Select wood; click endpoints `(2, 0)` and `(2, 2)` feet. Select brick; click `(0.5, 2)` and `(2.5, 2)` feet. Select steel; click `(2, 2)` and `(2, 4)` feet.
-   - Expected output: All three identical member types appear at the requested endpoint pairs, with centers `(2, 1)`, `(1.5, 2)`, and `(2, 3)` feet and lengths of 2 feet; they connect to the ground or existing tower. The wallet is 460 coins (`1000 - 100 - 180 - 260`). No member is placed beyond the build-area boundary.
+   - Exact inputs: Select wood; click endpoints `(2, 0)` and `(2, 2)` feet. Select brick; click `(4, 0)` and `(4, 2)` feet. Select iron; click `(2, 2)` and `(4, 4)` feet.
+   - Expected output: All three identical member types appear at the requested endpoint pairs. Their centers are `(2, 1)`, `(4, 1)`, and `(3, 3)` feet, with lengths of 2, 2, and approximately 2.83 feet; the brick is vertical and the iron is diagonal. The wallet is 460 coins (`1000 - 100 - 180 - 260`). No member is placed beyond the build-area boundary.
 
 3. **Reject an overlap and preserve state**
    - Exact inputs: Place a wood member using endpoints `(2, 0)` and `(2, 2)` feet, then attempt a brick member using the same endpoints.
    - Expected output: The first member remains the only member at those endpoints; the wallet remains reduced by only 100 coins; the second placement produces clear feedback; and no brick purchase is charged.
 
 4. **Reject purchases above the available balance**
-   - Exact inputs: Set the active player's wallet to `100` coins, select brick, and attempt to place a member using endpoints `(0.5, 2)` and `(2.5, 2)` feet in the active player's build area.
+   - Exact inputs: Set the active player's wallet to `100` coins, select brick, and attempt to place a member using endpoints `(-8, 2)` and `(-8, 4)` feet.
    - Expected output: No member is added, the wallet remains `100` coins, and clear feedback states that brick costs `180` coins and exceeds the available balance.
 
 5. **Fire once and advance the turn**
@@ -208,10 +208,15 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Exact inputs: Resolve a Player 1 shot with the opponent marked defeated.
    - Expected output: The match ends, Player 1 receives a 300-coin victory reward, and the result screen shows that reward and both players' final coin balances. Non-defeating shots award no victory reward.
 
+14. **Reject a horizontal brick member**
+   - Exact inputs: In a fresh Player 1 build phase, select brick and attempt to place a member using endpoints `(4, 2)` and `(6, 2)` feet.
+   - Expected output: The member is rejected with clear feedback that brick members must be vertical; the tower and 1,000-coin balance remain unchanged. Wood and iron members remain placeable at non-vertical angles.
+
 ## Property checks
 
 - Placement invariants hold after every action: each member's footprint is inside its player's build area; member bodies do not overlap except at valid connections; members may be disconnected, with joints created only at detected contacts; and a successful purchase charges exactly its material cost.
 - Every structural piece has the same member type, material, center position, length, uniform thickness, and orientation; both starter towers have matching rigid members and connections.
+- Wood and iron members may use any angle; every brick member is vertical.
 - Every structural joint references existing members and provides a connection type and anchor point for the physics engine.
 - Pinned joints constrain translation at their anchors while allowing connected members to rotate relative to one another; no moment-frame behavior is present.
 - Fixed-step physics produces the same result for identical starting towers and cannon inputs regardless of browser render rate.
@@ -235,7 +240,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Both names are blank, one name is blank, or names contain leading/trailing whitespace.
 - A member endpoint or rotated footprint is placed at every edge of the build area and immediately outside it.
 - Member endpoints are identical, less than one grid interval apart before snapping, or span exactly one grid interval.
-- A build uses wood, brick, and steel in valid combinations until the coin balance reaches 0.
+- A build uses wood, brick, and iron in valid combinations until the coin balance reaches 0.
 - A placement is attempted with 0 coins in the wallet.
 - A tower first reaches 10 feet by moving a member, then is moved higher again after the reward is claimed.
 - A tower has no supported structural member.

@@ -251,3 +251,10 @@
 - **Prompt:** Rename points to coins, and add a spot that shows how many coins each player has
 - **Changed:** Renamed the economy unit and player-state balance field to coins, updated the spec and all economy messages, and added a coin-balance display to each player's panel.
 - **Worked:** Yes. Browser checks confirmed both players' balances update independently, costs and rewards use coins throughout the interface, and desktop/mobile match and result screens have no horizontal overflow or browser errors.
+
+## Entry 47
+
+- **Entered by:** zbaid17
+- **Prompt:** Make it so the brick has to be placed vertically in a wall, while allowing the wood and iron (change steel to iron) to be any angle.
+- **Changed:** Renamed steel to iron in the material selector, render styles, physics properties, state validation, and spec. Added vertical-only validation for brick placement and left wood and iron angle unrestricted.
+- **Worked:** Yes. Browser checks accepted vertical brick and angled wood/iron, rejected horizontal brick without charging coins, showed iron with its material styling, and found no browser errors or mobile overflow.

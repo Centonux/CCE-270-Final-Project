@@ -4,8 +4,8 @@
   const ORIGIN_X = BUILD_AREA_WIDTH / 2;
   const GROUND_Y = 20 * SCALE + 10;
   const STEP_MS = 1000 / 60;
-  const MATERIAL_DENSITY = { wood: 0.0007, brick: 0.0013, steel: 0.002 };
-  const MATERIAL_STRENGTH = { wood: 55, brick: 110, steel: 190 };
+  const MATERIAL_DENSITY = { wood: 0.0007, brick: 0.0013, iron: 0.002 };
+  const MATERIAL_STRENGTH = { wood: 55, brick: 110, iron: 190 };
 
   function toScreen(point) {
     return {

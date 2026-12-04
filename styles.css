@@ -809,9 +809,9 @@ p {
   stroke: #804637;
 }
 
-.material-steel rect {
-  fill: #8ea9b1;
-  stroke: #526e78;
+.material-iron rect {
+  fill: #7d827e;
+  stroke: #4c514d;
 }
 
 .member-grain {

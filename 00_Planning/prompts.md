@@ -230,3 +230,10 @@
 - **Prompt:** Fix this menu. Get rid of the big troubador on the right.
 - **Changed:** Removed the large historical troubadour portrait from the main menu and let the flanked title artwork use the available width. Updated the spec and prompt log.
 - **Worked:** Yes. Desktop and mobile browser checks confirmed the portrait is absent, the title bards remain on either side, and the menu has no horizontal overflow or browser errors.
+
+## Entry 44
+
+- **Entered by:** zbaid17
+- **Prompt:** Allow me to place members not connected from the floor or other members, even if they'll fall once the physics happen
+- **Changed:** Removed the ground-or-tower support requirement while preserving bounds, overlap, and contact-joint validation. Updated the spec to allow disconnected members and require them to fall under gravity.
+- **Worked:** Yes. Browser checks placed a disconnected member without adding joints, confirmed it fell 284 pixels to the ground during the later physics simulation, and found no browser errors or false match defeat.

@@ -14,7 +14,7 @@ Each round has a build stage followed by a fire stage. Player 1 builds, then Pla
 - Every member is the same solid structural piece. The user sets its length and angle with two endpoints; there are no separate beam, column, or brace types.
 - End the build phase with **Done Building**.
 
-Placement snaps to a 0.5-foot grid, grouped by visible 2-by-2-foot major squares. All members are 0.22 feet thick and can be placed at any angle. Click or tap a snapped start point, then a snapped end point; the two points determine the member's position, length, and angle. Members must span at least one grid interval (0.5 feet), fit inside the build area, avoid invalid overlap, and connect to the ground or an existing member. Show both endpoint markers and a live length preview labeled in feet; use a snapped ghost footprint to indicate whether placement is valid. Invalid placement does not change the tower and gives clear feedback. Escape cancels a pending member endpoint.
+Placement snaps to a 0.5-foot grid, grouped by visible 2-by-2-foot major squares. All members are 0.22 feet thick and can be placed at any angle. Click or tap a snapped start point, then a snapped end point; the two points determine the member's position, length, and angle. Members must span at least one grid interval (0.5 feet), fit inside the build area, and avoid invalid overlap. Members do not need to touch the ground or another member; create pinned joints only where contact is detected, and let unsupported members fall during physics. Show both endpoint markers and a live length preview labeled in feet; use a snapped ghost footprint to indicate whether placement is valid. Invalid placement does not change the tower and gives clear feedback. Escape cancels a pending member endpoint.
 
 In Select mode, drag a member to reposition it. Delete/Backspace removes the selected member, and Escape cancels pending endpoints or exits the current tool. Keep the identical wooden starter frames, with all diagonal pieces represented as ordinary solid members joined to the frame, and do not add floor masses.
 
@@ -115,7 +115,7 @@ Keep match state, build rules, cannon controls, physics, and rendering sufficien
 Build and integrate the MVP in these six stages. Each stage should be playable or verifiable before moving on, and changes should be shared with the team for review.
 
 1. **App foundation and match flow** — Set up the responsive browser app, separate match state from rendering and controls, and create the main menu, arena, and game-over screen layouts. Implement player names and defaults, identical starter towers, both players building before either fires, both players firing before the next round, active-player indicators, and clean start, restart, rematch, and main-menu transitions. Confirm the app loads locally without network access and gate actions that are unavailable in the current phase.
-2. **Tower building** — Add the build grid and areas, one universal member tool, material selection, snapping, and placement validation for bounds, overlap, and structural support. Keep affordability and budget charging out of this stage; placements use the budget system added in Stage 3.
+2. **Tower building** — Add the build grid and areas, one universal member tool, material selection, snapping, and placement validation for bounds and overlap. Allow unsupported members and create joints only for actual contacts. Keep affordability and budget charging out of this stage; placements use the budget system added in Stage 3.
 3. **Budget and points** — Implement per-phase budgets, material costs, remaining-budget display, and affordability feedback. Connect successful placements to the budget so a purchase is charged only after placement validation succeeds; failed placements do not change the budget.
 4. **Cannon controls and projectile simulation** — Add angle and power controls, one-shot-per-fire-phase behavior, projectile flight, and the bundled Matter.js engine for universal rigid members, pinned joints, collisions, and fixed-step settling. Use standard Earth gravity only. Do not add a shake table or show a trajectory preview.
 5. **Structural damage and match results** — Add material-specific durability and damage, member removal and tower settling, the defeat threshold and settle timer, turn advancement after a shot, and winner/draw results.
@@ -125,9 +125,9 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 ## Acceptance criteria
 - Two local players can start a match and take turns building and firing.
 - Every placed piece is the same kind of solid member, with its angle and length defined by the user's endpoints; only wood, brick, and steel are available as materials.
-- Placement rejects overlaps, out-of-bounds members, unsupported members, and purchases above the remaining budget without changing state.
+- Placement rejects overlaps, out-of-bounds members, and purchases above the remaining budget without changing state; unsupported members are allowed and fall under gravity during simulation.
 - The Select tool supports snapped member movement and deletion; Escape cancels pending endpoints or deactivates the current tool.
-- Pinned joints permit relative rotation and connect all members, including the starter tower's diagonal pieces.
+- Pinned joints permit relative rotation and connect members at detected contacts, including the starter tower's diagonal pieces; unsupported members have no joints and fall during simulation.
 - Each fire phase permits one shot and provides no trajectory preview.
 - The Matter.js simulation uses fixed 1/60-second steps, standard gravity, collisions, and cannon impacts, then settles the tower before turn advancement.
 - The match announces a winner when one tower is defeated and a draw if both are defeated by the same shot.
@@ -192,14 +192,18 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Exact inputs: Start a match and inspect the build phase before and after placing a member.
    - Expected output: No step-by-step build instructions or scale/material explainer text appears; controls remain available and action feedback appears only when relevant.
 
+11. **Place an unsupported member**
+   - Exact inputs: In Player 1's build phase, place a member with endpoints `(-8, 8)` and `(-7, 8)` feet. Finish both build phases, fire once as Player 1, then fire as Player 2 and wait for Player 1's tower physics to settle.
+   - Expected output: The member is accepted without creating joints, remains within the build bounds, and falls under gravity to the ground during the later physics simulation. Existing overlap and boundary checks still reject invalid placements.
+
 ## Property checks
 
-- Placement invariants hold after every action: each member's footprint is inside its player's build area; member bodies do not overlap except at valid connections; every member is grounded or connected to the existing structure; and a successful purchase charges exactly its material cost.
+- Placement invariants hold after every action: each member's footprint is inside its player's build area; member bodies do not overlap except at valid connections; members may be disconnected, with joints created only at detected contacts; and a successful purchase charges exactly its material cost.
 - Every structural piece has the same member type, material, center position, length, uniform thickness, and orientation; both starter towers have matching rigid members and connections.
 - Every structural joint references existing members and provides a connection type and anchor point for the physics engine.
 - Pinned joints constrain translation at their anchors while allowing connected members to rotate relative to one another; no moment-frame behavior is present.
 - Fixed-step physics produces the same result for identical starting towers and cannon inputs regardless of browser render rate.
-- Budget invariants hold: remaining budget is always between 0 and 1,000; a successful placement changes it only by the selected material cost; failed placements and overlap, boundary, support, or purchase checks change it by 0.
+- Budget invariants hold: remaining budget is always between 0 and 1,000; a successful placement changes it only by the selected material cost; failed placements and overlap, boundary, or purchase checks change it by 0.
 - Unspent budget carries into the next build phase, and both players receive 1,000 points at the start of every build phase.
 - Turn invariants hold: both players build in order before either fires; both players then fire in the same order before the next round. Only the active player can place or fire, and a completed second fire phase advances to Player 1's next build phase.
 - Only one cannonball can exist for one fire phase; a second `Fire` action is ignored or disabled until the next turn.
@@ -211,6 +215,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Supplied artwork is loaded from local files, has descriptive alternative text, and does not cause horizontal overflow at desktop or mobile widths.
 - Member endpoint pairs snap to the 0.5-foot grid, define the center/length/angle, and reject lengths below 0.5 feet. No separate beam, column, or brace behavior is exposed.
 - The visible major grid squares represent 2 by 2 feet; finer 0.5-foot snap positions remain available, and no member footprint extends above 20 feet.
+- Unsupported members are accepted when they fit within bounds and do not overlap; they have no pinned joints and fall under gravity when physics runs.
 
 ## Edge cases
 

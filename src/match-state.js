@@ -333,11 +333,6 @@
       }
     }
 
-    const memberBounds = getMemberBounds(member);
-    const grounded = memberBounds.bottom <= 0.12 && memberBounds.bottom >= -0.25;
-    if (!grounded && connections.length === 0) {
-      return { error: "Place the member on the ground or connect it to the tower." };
-    }
     return { connections };
   }
 

@@ -96,7 +96,7 @@
           ${buildable ? `data-build-area="true" data-editor-tool="${buildState.editorTool || ""}"` : ""}
           data-player-index="${playerIndex}"
           role="img"
-          aria-label="${escapeHtml(playerName)}'s tower with ${tower.length} members${buildable ? ". Use the build tools to place or edit members. Major grid squares are 2 feet; maximum height is 20 feet." : ""}">
+          aria-label="${escapeHtml(playerName)}'s tower with ${tower.length} members${buildable ? ". Major grid squares are 2 feet; maximum height is 20 feet." : ""}">
           <title>${escapeHtml(playerName)}'s tower</title>
           ${grid}
           ${renderBuildGhost(buildState)}
@@ -108,20 +108,16 @@
     `;
   }
 
-  function renderBardsTitleArt(compact = false) {
-    return `
-      <div class="bards-title-art${compact ? " compact-title-art" : ""}" role="img" aria-label="Two angry cartoon troubadours face one another">
-        <img class="bard-cartoon bard-purple" src="assets/troubadour-cartoon-purple.png" alt="">
-        <img class="bard-cartoon bard-green" src="assets/troubadour-cartoon-green.png" alt="">
-      </div>
-    `;
+  function renderBard(color) {
+    return `<img class="bard-cartoon bard-${color}" src="assets/troubadour-cartoon-${color}.png" alt="">`;
   }
 
   function renderGameTitleLockup() {
     return `
       <div class="game-title-lockup">
-        ${renderBardsTitleArt(true)}
+        ${renderBard("purple")}
         <span class="game-title">Angry Bards</span>
+        ${renderBard("green")}
       </div>
     `;
   }
@@ -133,7 +129,11 @@
           <p class="eyebrow menu-eyebrow">A TWO-PLAYER TOWER SMASHER</p>
           <div class="menu-hero">
             <div class="menu-title-stack">
-              ${renderBardsTitleArt()}
+              <div class="menu-title-lockup">
+                ${renderBard("purple")}
+                <h1>Angry<br>Bards</h1>
+                ${renderBard("green")}
+              </div>
               <svg class="menu-scrollwork" viewBox="0 0 360 44" aria-hidden="true" focusable="false">
                 <g class="scrollwork-half">
                   <path class="scrollwork-line" d="M7 25 H54 C72 25 73 9 91 9 C106 9 109 23 98 28 C87 33 81 20 90 17 C98 15 102 21 97 24"></path>
@@ -150,7 +150,6 @@
                 <circle class="scrollwork-dot" cx="164" cy="25" r="2"></circle>
                 <circle class="scrollwork-dot" cx="196" cy="25" r="2"></circle>
               </svg>
-              <h1>Angry<br>Bards</h1>
             </div>
             <figure class="menu-historical-art">
               <img src="assets/troubadour-public-domain.png" alt="Historical illustration of a troubadour holding a mandolin">
@@ -225,15 +224,6 @@
           type="button" data-action="select-material" data-material="${material}"
           aria-pressed="${state.selectedMaterial === material}">${material[0].toUpperCase()}${material.slice(1)}</button>
       `;
-      const instruction = state.editorTool === "select"
-        ? "Drag a member to move it. Delete removes the selected member. Press Escape to leave Select."
-        : state.editorTool === "member"
-          ? state.pendingMemberStart
-            ? "Choose a snapped endpoint to set the member length and angle. Members must be at least 0.5 ft long. Press Escape to cancel."
-            : "Choose a snapped start point, then an endpoint to set the member's length and angle. Press Escape to cancel."
-          : state.editorTool
-            ? "Move the pointer for a snapped preview. Press Escape to cancel the active tool."
-            : "Choose a building tool to preview and place members.";
       return `
         <section class="phase-panel" aria-labelledby="phase-title">
           <div class="phase-kicker"><span class="phase-marker"></span> TURN ${state.turn} <span class="phase-divider">/</span> PHASE 01</div>
@@ -255,7 +245,6 @@
               </div>
             </fieldset>
           </div>
-          <p class="build-instruction">${instruction} Build area: 20 × 20 ft. Major squares: 2 ft. Snap spacing: 0.5 ft. Max height: 20 ft. Materials are free in this preview; budget rules arrive next.</p>
           ${state.buildMessage
             ? `<p class="build-feedback${state.buildError ? " is-error" : ""}" role="status">${escapeHtml(state.buildMessage)}</p>`
             : ""}

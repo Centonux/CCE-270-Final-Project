@@ -86,16 +86,16 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 ## Main menu
 - Game title: **Mad Bards**.
 - Do not show a subtitle or tagline beneath the title.
-- Show two copies of the supplied cartoon troubadour illustration facing each other alongside the title, with contrasting colors.
+- Flank the game title with one copy of the supplied cartoon troubadour on each side, facing inward in contrasting colors.
 - Include the supplied public-domain troubadour painting as a framed decorative illustration on the opening screen.
-- Keep the title troubadour art visible on the main menu, match, and game-over screens.
+- Keep the flanking title troubadours visible on the main menu, match, and game-over screens.
 - Names for both players.
 - Start Game action.
 
 ## Match
 - Arena showing both build areas and towers.
 - Give each build area 20 feet of vertical grid space above ground, with the tower grounded near the bottom edge. Show 2-foot major grid squares and preserve 0.5-foot snapping. Do not show a build-mechanics explainer card beneath the arena.
-- Build phase: Member placement, material selection, remaining budget, and **Done Building**.
+- Build phase: Member placement and material selection controls, remaining budget, and **Done Building**. Do not show build instructions; show feedback only when an action needs it.
 - Fire phase: angle, power, and **Fire**.
 - Active player and phase indicator.
 - Simulation state while the cannonball and structure physics resolve.
@@ -182,11 +182,15 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 8. **Load title artwork offline**
    - Exact inputs: Open `index.html` without network access at desktop width and at `375` pixels wide; start a match and inspect the title lockup.
-   - Expected output: The main menu shows the public-domain troubadour painting in its frame and two inward-facing cartoon troubadours in contrasting colors. Both illustrations load from local assets, the match title lockup uses the same two cartoon figures, and neither viewport has horizontal overflow.
+   - Expected output: The main menu shows the public-domain troubadour painting in its frame and one inward-facing cartoon troubadour on either side of the title in contrasting colors. Both illustrations load from local assets, the match and game-over title lockups flank the title with the same two figures, and neither viewport has horizontal overflow.
 
 9. **Check the scaled build area**
    - Exact inputs: Start a match at `1280 × 800` pixels, inspect the active build area, place a member with endpoints `(-9, 0)` and `(-8.5, 0.5)` feet, then resize the viewport to `375 × 812` pixels.
    - Expected output: Major grid squares represent 2 by 2 feet, endpoint snapping remains at 0.5-foot intervals, and each player has a 20-by-20-foot build area. The member is placed with a length of approximately 0.71 feet; the grid occupies a `720 × 720`-unit rectangle in a `720 × 760`-unit SVG viewBox; the maximum member footprint height is 20 feet; no build-mechanics explainer card appears below the arena; and the layout has no horizontal overflow at either viewport.
+
+10. **Keep the build phase free of instructions**
+   - Exact inputs: Start a match and inspect the build phase before and after placing a member.
+   - Expected output: No step-by-step build instructions or scale/material explainer text appears; controls remain available and action feedback appears only when relevant.
 
 ## Property checks
 

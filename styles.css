@@ -113,31 +113,25 @@ input:focus-visible {
   content: "⚔";
 }
 
-.bards-title-art {
-  display: flex;
+.menu-title-lockup {
+  display: grid;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.9fr) minmax(0, 0.55fr);
   align-items: center;
-  justify-content: center;
-  gap: clamp(3px, 1vw, 10px);
-  width: min(320px, 100%);
-  height: clamp(120px, 16vw, 166px);
-  margin: -5px 0 -18px;
-}
-
-.bards-title-art.compact-title-art {
-  flex: 0 0 auto;
-  width: 104px;
-  height: 58px;
-  gap: 2px;
-  margin: 0;
+  column-gap: 8px;
+  width: 100%;
 }
 
 .bard-cartoon {
   display: block;
   width: auto;
-  max-width: calc(50% - 2px);
-  height: 100%;
+  max-width: 100%;
   object-fit: contain;
   filter: drop-shadow(0 3px 2px rgba(58, 44, 27, 0.18));
+}
+
+.menu-title-lockup .bard-cartoon {
+  width: 100%;
+  height: clamp(112px, 16vw, 166px);
 }
 
 .bard-green {
@@ -153,11 +147,6 @@ input:focus-visible {
 
 .menu-title-stack {
   min-width: 0;
-}
-
-.menu-title-stack .bards-title-art {
-  margin-right: auto;
-  margin-left: auto;
 }
 
 .menu-historical-art {
@@ -223,8 +212,13 @@ input:focus-visible {
 .game-title-lockup {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
+}
+
+.game-title-lockup .bard-cartoon {
+  height: 44px;
+  max-width: 34px;
 }
 
 .game-title-lockup .game-title {
@@ -242,13 +236,14 @@ p {
 }
 
 .menu-copy h1 {
-  margin-bottom: 20px;
+  margin: 0;
   color: #315b3c;
   font-family: "Harrington", var(--display);
   font-size: clamp(64px, 9vw, 112px);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 0.88;
+  text-align: center;
   text-shadow: 2px 3px 0 #d9d4b7;
   transform: rotate(-2deg);
 }
@@ -999,14 +994,6 @@ p {
   outline-offset: 2px;
 }
 
-.build-instruction {
-  max-width: 560px;
-  margin-bottom: 10px;
-  color: #687664;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
 .build-feedback {
   min-height: 1.4em;
   margin-bottom: 14px;
@@ -1143,7 +1130,7 @@ p {
   }
 
   .menu-copy h1 {
-    font-size: clamp(64px, 16vw, 90px);
+    font-size: clamp(36px, 10vw, 62px);
   }
 
   .menu-notes {
@@ -1234,25 +1221,21 @@ p {
     gap: 8px;
   }
 
-  .menu-title-stack .bards-title-art {
-    height: 96px;
-  }
-
   .menu-historical-art {
     padding: 5px 4px;
   }
 
   .menu-copy h1 {
-    font-size: clamp(48px, 15vw, 56px);
-  }
-
-  .bards-title-art.compact-title-art {
-    width: 88px;
-    height: 50px;
+    font-size: clamp(31px, 9vw, 42px);
   }
 
   .game-title-lockup {
-    gap: 4px;
+    gap: 2px;
+  }
+
+  .game-title-lockup .bard-cartoon {
+    height: 36px;
+    max-width: 25px;
   }
 
   .game-title-lockup .game-title {

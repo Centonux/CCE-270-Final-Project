@@ -310,15 +310,15 @@
       <main class="match-screen">
         <header class="game-header">
           ${renderGameTitleLockup()}
+          <div class="match-status" role="group" aria-label="Current turn and phase">
+            <span class="turn-label">TURN ${state.turn}</span>
+            <span class="status-phase">${state.phase === "build" ? "BUILD PHASE" : state.phase === "simulation" ? "SHOT IN FLIGHT" : "FIRE PHASE"}</span>
+          </div>
           <nav class="game-actions" aria-label="Match actions">
             <button class="button button-quiet" type="button" data-action="restart">Restart</button>
             <button class="button button-quiet" type="button" data-action="main-menu">Main menu</button>
           </nav>
         </header>
-        <div class="match-status">
-          <span class="turn-label">TURN ${state.turn}</span>
-          <span class="status-phase">${state.phase === "build" ? "BUILD PHASE" : state.phase === "simulation" ? "SHOT IN FLIGHT" : "FIRE PHASE"}</span>
-        </div>
         <section class="arena" aria-label="Two player arena">
           ${renderPlayer(state.players[0], 0, state)}
           <div class="arena-center" aria-hidden="true">

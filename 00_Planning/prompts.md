@@ -307,3 +307,10 @@
 - **Prompt:** Consolidate a lot of these diplays. Get rid of where it says player 1's turn. Remove where it says the yard. Mover the player 1 1,000 coins to replace where it says Player 01 on the build area. Do the same with the player 1 stuff
 - **Changed:** Moved both players' names and coin balances into their arena panels in place of the generic player numbers, and removed the separate turn sentence and The Yard label. Kept the turn number and phase badge.
 - **Worked:** Yes. Browser checks showed both player balances in their panels, confirmed the active badge moves to Player 2 after Player 1 finishes building, found no separate wallet display or removed labels, and found no horizontal overflow from 375 to 1280 pixels.
+
+## Entry 55
+
+- **Entered by:** zbaid17
+- **Prompt:** Now move BuildPhase and Turn 1 to the top row, between the Angry Bards and Restart
+- **Changed:** Moved the turn and phase indicators into the match header between the title and match actions. On narrow screens, they wrap to a centered row below the title and actions.
+- **Worked:** Yes. Browser checks confirmed the indicators share the desktop header row and wrap cleanly on narrow screens, with no horizontal overflow from 375 to 1280 pixels.

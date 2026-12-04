@@ -539,7 +539,7 @@ p {
 
 .match-status {
   gap: 13px;
-  padding: 15px 0;
+  padding: 0;
 }
 
 .coin-value {
@@ -1273,6 +1273,16 @@ p {
 }
 
 @media (max-width: 660px) {
+  .match-screen .game-header {
+    flex-wrap: wrap;
+  }
+
+  .match-screen .match-status {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+
   .build-controls {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -1351,7 +1361,7 @@ p {
   .match-status {
     flex-wrap: wrap;
     justify-content: center;
-    padding: 12px 0;
+    padding: 6px 0 0;
   }
 
   .match-screen .game-header {

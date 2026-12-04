@@ -56,7 +56,7 @@
     engine.gravity.y = 9.81;
     engine.gravity.scale = SCALE / 1_000_000;
 
-    const members = player.tower.filter((member) => member.type !== "brace");
+    const members = player.tower;
     const memberById = new Map(members.map((member) => [member.id, member]));
     const bodies = new Map();
     const initialGroup = Matter.Body.nextGroup(true);
@@ -118,38 +118,6 @@
         source: joint,
         constraint,
       });
-      compositeItems.push(constraint);
-    }
-
-    const braceAnchors = new Map();
-    for (const brace of player.tower.filter((member) => member.type === "brace")) {
-      const bodyA = bodies.get(brace.startMemberId);
-      const bodyB = bodies.get(brace.endMemberId);
-      if (!bodyA || !bodyB) {
-        continue;
-      }
-      const start = toScreen(brace.start);
-      const end = toScreen(brace.end);
-      const pointA = constraintOffset(bodyA, start);
-      const pointB = constraintOffset(bodyB, end);
-      const constraint = Matter.Constraint.create({
-        bodyA,
-        bodyB,
-        pointA,
-        pointB,
-        length: Math.hypot(end.x - start.x, end.y - start.y),
-        stiffness: 0.98,
-        damping: 0.08,
-        label: `brace:${brace.id}`,
-      });
-      activeConnections.push({
-        id: brace.id,
-        type: "brace",
-        memberIds: [brace.startMemberId, brace.endMemberId],
-        source: brace,
-        constraint,
-      });
-      braceAnchors.set(brace.id, { bodyA, bodyB, pointA, pointB });
       compositeItems.push(constraint);
     }
 
@@ -219,9 +187,7 @@
       const candidates = activeConnections
         .filter((connection) => connection.memberIds.includes(memberId))
         .filter((connection) => {
-          const material = connection.type === "brace"
-            ? connection.source.material
-            : memberById.get(memberId).material;
+          const material = memberById.get(memberId).material;
           return impact >= (MATERIAL_STRENGTH[material] || MATERIAL_STRENGTH.wood);
         });
       if (!candidates.length) {
@@ -268,21 +234,6 @@
         center: fromScreen(body.position),
         angle: -body.angle,
       }));
-      const braceStates = activeConnections
-        .filter((connection) => connection.type === "brace")
-        .map((connection) => {
-          const anchors = braceAnchors.get(connection.id);
-          const start = fromScreen(constraintWorldPoint(anchors.bodyA, anchors.pointA));
-          const end = fromScreen(constraintWorldPoint(anchors.bodyB, anchors.pointB));
-          return {
-            id: connection.id,
-            start,
-            end,
-            center: { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
-            length: Math.hypot(end.x - start.x, end.y - start.y),
-            angle: Math.atan2(end.y - start.y, end.x - start.x),
-          };
-        });
       const jointStates = activeConnections
         .filter((connection) => connection.type === "pinned")
         .map((connection) => ({
@@ -291,7 +242,6 @@
         }));
       return {
         members: memberStates,
-        braces: braceStates,
         joints: jointStates,
         projectile: projectileRemoved ? null : { x: projectile.position.x, y: projectile.position.y },
       };
@@ -307,11 +257,7 @@
       }
       const finalFrame = snapshot();
       const tower = player.tower
-        .filter((member) => !brokenIds.has(member.id))
         .map((member) => {
-          if (member.type === "brace") {
-            return { ...member, ...finalFrame.braces.find((brace) => brace.id === member.id) };
-          }
           const dynamic = finalFrame.members.find((item) => item.id === member.id);
           return dynamic ? { ...member, center: dynamic.center, angle: dynamic.angle } : member;
         });
@@ -319,9 +265,7 @@
       onComplete({
         tower,
         joints: finalFrame.joints,
-        brokenJoints: [...brokenIds].filter((id) => !player.tower.some(
-          (member) => member.type === "brace" && member.id === id,
-        )).length,
+        brokenJoints: brokenIds.size,
         defeated,
       });
     }

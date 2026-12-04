@@ -32,8 +32,6 @@
     return `
       <g class="build-ghost" data-build-ghost aria-hidden="true">
         <rect class="build-ghost-member" x="-36" y="-4" width="72" height="8" rx="3"></rect>
-        <line class="build-ghost-brace" x1="0" y1="0" x2="0" y2="0"></line>
-        <circle class="build-ghost-anchor" cx="0" cy="0" r="3"></circle>
         <circle class="build-ghost-endpoint build-ghost-start" cx="0" cy="0" r="3"></circle>
         <circle class="build-ghost-endpoint build-ghost-end" cx="0" cy="0" r="3"></circle>
         <text class="build-ghost-length" x="0" y="0" text-anchor="middle"></text>
@@ -50,17 +48,6 @@
       .map((member) => {
         const selected = buildable && buildState.editorTool === "select"
           && buildState.selectedMemberId === member.id;
-        if (member.type === "brace") {
-          return `
-            <line class="structural-brace material-${member.material}${selected ? " is-selected" : ""}"
-              data-member-id="${escapeHtml(member.id)}"
-              data-member-type="brace"
-              data-brace-id="${escapeHtml(member.id)}"
-              x1="${120 + member.start.x * scale}" y1="${groundY - member.start.y * scale}"
-              x2="${120 + member.end.x * scale}" y2="${groundY - member.end.y * scale}"></line>
-          `;
-        }
-        const type = member.type === "column" ? "column" : "beam";
         const x = 120 + member.center.x * scale;
         const y = groundY - member.center.y * scale;
         const length = member.length * scale;
@@ -70,29 +57,17 @@
           ? member.material
           : "wood";
         return `
-          <g class="structural-member member-${type} material-${material}${selected ? " is-selected" : ""}"
+          <g class="structural-member material-${material}${selected ? " is-selected" : ""}"
             data-member-id="${escapeHtml(member.id)}"
-            data-member-type="${type}"
             data-collision-shape="rectangle"
             transform="translate(${x} ${y}) rotate(${rotation})">
-            <title>${material} ${type}</title>
+            <title>${material} member</title>
             <rect x="${-length / 2}" y="${-thickness / 2}" width="${length}" height="${thickness}" rx="3"></rect>
             <path class="member-grain" d="M ${-length / 2 + 5} 0 H ${length / 2 - 5}"></path>
           </g>
         `;
       })
       .join("");
-    const braceHandles = buildable && buildState.editorTool === "select"
-      ? tower
-        .filter((member) => member.type === "brace" && member.id === buildState.selectedMemberId)
-        .map((brace) => `
-          <circle class="brace-edit-handle" data-member-id="${escapeHtml(brace.id)}" data-brace-handle="start"
-            cx="${120 + brace.start.x * scale}" cy="${groundY - brace.start.y * scale}" r="5"></circle>
-          <circle class="brace-edit-handle" data-member-id="${escapeHtml(brace.id)}" data-brace-handle="end"
-            cx="${120 + brace.end.x * scale}" cy="${groundY - brace.end.y * scale}" r="5"></circle>
-        `)
-        .join("")
-      : "";
     const connectionPoints = joints
       .map((joint) => `
         <circle class="member-joint" data-joint-id="${escapeHtml(joint.id)}"
@@ -102,21 +77,18 @@
           r="3.2"></circle>
       `)
       .join("");
-    const columns = tower.filter((member) => member.type === "column").length;
-    const beams = tower.filter((member) => member.type === "beam").length;
-
     return `
       <div class="tower-scene">
         <svg class="tower-structure${buildable ? " is-buildable" : ""}" viewBox="0 0 240 180"
           ${buildable ? `data-build-area="true" data-editor-tool="${buildState.editorTool || ""}"` : ""}
           data-player-index="${playerIndex}"
           role="img"
-          aria-label="${escapeHtml(playerName)}'s tower with ${columns} columns and ${beams} beams${buildable ? ". Use the build tools to place or edit members." : ""}">
+          aria-label="${escapeHtml(playerName)}'s tower with ${tower.length} members${buildable ? ". Use the build tools to place or edit members." : ""}">
           <title>${escapeHtml(playerName)}'s tower</title>
           ${grid}
           ${renderBuildGhost(buildState)}
           <line class="tower-ground" x1="12" y1="${groundY + 1}" x2="228" y2="${groundY + 1}"></line>
-          ${members}${connectionPoints}${braceHandles}
+          ${members}${connectionPoints}
           <circle class="cannonball" data-projectile-player="${playerIndex}" cx="0" cy="0" r="6" style="display:none"></circle>
         </svg>
       </div>
@@ -209,12 +181,9 @@
         editorTool: state.editorTool,
         selectedMemberId: state.selectedMemberId,
         pendingMemberStart: state.pendingMemberStart,
-        pendingBraceStart: state.pendingBraceStart,
       }
       : null;
-    const columns = player.tower.filter((member) => member.type === "column").length;
-    const beams = player.tower.filter((member) => member.type === "beam").length;
-    const braces = player.tower.filter((member) => member.type === "brace").length;
+    const members = player.tower.length;
     return `
       <article class="player-panel${active ? " is-active" : ""}">
         <div class="player-panel-top">
@@ -224,7 +193,7 @@
         <h2>${escapeHtml(player.name)}</h2>
         <div class="tower-wrap">
           ${renderTower(player.tower, player.joints, player.name, index, buildState)}
-          <span class="tower-caption">${columns} COLUMNS <span>·</span> ${beams} BEAMS <span>·</span> ${braces} BRACES</span>
+          <span class="tower-caption">${members} MEMBERS</span>
         </div>
         <div class="build-area-label"><span></span> BUILD AREA <span></span></div>
       </article>
@@ -233,11 +202,6 @@
 
   function renderPhasePanel(state) {
     if (state.phase === "build") {
-      const memberTypeButton = (memberType, label) => `
-        <button class="build-choice${state.editorTool === memberType ? " is-selected" : ""}"
-          type="button" data-action="select-member-type" data-member-type="${memberType}"
-          aria-pressed="${state.editorTool === memberType}">${label}</button>
-      `;
       const toolButton = (tool, label) => `
         <button class="build-choice${state.editorTool === tool ? " is-selected" : ""}"
           type="button" data-action="select-tool" data-tool="${tool}"
@@ -249,15 +213,11 @@
           aria-pressed="${state.selectedMaterial === material}">${material[0].toUpperCase()}${material.slice(1)}</button>
       `;
       const instruction = state.editorTool === "select"
-        ? "Drag a member to move it. Select a brace endpoint to reshape it; Delete removes the selected member. Press Escape to leave Select."
-        : state.editorTool === "brace"
-          ? state.pendingBraceStart
-            ? "Choose a second snapped anchor on a different beam or column to finish the brace. Press Escape to cancel."
-            : "Choose two snapped anchors on different beams or columns to place a massless brace."
-          : state.editorTool === "beam" || state.editorTool === "column"
-            ? state.pendingMemberStart
-              ? "Choose a snapped endpoint to set the member length and angle. Members must be at least 0.5 ft long. Press Escape to cancel."
-              : "Choose a snapped start point, then an endpoint to set the member length and angle. Press Escape to cancel."
+        ? "Drag a member to move it. Delete removes the selected member. Press Escape to leave Select."
+        : state.editorTool === "member"
+          ? state.pendingMemberStart
+            ? "Choose a snapped endpoint to set the member length and angle. Members must be at least 0.5 ft long. Press Escape to cancel."
+            : "Choose a snapped start point, then an endpoint to set the member's length and angle. Press Escape to cancel."
           : state.editorTool
             ? "Move the pointer for a snapped preview. Press Escape to cancel the active tool."
             : "Choose a building tool to preview and place members.";
@@ -270,9 +230,7 @@
               <legend>Tool</legend>
               <div class="build-choice-list">
                 ${toolButton("select", "Select")}
-                ${memberTypeButton("beam", "Beam")}
-                ${memberTypeButton("column", "Column")}
-                ${memberTypeButton("brace", "Brace")}
+                ${toolButton("member", "Member")}
               </div>
             </fieldset>
             <fieldset class="build-choice-group">
@@ -353,7 +311,7 @@
           ${renderPhasePanel(state)}
           <aside class="match-note">
             <span class="note-icon" aria-hidden="true">i</span>
-            <p>Both builders start with identical wood frames. Braces act as light pinned supports; the cannonball and tower move under standard gravity.</p>
+            <p>Both builders start with identical six-member wooden frames. Pinned joints connect the members; the cannonball and tower move under standard gravity.</p>
           </aside>
         </div>
       </main>

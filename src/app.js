@@ -55,24 +55,11 @@
         return;
       }
       ghost.style.display = "";
-      if (member.type === "brace") {
-        const start = dragState.endpoint === "start" ? point : member.start;
-        const end = dragState.endpoint === "end" ? point : member.end;
-        ghost.querySelector(".build-ghost-member").style.display = "none";
-        const line = ghost.querySelector(".build-ghost-brace");
-        line.style.display = "";
-        line.setAttribute("x1", 120 + start.x * 36);
-        line.setAttribute("y1", 160 - start.y * 36);
-        line.setAttribute("x2", 120 + end.x * 36);
-        line.setAttribute("y2", 160 - end.y * 36);
-        return;
-      }
       const center = {
         x: point.x - dragState.offset.x,
         y: point.y - dragState.offset.y,
       };
       const rect = ghost.querySelector(".build-ghost-member");
-      ghost.querySelector(".build-ghost-brace").style.display = "none";
       rect.removeAttribute("transform");
       ghost.querySelectorAll(".build-ghost-endpoint, .build-ghost-length").forEach((item) => {
         item.style.display = "none";
@@ -91,24 +78,8 @@
       return;
     }
     ghost.style.display = "";
-    if (tool === "brace") {
-      ghost.querySelector(".build-ghost-member").style.display = "none";
-      const line = ghost.querySelector(".build-ghost-brace");
-      line.style.display = "";
-      const start = state.pendingBraceStart || point;
-      line.setAttribute("x1", 120 + start.x * 36);
-      line.setAttribute("y1", 160 - start.y * 36);
-      line.setAttribute("x2", 120 + point.x * 36);
-      line.setAttribute("y2", 160 - point.y * 36);
-      ghost.querySelector(".build-ghost-anchor").style.display = state.pendingBraceStart ? "none" : "";
-      ghost.setAttribute("transform", "");
-      return;
-    }
-
     ghost.setAttribute("transform", "");
     const rect = ghost.querySelector(".build-ghost-member");
-    ghost.querySelector(".build-ghost-brace").style.display = "none";
-    ghost.querySelector(".build-ghost-anchor").style.display = "none";
     const start = state.pendingMemberStart || point;
     const length = Math.hypot(point.x - start.x, point.y - start.y);
     const angle = Math.atan2(point.y - start.y, point.x - start.x);
@@ -151,20 +122,6 @@
           `translate(${120 + member.center.x * 36} ${160 - member.center.y * 36}) rotate(${-member.angle * 180 / Math.PI})`,
         );
       }
-    }
-    for (const brace of frame.braces) {
-      const element = svg.querySelector(`[data-brace-id="${brace.id}"]`);
-      if (element) {
-        element.style.display = "";
-        element.setAttribute("x1", 120 + brace.start.x * 36);
-        element.setAttribute("y1", 160 - brace.start.y * 36);
-        element.setAttribute("x2", 120 + brace.end.x * 36);
-        element.setAttribute("y2", 160 - brace.end.y * 36);
-      }
-    }
-    const activeBraceIds = new Set(frame.braces.map((brace) => brace.id));
-    for (const brace of svg.querySelectorAll("[data-brace-id]")) {
-      brace.style.display = activeBraceIds.has(brace.dataset.braceId) ? "" : "none";
     }
     const activeJointIds = new Set(frame.joints.map((joint) => joint.id));
     for (const joint of svg.querySelectorAll(".member-joint")) {
@@ -268,15 +225,10 @@
     }
     event.preventDefault();
     dispatch({ type: "SELECT_MEMBER", memberId });
-    if (target.dataset.braceHandle) {
-      drag = { kind: "brace-endpoint", memberId, endpoint: target.dataset.braceHandle };
-    } else if (member.type !== "brace") {
-      drag = {
-        kind: "member",
-        memberId,
-        offset: { x: point.x - member.center.x, y: point.y - member.center.y },
-      };
-    }
+    drag = {
+      memberId,
+      offset: { x: point.x - member.center.x, y: point.y - member.center.y },
+    };
   });
 
   document.addEventListener("pointermove", (event) => {
@@ -307,23 +259,14 @@
     if (!point) {
       return;
     }
-    if (currentDrag.kind === "member") {
-      dispatch({
-        type: "MOVE_MEMBER",
-        memberId: currentDrag.memberId,
-        center: {
-          x: point.x - currentDrag.offset.x,
-          y: point.y - currentDrag.offset.y,
-        },
-      });
-    } else {
-      dispatch({
-        type: "MOVE_BRACE_ENDPOINT",
-        memberId: currentDrag.memberId,
-        endpoint: currentDrag.endpoint,
-        point,
-      });
-    }
+    dispatch({
+      type: "MOVE_MEMBER",
+      memberId: currentDrag.memberId,
+      center: {
+        x: point.x - currentDrag.offset.x,
+        y: point.y - currentDrag.offset.y,
+      },
+    });
   });
 
   document.addEventListener("pointercancel", () => {
@@ -359,15 +302,10 @@
       if (state.editorTool === "select") {
         const target = event.target.closest("[data-member-id]");
         dispatch({ type: "SELECT_MEMBER", memberId: target ? target.dataset.memberId : null });
-      } else if (state.editorTool === "beam" || state.editorTool === "column") {
+      } else if (state.editorTool === "member") {
         dispatch({
           type: state.pendingMemberStart ? "PLACE_MEMBER" : "SET_MEMBER_START",
           [state.pendingMemberStart ? "end" : "point"]: point,
-        });
-      } else if (state.editorTool === "brace") {
-        dispatch({
-          type: state.pendingBraceStart ? "PLACE_BRACE" : "SET_BRACE_START",
-          center: point,
         });
       }
       return;
@@ -383,7 +321,6 @@
       restart: "RESTART_MATCH",
       rematch: "REMATCH",
       "main-menu": "MAIN_MENU",
-      "select-member-type": "SELECT_MEMBER_TYPE",
       "select-material": "SELECT_MATERIAL",
       "select-tool": "SELECT_TOOL",
     };
@@ -399,9 +336,7 @@
     if (action === "RESTART_MATCH" || action === "REMATCH" || action === "MAIN_MENU") {
       stopSimulation();
     }
-    if (action === "SELECT_MEMBER_TYPE") {
-      dispatch({ type: action, memberType: control.dataset.memberType });
-    } else if (action === "SELECT_MATERIAL") {
+    if (action === "SELECT_MATERIAL") {
       dispatch({ type: action, material: control.dataset.material });
     } else if (action === "SELECT_TOOL") {
       dispatch({ type: action, tool: control.dataset.tool });

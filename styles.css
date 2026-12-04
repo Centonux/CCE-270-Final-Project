@@ -762,18 +762,6 @@ p {
   stroke-width: 1.5;
 }
 
-.build-ghost-brace {
-  stroke: #315b3c;
-  stroke-dasharray: 4 3;
-  stroke-linecap: round;
-  stroke-width: 4;
-}
-
-.build-ghost-anchor {
-  fill: #e5a13e;
-  stroke: #75472c;
-}
-
 .build-ghost-endpoint {
   fill: #e5a13e;
   stroke: #75472c;
@@ -791,14 +779,12 @@ p {
   stroke-width: 2.5px;
 }
 
-.build-ghost.is-invalid .build-ghost-member,
-.build-ghost.is-invalid .build-ghost-brace {
+.build-ghost.is-invalid .build-ghost-member {
   stroke: #a53d2f;
   fill: rgba(165, 61, 47, 0.3);
 }
 
-.build-ghost.is-valid .build-ghost-member,
-.build-ghost.is-valid .build-ghost-brace {
+.build-ghost.is-valid .build-ghost-member {
   stroke: #315b3c;
 }
 
@@ -810,38 +796,6 @@ p {
 .structural-member.is-selected rect {
   stroke: #e5a13e;
   stroke-width: 4;
-}
-
-.structural-brace {
-  fill: none;
-  stroke-width: 4;
-  stroke-linecap: round;
-  cursor: pointer;
-  pointer-events: stroke;
-}
-
-.material-wood.structural-brace {
-  stroke: #8a4c2b;
-}
-
-.material-brick.structural-brace {
-  stroke: #804637;
-}
-
-.material-steel.structural-brace {
-  stroke: #526e78;
-}
-
-.structural-brace.is-selected {
-  stroke: #e5a13e;
-  stroke-width: 6;
-}
-
-.brace-edit-handle {
-  fill: #f3c35f;
-  stroke: #75472c;
-  stroke-width: 1.5;
-  cursor: move;
 }
 
 .cannonball {

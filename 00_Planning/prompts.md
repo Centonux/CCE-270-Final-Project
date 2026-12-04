@@ -188,3 +188,10 @@
 - **Prompt:** It's not letting me place the points to set the position and lengths of the members. See if you can fix that.
 - **Changed:** Updated the Stage 2 spec and replaced one-click fixed-size placement with two snapped endpoints for beams and columns at any angle. Added a 0.5 ft minimum length, endpoint markers, a live length preview, validation feedback, and Escape cancellation.
 - **Worked:** Yes. Browser checks verified diagonal beam and column placement, the live length label, minimum-length rejection without losing the first point, Escape reset, and no browser errors.
+
+## Entry 38
+
+- **Entered by:** Zachariah
+- **Prompt:** Remove the beam/column/brace selector. All 3 should be the same thing, just placed atdifferent angles by thr user
+- **Changed:** Replaced the three type choices with one Member tool, converted every placed and starter piece to the same solid rectangular member, and connected the starter diagonals with pinned joints. Removed brace-specific placement, editing, rendering, and physics behavior; updated the spec.
+- **Worked:** Yes. Browser checks verified only Select and Member tools remain, all six starter pieces render as members, arbitrary-angle placement and member move/delete work, and the Matter.js turn flow completes without browser errors.

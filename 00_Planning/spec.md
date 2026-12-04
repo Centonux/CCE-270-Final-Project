@@ -10,13 +10,13 @@ Each player's turn has a build phase followed by a fire phase. Players alternate
 
 ## Building
 - Select wood, brick, or steel.
-- Select a structural member type: beam, column, or brace; a separate Select tool edits placed members.
-- Place structural members in the active player's build area.
+- Use one Member tool to place, and the Select tool to edit, structural members.
+- Every member is the same solid structural piece. The user sets its length and angle with two endpoints; there are no separate beam, column, or brace types.
 - End the build phase with **Done Building**.
 
-Placement snaps to a 0.5-foot grid. Beams and columns are 0.22 feet thick and can be placed at any angle. Click or tap a snapped start point, then a snapped end point; the two points determine the member's position, length, and angle. Members must span at least one grid interval (0.5 feet), fit inside the build area, avoid invalid overlap, and connect to the ground or an existing member. Show both endpoint markers and a live length preview labeled in feet; use a snapped ghost footprint to indicate whether placement is valid. Invalid placement does not change the tower and gives clear feedback. Escape cancels a pending member endpoint.
+Placement snaps to a 0.5-foot grid. All members are 0.22 feet thick and can be placed at any angle. Click or tap a snapped start point, then a snapped end point; the two points determine the member's position, length, and angle. Members must span at least one grid interval (0.5 feet), fit inside the build area, avoid invalid overlap, and connect to the ground or an existing member. Show both endpoint markers and a live length preview labeled in feet; use a snapped ghost footprint to indicate whether placement is valid. Invalid placement does not change the tower and gives clear feedback. Escape cancels a pending member endpoint.
 
-Braces are massless diagonal members placed between two snapped points that anchor to existing beams or columns. Their length and angle come from the selected endpoints; each brace is modeled as a fixed-length physics constraint, not a colliding rigid body. In Select mode, click and drag a member to reposition it; select a brace endpoint to edit it. Delete/Backspace removes the selected member, and Escape cancels a pending brace or exits the current tool. Keep the identical wooden starter frames and do not add floor masses.
+In Select mode, drag a member to reposition it. Delete/Backspace removes the selected member, and Escape cancels pending endpoints or exits the current tool. Keep the identical wooden starter frames, with all diagonal pieces represented as ordinary solid members joined to the frame, and do not add floor masses.
 
 The initial build-area bounds are x = -3 to 3 feet and y = -0.11 to 4.4 feet. Validate each member's full footprint against the bounds, not only its endpoints or center point.
 
@@ -40,12 +40,12 @@ The initial build-area bounds are x = -3 to 3 feet and y = -0.11 to 4.4 feet. Va
 
 # Calculations
 ## Physics
-Use the locally bundled Matter.js 0.20.0 2D rigid-body engine. Simulate member rotation, standard Earth gravity (32.2 grid units/s²), collisions, friction, pinned structural joints, brace constraints, cannonball motion, and impact. Use fixed 1/60-second physics steps with an elapsed-time accumulator, independent of browser render rate. Convert grid-unit positions and dimensions consistently to the SVG world. Represent each beam and column as an oriented rectangular body with material-specific mass and durability. Pinned joints keep their anchor points together while allowing relative rotation; braces are massless fixed-length constraints between their host bodies. Connections can fail under impact, after which members move and collide independently. Resolve the shot and allow the tower to settle before advancing turns. Identical initial conditions and inputs should produce the same result.
+Use the locally bundled Matter.js 0.20.0 2D rigid-body engine. Simulate member rotation, standard Earth gravity (32.2 grid units/s²), collisions, friction, pinned structural joints, cannonball motion, and impact. Use fixed 1/60-second physics steps with an elapsed-time accumulator, independent of browser render rate. Convert member positions and dimensions consistently to the SVG world. Represent every member as an identical oriented rectangular body with material-specific mass and durability. Pinned joints keep their anchor points together while allowing relative rotation. Connections can fail under impact, after which members move and collide independently. Resolve the shot and allow the tower to settle before advancing turns. Identical initial conditions and inputs should produce the same result.
 
 Do not implement a shake table, sinusoidal ground motion, alternate gravity modes, moment-frame joints or controls, or floor masses.
 
 ## Structural members
-Beams and columns both use two snapped endpoints to set their center position, variable length, and orientation; neither type is restricted to a particular angle. Each member has a center position, length, thickness, orientation in radians, type, and material so it can be represented as an oriented rectangular rigid body by the physics engine. Structural dimensions, center positions, and joint anchors use feet. Braces store two snapped endpoints and references to their host members; each endpoint remains attached to its host while the physics simulation moves the frame. The identical starter tower is a wooden frame with two columns, top and base beams, and two diagonal massless braces. Exact dimensions and connection strength are tuning parameters.
+Every structural piece uses two snapped endpoints to set its center position, variable length, and orientation; no piece is restricted to a particular angle or category. Each member has a center position, length, uniform thickness, orientation in radians, material, and rigid-body physics. Structural dimensions, center positions, and joint anchors use feet. The identical starter tower is a wooden frame with four perimeter members and two diagonal members, all the same kind of solid piece and joined with pinned joints. Exact dimensions and connection strength are tuning parameters.
 
 ## Materials
 - Wood: lowest cost and durability.
@@ -94,7 +94,7 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 
 ## Match
 - Arena showing both build areas and towers.
-- Build phase: beam/column and material selection, placement, remaining budget, and **Done Building**.
+- Build phase: Member placement, material selection, remaining budget, and **Done Building**.
 - Fire phase: angle, power, and **Fire**.
 - Active player and phase indicator.
 - Simulation state while the cannonball and structure physics resolve.
@@ -114,19 +114,19 @@ Keep match state, build rules, cannon controls, physics, and rendering sufficien
 Build and integrate the MVP in these six stages. Each stage should be playable or verifiable before moving on, and changes should be shared with the team for review.
 
 1. **App foundation and match flow** — Set up the responsive browser app, separate match state from rendering and controls, and create the main menu, arena, and game-over screen layouts. Implement player names and defaults, identical starter towers, alternating turns, build/fire phases, active-player indicators, and clean start, restart, rematch, and main-menu transitions. Confirm the app loads locally without network access and gate actions that are unavailable in the current phase.
-2. **Tower building** — Add the build grid and areas, material and beam/column selection, snapping, and placement validation for bounds, overlap, and structural support. Keep affordability and budget charging out of this stage; placements use the budget system added in Stage 3.
+2. **Tower building** — Add the build grid and areas, one universal member tool, material selection, snapping, and placement validation for bounds, overlap, and structural support. Keep affordability and budget charging out of this stage; placements use the budget system added in Stage 3.
 3. **Budget and points** — Implement per-phase budgets, material costs, remaining-budget display, and affordability feedback. Connect successful placements to the budget so a purchase is charged only after placement validation succeeds; failed placements do not change the budget.
-4. **Cannon controls and projectile simulation** — Add angle and power controls, one-shot-per-fire-phase behavior, projectile flight, and the bundled Matter.js engine for beams, columns, pinned joints, massless brace constraints, collisions, and fixed-step settling. Use standard Earth gravity only. Do not add a shake table or show a trajectory preview.
+4. **Cannon controls and projectile simulation** — Add angle and power controls, one-shot-per-fire-phase behavior, projectile flight, and the bundled Matter.js engine for universal rigid members, pinned joints, collisions, and fixed-step settling. Use standard Earth gravity only. Do not add a shake table or show a trajectory preview.
 5. **Structural damage and match results** — Add material-specific durability and damage, member removal and tower settling, the defeat threshold and settle timer, turn advancement after a shot, and winner/draw results.
 6. **Integration, tuning, and acceptance testing** — Integrate the features, tune starter towers and physics values, complete desktop/mobile and keyboard/touch interactions, and verify the acceptance criteria, test cases, property checks, and edge cases in this spec, including offline play.
 
 # Design Review
 ## Acceptance criteria
 - Two local players can start a match and take turns building and firing.
-- Structural members are beams, columns, and massless braces; only wood, brick, and steel are available as materials.
+- Every placed piece is the same kind of solid member, with its angle and length defined by the user's endpoints; only wood, brick, and steel are available as materials.
 - Placement rejects overlaps, out-of-bounds members, unsupported members, and purchases above the remaining budget without changing state.
-- The Select tool supports snapped member movement and deletion; Escape cancels a pending brace placement or deactivates the current tool.
-- Pinned joints permit relative rotation, and each brace stays attached to its host members through a massless fixed-length constraint.
+- The Select tool supports snapped member movement and deletion; Escape cancels pending endpoints or deactivates the current tool.
+- Pinned joints permit relative rotation and connect all members, including the starter tower's diagonal pieces.
 - Each fire phase permits one shot and provides no trajectory preview.
 - The Matter.js simulation uses fixed 1/60-second steps, standard gravity, collisions, and cannon impacts, then settles the tower before turn advancement.
 - The match announces a winner when one tower is defeated and a draw if both are defeated by the same shot.
@@ -152,27 +152,27 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 1. **Start a match with blank names**
    - Exact inputs: Start Game with both name fields set to `""`.
-   - Expected output: A match starts, Player 1 is active, the build phase is displayed, and both players receive a 1,000-point budget. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same wooden frame with two columns, a top beam, a base beam, and two diagonal braces.
+   - Expected output: A match starts, Player 1 is active, the build phase is displayed, and both players receive a 1,000-point budget. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same six-member wooden frame, including two diagonal members.
 
 2. **Buy and place valid structural members**
-   - Exact inputs: Select wood and column; click endpoints `(2, 0)` and `(2, 2)` feet. Select brick and beam; click `(0.5, 2)` and `(2.5, 2)` feet. Select steel and column; click `(2, 2)` and `(2, 4)` feet.
-   - Expected output: All three members appear at the requested endpoint pairs, with centers `(2, 1)`, `(1.5, 2)`, and `(2, 3)` feet and lengths of 2 feet; they connect to the ground or existing tower. Remaining budget is 460 points (`1000 - 100 - 180 - 260`). No member is placed beyond the build-area boundary.
+   - Exact inputs: Select wood; click endpoints `(2, 0)` and `(2, 2)` feet. Select brick; click `(0.5, 2)` and `(2.5, 2)` feet. Select steel; click `(2, 2)` and `(2, 4)` feet.
+   - Expected output: All three identical member types appear at the requested endpoint pairs, with centers `(2, 1)`, `(1.5, 2)`, and `(2, 3)` feet and lengths of 2 feet; they connect to the ground or existing tower. Remaining budget is 460 points (`1000 - 100 - 180 - 260`). No member is placed beyond the build-area boundary.
 
 3. **Reject an overlap and preserve state**
-   - Exact inputs: Place a wood column using endpoints `(2, 0)` and `(2, 2)` feet, then attempt a brick column using the same endpoints.
+   - Exact inputs: Place a wood member using endpoints `(2, 0)` and `(2, 2)` feet, then attempt a brick member using the same endpoints.
    - Expected output: The first member remains the only member at those endpoints; budget remains reduced by only 100 points; the second placement produces clear feedback; and no brick purchase is charged.
 
 4. **Reject purchases outside the budget**
-   - Exact inputs: Set the active player's remaining budget to `100` points, select brick and beam, and attempt to place the member using endpoints `(0.5, 2)` and `(2.5, 2)` feet in the active player's build area.
+   - Exact inputs: Set the active player's remaining budget to `100` points, select brick, and attempt to place a member using endpoints `(0.5, 2)` and `(2.5, 2)` feet in the active player's build area.
    - Expected output: No member is added, the budget remains `100` points, and clear feedback states that brick costs `180` points and exceeds the remaining budget.
 
 5. **Fire once and advance the turn**
    - Exact inputs: End building with Player 1 active, set angle to `45` degrees and power to `50` percent, press `Fire` once, wait for the shot and tower physics to settle, then press `Fire` during the resulting simulation/result state.
    - Expected output: Exactly one cannonball is created and fired; no trajectory preview is displayed; while flight and settling occur, build and fire inputs are disabled; after Player 1's first shot settles, the active player changes to Player 2 and its build phase starts. The second `Fire` attempt before that next turn changes no state.
 
-6. **Edit members and place a brace**
-   - Exact inputs: In Player 1's build phase, select a column and click endpoints `(2, 0)` and `(2, 2)` feet; switch to Select, drag it to center `(2.5, 1)` feet, and press Delete. Then select Brace, choose snapped anchors on two different structural members, and complete the two-point placement; press Escape before a second brace is completed.
-   - Expected output: The member ghost follows both snapped endpoints, shows its length in feet, and indicates invalid footprints; the column moves and deletes without changing Player 2's tower; the completed brace remains attached to both host members; Escape removes either pending member or brace placement without adding a member.
+6. **Edit and place members**
+   - Exact inputs: In Player 1's build phase, place a member with endpoints `(2, 0)` and `(2, 2)` feet; switch to Select, drag it to center `(2.5, 1)` feet, and press Delete. Then place a diagonal member with endpoints `(2, 0)` and `(2.5, 0.5)` feet; press Escape after setting only its first endpoint.
+   - Expected output: The member ghost follows both snapped endpoints, shows its length in feet, and indicates invalid footprints; the selected member moves and deletes without changing Player 2's tower; the diagonal member is placed at the chosen angle; Escape cancels a pending placement without adding a member.
 
 7. **Simulate a cannon impact**
    - Exact inputs: Complete a build phase, set angle to `45` degrees and power to `50` percent, and fire once.
@@ -185,9 +185,8 @@ Test values use the proposed defaults in this specification. Tuning values such 
 ## Property checks
 
 - Placement invariants hold after every action: each member's footprint is inside its player's build area; member bodies do not overlap except at valid connections; every member is grounded or connected to the existing structure; and a successful purchase charges exactly its material cost.
-- Every rigid structural member has a beam or column type, material, center position, length, thickness, and orientation; braces have two anchored endpoints and fixed length. Both starter towers have matching members and connections.
+- Every structural piece has the same member type, material, center position, length, uniform thickness, and orientation; both starter towers have matching rigid members and connections.
 - Every structural joint references existing members and provides a connection type and anchor point for the physics engine.
-- Every brace references two valid host members, has two grid-snapped anchors, contributes no rigid-body mass, and retains its length while its hosts move.
 - Pinned joints constrain translation at their anchors while allowing connected members to rotate relative to one another; no moment-frame behavior is present.
 - Fixed-step physics produces the same result for identical starting towers and cannon inputs regardless of browser render rate.
 - Budget invariants hold: remaining budget is always between 0 and 1,000; a successful placement changes it only by the selected material cost; failed placements and overlap, boundary, support, or purchase checks change it by 0.
@@ -200,7 +199,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Restart and rematch reset names, budget, active player, phase, tower state, cannon settings, shot count, and physics state.
 - Physics continues with standard gravity only; no shake-table motion, gravity selection, or floor-mass bodies are present.
 - Supplied artwork is loaded from local files, has descriptive alternative text, and does not cause horizontal overflow at desktop or mobile widths.
-- Beam and column endpoint pairs snap to the 0.5-foot grid, define the member's center/length/angle, and reject lengths below 0.5 feet.
+- Member endpoint pairs snap to the 0.5-foot grid, define the center/length/angle, and reject lengths below 0.5 feet. No separate beam, column, or brace behavior is exposed.
 
 ## Edge cases
 
@@ -214,7 +213,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Both towers reach the defeat threshold after the same shot.
 - Restart is selected during flight, settling, or after a result while a two-second defeat timer is pending.
 - Fire is attempted during build, and build input is attempted during fire or simulation.
-- Escape is pressed before a brace's second endpoint; Delete is pressed with and without a selected member.
+- Escape is pressed before a member's second endpoint; Delete is pressed with and without a selected member.
 - Angle and power are entered at the minimum and maximum boundaries: 20/70 degrees and 0/100 percent.
 - The application is loaded and played with network access disabled.
 

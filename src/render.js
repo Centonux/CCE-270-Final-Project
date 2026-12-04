@@ -1,6 +1,7 @@
 (function (global) {
   const game = global.TowerSiege;
   const SCALE = 36;
+  const PREVIEW_THICKNESS = 0.32;
   const ORIGIN_X = 360;
   const BUILD_AREA_WIDTH = 20;
   const BUILD_AREA_HEIGHT = 20;
@@ -65,7 +66,7 @@
     }
     return `
       <g class="build-ghost${buildState.selectedMaterial === "brick" ? " material-brick" : ""}" data-build-ghost aria-hidden="true">
-        <rect class="build-ghost-member" x="-36" y="-4" width="72" height="8" rx="3"></rect>
+        <rect class="build-ghost-member" x="-36" y="${-PREVIEW_THICKNESS * SCALE / 2}" width="72" height="${PREVIEW_THICKNESS * SCALE}" rx="3"></rect>
         <circle class="build-ghost-endpoint build-ghost-start" cx="0" cy="0" r="3"></circle>
         <circle class="build-ghost-endpoint build-ghost-end" cx="0" cy="0" r="3"></circle>
         <text class="build-ghost-length" x="0" y="0" text-anchor="middle"></text>

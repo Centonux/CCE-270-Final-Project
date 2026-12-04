@@ -335,3 +335,10 @@
 - **Prompt:** Make the brick redder and the wood lighter so they're easy to tell apart. Add a more brick-like texture to the brick
 - **Changed:** Lightened wood to a golden finish and gave brick a deeper red running-bond mortar pattern. Updated the spec and material appearance validation case without changing collision geometry.
 - **Worked:** Yes. Browser visuals show clearly distinct wood and brick colors, and the placed brick displays staggered joints and mortar lines.
+
+## Entry 59
+
+- **Entered by:** zbaid17
+- **Prompt:** Make the ghost preview thicker so you can more easily see what you're placing
+- **Changed:** Increased placement ghost thickness to 0.32 feet for all materials and documented that this visual-only change preserves placed member geometry.
+- **Worked:** Yes. Browser checks confirmed 0.32-foot ghosts for wood, brick, and iron; brick retains its 1.75-times visual scale, while a placed 2-foot wood member remains 0.22 feet thick and costs 100 coins.

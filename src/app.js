@@ -3,6 +3,7 @@
   const game = global.TowerSiege;
   const physics = global.MadBardsPhysics;
   const SCALE = 36;
+  const PREVIEW_THICKNESS = 0.32;
   const ORIGIN_X = 360;
   const GROUND_Y = 730;
   let state = game.createInitialState();
@@ -96,9 +97,9 @@
     const center = { x: (start.x + point.x) / 2, y: (start.y + point.y) / 2 };
     rect.style.display = length > 0 ? "" : "none";
     rect.setAttribute("x", -length * SCALE / 2);
-    rect.setAttribute("y", -0.22 * SCALE / 2);
+    rect.setAttribute("y", -PREVIEW_THICKNESS * SCALE / 2);
     rect.setAttribute("width", length * SCALE);
-    rect.setAttribute("height", 0.22 * SCALE);
+    rect.setAttribute("height", PREVIEW_THICKNESS * SCALE);
     rect.setAttribute(
       "transform",
       `translate(${ORIGIN_X + center.x * SCALE} ${GROUND_Y - center.y * SCALE}) rotate(${-angle * 180 / Math.PI})`,

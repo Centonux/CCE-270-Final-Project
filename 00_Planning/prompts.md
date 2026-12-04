@@ -363,3 +363,10 @@
 - **Prompt:** Make the shield bigger to fit the whole title logo
 - **Changed:** Expanded the main-menu shield to enclose the title, both flanking troubadours, and decorative rule.
 - **Worked:** Yes. Browser checks confirmed the full logo fits inside the shield at desktop and mobile widths; there is no horizontal overflow, and the match title remains unshielded.
+
+## Entry 63
+
+- **Entered by:** zbaid17
+- **Prompt:** Don't change the relative positions of the troubadors and title on the shield. have it be one consistent logo when the screen size changes
+- **Changed:** Scaled the title, troubadours, shield, and decorative rule from shared container-relative dimensions, removing breakpoint-specific logo sizing.
+- **Worked:** Yes. Browser checks at 1280-pixel and 375-pixel widths confirmed consistent relative placement, no horizontal overflow, and no shield on the match title.

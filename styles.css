@@ -98,7 +98,7 @@ input:focus-visible {
   display: grid;
   grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.9fr) minmax(0, 0.55fr);
   align-items: center;
-  column-gap: 8px;
+  column-gap: 1.6cqw;
   width: 100%;
   max-width: 500px;
 }
@@ -113,7 +113,7 @@ input:focus-visible {
 
 .menu-title-lockup .bard-cartoon {
   width: 100%;
-  height: clamp(112px, 16vw, 166px);
+  height: 33.2cqw;
 }
 
 .bard-green {
@@ -132,7 +132,8 @@ input:focus-visible {
   isolation: isolate;
   width: min(500px, 100%);
   min-width: 0;
-  padding: 24px 0 46px;
+  padding: 4.8% 0 9.2%;
+  container-type: inline-size;
 }
 
 .menu-title-stack::before,
@@ -147,11 +148,11 @@ input:focus-visible {
 .menu-title-stack::before {
   inset: 0;
   background: linear-gradient(145deg, #e1bd6c, #93662e);
-  filter: drop-shadow(0 5px 0 rgba(87, 59, 25, 0.34));
+  filter: drop-shadow(0 1cqw 0 rgba(87, 59, 25, 0.34));
 }
 
 .menu-title-stack::after {
-  inset: 7px;
+  inset: 1.4cqw;
   background:
     radial-gradient(ellipse at 50% 10%, rgba(242, 214, 148, 0.18), transparent 58%),
     linear-gradient(135deg, #426548, #274330 70%);
@@ -159,9 +160,9 @@ input:focus-visible {
 
 .menu-scrollwork {
   display: block;
-  width: min(360px, 100%);
-  height: 44px;
-  margin: -4px auto -7px;
+  width: min(72cqw, 100%);
+  height: 8.8cqw;
+  margin: -0.8cqw auto -1.4cqw;
   overflow: visible;
 }
 
@@ -219,12 +220,12 @@ p {
   margin: 0;
   color: #fff0c8;
   font-family: "Harrington", var(--display);
-  font-size: clamp(64px, 9vw, 112px);
+  font-size: clamp(34px, 22.4cqw, 112px);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 0.88;
   text-align: center;
-  text-shadow: 1px 2px 0 #1f3828;
+  text-shadow: 0.2cqw 0.4cqw 0 #1f3828;
   transform: rotate(-2deg);
 }
 
@@ -1174,14 +1175,6 @@ p {
     padding: 48px 0 54px;
   }
 
-  .menu-title-stack {
-    padding: 20px 0 42px;
-  }
-
-  .menu-copy h1 {
-    font-size: clamp(36px, 10vw, 62px);
-  }
-
   .setup-card {
     padding: 24px;
   }
@@ -1296,17 +1289,9 @@ p {
     width: calc(100% - 32px);
   }
 
-  .menu-title-stack {
-    padding: 16px 0 36px;
-  }
-
   .player-panel {
     padding-right: 8px;
     padding-left: 8px;
-  }
-
-  .menu-copy h1 {
-    font-size: clamp(31px, 9vw, 42px);
   }
 
   .game-title-lockup {

@@ -18,6 +18,20 @@
     return `${coins.toLocaleString("en-US")} coins`;
   }
 
+  function renderCoinIcon() {
+    return `
+      <svg class="coin-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <ellipse cx="16" cy="27" rx="9.5" ry="2" fill="#80602c" opacity=".25"></ellipse>
+        <circle cx="16" cy="14" r="12" fill="#986222" stroke="#67431e" stroke-width="1.5"></circle>
+        <circle cx="16" cy="13.5" r="9.5" fill="#e1ae49" stroke="#f8df95" stroke-width="1.4"></circle>
+        <circle cx="16" cy="13.5" r="7.1" fill="#f3d37d" stroke="#986222" stroke-width="1"></circle>
+        <path d="m16 8.7 1.7 3.4 3.8 1.4-3.8 1.3-1.7 3.5-1.7-3.5-3.8-1.3 3.8-1.4z"
+          fill="#865420" stroke="#67431e" stroke-linejoin="round" stroke-width=".7"></path>
+        <circle cx="16" cy="13.5" r="1" fill="#fff0b5"></circle>
+      </svg>
+    `;
+  }
+
   function escapeHtml(value) {
     return String(value)
       .replace(/&/g, "&amp;")
@@ -226,7 +240,7 @@
           type="button" data-action="select-material" data-material="${material}"
           aria-pressed="${state.selectedMaterial === material}">
           <span>${material[0].toUpperCase()}${material.slice(1)}</span>
-          <span class="material-cost">${formatCoins(game.materialCosts[material])}</span>
+          <span class="material-cost coin-value">${renderCoinIcon()}${formatCoins(game.materialCosts[material])}</span>
         </button>
       `;
       return `
@@ -308,7 +322,8 @@
         <div class="match-wallets" role="group" aria-label="Player coin balances">
           ${state.players.map((player, index) => `
             <div class="match-wallet${index === state.activePlayerIndex ? " is-active" : ""}">
-              <span>${escapeHtml(player.name)}</span><strong>${formatCoins(player.coins)}</strong>
+              <span>${escapeHtml(player.name)}</span>
+              <strong class="coin-value">${renderCoinIcon()}${formatCoins(player.coins)}</strong>
             </div>
           `).join("")}
         </div>
@@ -343,7 +358,7 @@
           <h1>${isDraw ? "A draw." : `${escapeHtml(winner.name)}<br>stands tall.`}</h1>
           <p class="result-copy">${isDraw ? "Both towers fell together." : "The last tower standing wins the yard."}</p>
           ${victoryReward
-            ? `<p class="result-reward">Victory reward: +${formatCoins(victoryReward)}</p>`
+            ? `<p class="result-reward">Victory reward: <strong class="coin-value">${renderCoinIcon()}+${formatCoins(victoryReward)}</strong></p>`
             : ""}
           <div class="result-towers">
             ${state.players.map((player, index) => `
@@ -357,7 +372,7 @@
             ${state.players.map((player) => `
               <p class="result-balance">
                 <span>${escapeHtml(player.name)} final coins</span>
-                <strong>${formatCoins(player.coins)}</strong>
+                <strong class="coin-value">${renderCoinIcon()}${formatCoins(player.coins)}</strong>
               </p>
             `).join("")}
           </div>

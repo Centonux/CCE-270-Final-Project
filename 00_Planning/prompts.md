@@ -265,3 +265,10 @@
 - **Prompt:** I can't see the place where it displays the coins. Make sure to add that
 - **Changed:** Replaced the small wallet labels on the player panels and build panel with a prominent two-player coin scoreboard above the arena. The active player's balance is highlighted, and the spec now identifies this scoreboard as the persistent match display.
 - **Worked:** Yes. Browser checks showed both starting balances on desktop and mobile, verified the scoreboard updates to 460 and 1,000 coins after purchases, confirmed the balances remain visible when the active player changes, and found no horizontal overflow at 375 pixels.
+
+## Entry 49
+
+- **Entered by:** zbaid17
+- **Prompt:** Add a cool medieval coin logo by the coin value
+- **Changed:** Added an original decorative SVG coin emblem beside scoreboard balances, material prices, final balances, and the victory payout. Updated the spec to retain the written coin units and use the emblem for displayed coin values.
+- **Worked:** Yes. Browser checks showed the emblem beside both player balances and all three material prices without changing their readable coin labels or causing desktop horizontal overflow.

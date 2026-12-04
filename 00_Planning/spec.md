@@ -20,12 +20,14 @@ In Select mode, drag a member to reposition it. Delete/Backspace removes the sel
 
 The initial build-area bounds are x = -10 to 10 feet and y = -0.11 to 20 feet. The visible major grid cells are 2 feet square, and the maximum build height is 20 feet above ground. Validate each member's full footprint against the bounds, not only its endpoints or center point.
 
-**Proposed initial budget and costs (confirm during design review):**
-- Budget: 1,000 points per player per build phase.
+## Starting funds and rewards
+- Each player starts the match with 1,000 points. Their wallet persists across rounds, and unused funds carry forward; restarting or rematching resets the wallet.
 - Wood: 100 points per member.
 - Brick: 180 points per member.
 - Steel: 260 points per member.
-- Unspent budget does not carry over between turns.
+- Deduct a material's cost only after its member passes placement validation. Moving or deleting a member does not refund its cost.
+- During a build phase, award each player 200 points once per match the first time any member's full footprint reaches 10 feet above ground through placement or movement. Unsupported members count toward this height.
+- Award the player who defeats the opponent's tower 300 points. The match ends at defeat, so show this victory reward and each player's final wallet on the result screen.
 
 ## Firing
 - Adjust cannon angle and power.
@@ -55,14 +57,14 @@ Every structural piece uses two snapped endpoints to set its center position, va
 Exact member dimensions, mass, durability, friction, projectile properties, and damage values are tuning parameters. Choose values that make the three materials meaningfully different and test them through play.
 
 ## Cost and score
-Track and display the remaining build budget during the build phase. The MVP has no separate points or scoring system; the winner is determined by the tower-standing condition.
+Track and display each player's wallet during the build phase, and show each material's cost beside its choice. Wallets persist across rounds; successful placements deduct the selected material's cost, and invalid or unaffordable placements do not charge. Award the 200-point height reward once per player per match when placement or movement first reaches 10 feet, and a 300-point victory reward when a player defeats the opponent's tower. Show both final wallets and the victory payout on the result screen.
 
 ## Win condition
 A tower is defeated when its highest supported structural member remains below half of its starting height for two seconds after the physics simulation settles. If both towers meet this condition from the same shot, declare a draw.
 
 # Outputs
 - Render both towers, the arena, the active cannon, and the cannonball during its flight.
-- Show the active player, current phase, selected material, remaining budget, angle, and power.
+- Show the active player, current phase, selected material and cost, wallet balance, angle, and power.
 - Show tower damage and the settled result after each shot.
 - Show whose turn is next.
 - Display a clear winner or draw message at match end.
@@ -95,7 +97,7 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 ## Match
 - Arena showing both build areas and towers.
 - Give each build area 20 feet of vertical grid space above ground, with the tower grounded near the bottom edge. Show 2-foot major grid squares and preserve 0.5-foot snapping. Do not show a build-mechanics explainer card beneath the arena.
-- Build phase: Member placement and material selection controls, remaining budget, and **Done Building**. Do not show build instructions; show feedback only when an action needs it.
+- Build phase: Member placement and material selection controls with prices, wallet balance, and **Done Building**. Do not show build instructions; show feedback only when an action needs it.
 - Fire phase: angle, power, and **Fire**.
 - Active player and phase indicator.
 - Simulation state while the cannonball and structure physics resolve.
@@ -116,7 +118,7 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 
 1. **App foundation and match flow** — Set up the responsive browser app, separate match state from rendering and controls, and create the main menu, arena, and game-over screen layouts. Implement player names and defaults, identical starter towers, both players building before either fires, both players firing before the next round, active-player indicators, and clean start, restart, rematch, and main-menu transitions. Confirm the app loads locally without network access and gate actions that are unavailable in the current phase.
 2. **Tower building** — Add the build grid and areas, one universal member tool, material selection, snapping, and placement validation for bounds and overlap. Allow unsupported members and create joints only for actual contacts. Keep affordability and budget charging out of this stage; placements use the budget system added in Stage 3.
-3. **Budget and points** — Implement per-phase budgets, material costs, remaining-budget display, and affordability feedback. Connect successful placements to the budget so a purchase is charged only after placement validation succeeds; failed placements do not change the budget.
+3. **Budget and points** — Implement persistent in-match wallets, material costs, wallet display, affordability feedback, the one-time height reward, and the tower-defeat reward. Charge only after placement validation succeeds; failed or unaffordable placements do not change the wallet.
 4. **Cannon controls and projectile simulation** — Add angle and power controls, one-shot-per-fire-phase behavior, projectile flight, and the bundled Matter.js engine for universal rigid members, pinned joints, collisions, and fixed-step settling. Use standard Earth gravity only. Do not add a shake table or show a trajectory preview.
 5. **Structural damage and match results** — Add material-specific durability and damage, member removal and tower settling, the defeat threshold and settle timer, turn advancement after a shot, and winner/draw results.
 6. **Integration, tuning, and acceptance testing** — Integrate the features, tune starter towers and physics values, complete desktop/mobile and keyboard/touch interactions, and verify the acceptance criteria, test cases, property checks, and edge cases in this spec, including offline play.
@@ -125,7 +127,9 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 ## Acceptance criteria
 - Two local players can start a match and take turns building and firing.
 - Every placed piece is the same kind of solid member, with its angle and length defined by the user's endpoints; only wood, brick, and steel are available as materials.
-- Placement rejects overlaps, out-of-bounds members, and purchases above the remaining budget without changing state; unsupported members are allowed and fall under gravity during simulation.
+- Placement rejects overlaps, out-of-bounds members, and unaffordable purchases without changing the tower or wallet; unsupported members are allowed and fall under gravity during simulation.
+- Both players start with 1,000 points; material costs are 100 points for wood, 180 for brick, and 260 for steel. Wallet balances carry over between rounds.
+- Reaching 10 feet during a build phase by placing or moving a member awards 200 points once per player per match; defeating the opponent awards 300 points and shows the victory reward and both final balances.
 - The Select tool supports snapped member movement and deletion; Escape cancels pending endpoints or deactivates the current tool.
 - Pinned joints permit relative rotation and connect members at detected contacts, including the starter tower's diagonal pieces; unsupported members have no joints and fall during simulation.
 - Each fire phase permits one shot and provides no trajectory preview.
@@ -139,7 +143,7 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 
 ## Proposed defaults to confirm
 - Starter tower design and grid/build-area dimensions.
-- 1,000-point budget per build phase; costs of 100/180/260 for wood/brick/steel.
+- 1,000 starting wallet per player; costs of 100/180/260 for wood/brick/steel; 200 points once at 10 feet; 300 points for defeating the opponent.
 - Build phases last 60 seconds, with **Done Building** available to end early.
 - Fire phase has no timer.
 - Cannon position is movable; angle and power are adjustable.
@@ -154,19 +158,19 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 1. **Start a match with blank names**
    - Exact inputs: Start Game with both name fields set to `""`.
-   - Expected output: A match starts, Player 1 is active, the build phase is displayed, and both players receive a 1,000-point budget. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same six-member wooden frame, including two diagonal members.
+   - Expected output: A match starts, Player 1 is active, the build phase is displayed, and both players have a 1,000-point wallet. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same six-member wooden frame, including two diagonal members.
 
 2. **Buy and place valid structural members**
    - Exact inputs: Select wood; click endpoints `(2, 0)` and `(2, 2)` feet. Select brick; click `(0.5, 2)` and `(2.5, 2)` feet. Select steel; click `(2, 2)` and `(2, 4)` feet.
-   - Expected output: All three identical member types appear at the requested endpoint pairs, with centers `(2, 1)`, `(1.5, 2)`, and `(2, 3)` feet and lengths of 2 feet; they connect to the ground or existing tower. Remaining budget is 460 points (`1000 - 100 - 180 - 260`). No member is placed beyond the build-area boundary.
+   - Expected output: All three identical member types appear at the requested endpoint pairs, with centers `(2, 1)`, `(1.5, 2)`, and `(2, 3)` feet and lengths of 2 feet; they connect to the ground or existing tower. The wallet is 460 points (`1000 - 100 - 180 - 260`). No member is placed beyond the build-area boundary.
 
 3. **Reject an overlap and preserve state**
    - Exact inputs: Place a wood member using endpoints `(2, 0)` and `(2, 2)` feet, then attempt a brick member using the same endpoints.
-   - Expected output: The first member remains the only member at those endpoints; budget remains reduced by only 100 points; the second placement produces clear feedback; and no brick purchase is charged.
+   - Expected output: The first member remains the only member at those endpoints; the wallet remains reduced by only 100 points; the second placement produces clear feedback; and no brick purchase is charged.
 
-4. **Reject purchases outside the budget**
-   - Exact inputs: Set the active player's remaining budget to `100` points, select brick, and attempt to place a member using endpoints `(0.5, 2)` and `(2.5, 2)` feet in the active player's build area.
-   - Expected output: No member is added, the budget remains `100` points, and clear feedback states that brick costs `180` points and exceeds the remaining budget.
+4. **Reject purchases above the available balance**
+   - Exact inputs: Set the active player's wallet to `100` points, select brick, and attempt to place a member using endpoints `(0.5, 2)` and `(2.5, 2)` feet in the active player's build area.
+   - Expected output: No member is added, the wallet remains `100` points, and clear feedback states that brick costs `180` points and exceeds the available balance.
 
 5. **Fire once and advance the turn**
    - Exact inputs: Complete Player 1's build phase, complete Player 2's build phase, set angle to `45` degrees and power to `50` percent, fire once as Player 1 and wait for settling, then fire once as Player 2 and wait for settling. Try `Fire` again during simulation and before Player 1's next fire phase.
@@ -196,6 +200,14 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Exact inputs: In Player 1's build phase, place a member with endpoints `(-8, 8)` and `(-7, 8)` feet. Finish both build phases, fire once as Player 1, then fire as Player 2 and wait for Player 1's tower physics to settle.
    - Expected output: The member is accepted without creating joints, remains within the build bounds, and falls under gravity to the ground during the later physics simulation. Existing overlap and boundary checks still reject invalid placements.
 
+12. **Earn the height reward once**
+   - Exact inputs: In Player 1's build phase, place a wood member with endpoints `(-8, 9.5)` and `(-8, 10)` feet, then place another wood member with endpoints `(-7, 11)` and `(-7, 11.5)` feet.
+   - Expected output: The first member costs 100 points and raises the wallet from 1,000 to 1,100 points after the 200-point height reward. The second member costs 100 points without awarding the height reward again; the final wallet is 1,000 points.
+
+13. **Earn the tower-defeat reward**
+   - Exact inputs: Resolve a Player 1 shot with the opponent marked defeated.
+   - Expected output: The match ends, Player 1 receives a 300-point victory reward, and the result screen shows that reward and both players' final wallet balances. Non-defeating shots award no victory reward.
+
 ## Property checks
 
 - Placement invariants hold after every action: each member's footprint is inside its player's build area; member bodies do not overlap except at valid connections; members may be disconnected, with joints created only at detected contacts; and a successful purchase charges exactly its material cost.
@@ -203,14 +215,15 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Every structural joint references existing members and provides a connection type and anchor point for the physics engine.
 - Pinned joints constrain translation at their anchors while allowing connected members to rotate relative to one another; no moment-frame behavior is present.
 - Fixed-step physics produces the same result for identical starting towers and cannon inputs regardless of browser render rate.
-- Budget invariants hold: remaining budget is always between 0 and 1,000; a successful placement changes it only by the selected material cost; failed placements and overlap, boundary, or purchase checks change it by 0.
-- Unspent budget carries into the next build phase, and both players receive 1,000 points at the start of every build phase.
+- Wallets never fall below 0; a successful placement deducts exactly the selected material cost; invalid or unaffordable placements change the wallet by 0. Rewards may increase a wallet above 1,000 points.
+- Unspent wallet funds carry into every later round. Each player receives 1,000 points only at match start; restart and rematch reset both wallets and reward flags.
+- The 10-foot height reward is issued at most once per player per match, and the 300-point tower-defeat reward is issued only to the winner.
 - Turn invariants hold: both players build in order before either fires; both players then fire in the same order before the next round. Only the active player can place or fire, and a completed second fire phase advances to Player 1's next build phase.
 - Only one cannonball can exist for one fire phase; a second `Fire` action is ignored or disabled until the next turn.
 - There is no trajectory preview at any point before firing.
 - Physics determinism holds: identical starting state, angle, power, and random-seed-free conditions produce the same settled damage and tower state.
 - Win-condition invariants hold: defeat requires the highest supported member to remain below half of the starting height for two continuous seconds after the physics settles; a simultaneous defeat of both towers produces a draw.
-- Restart and rematch reset names, budget, active player, phase, tower state, cannon settings, shot count, and physics state.
+- Restart and rematch reset names, wallets, reward flags, active player, phase, tower state, cannon settings, shot count, and physics state.
 - Physics continues with standard gravity only; no shake-table motion, gravity selection, or floor-mass bodies are present.
 - Supplied artwork is loaded from local files, has descriptive alternative text, and does not cause horizontal overflow at desktop or mobile widths.
 - Member endpoint pairs snap to the 0.5-foot grid, define the center/length/angle, and reject lengths below 0.5 feet. No separate beam, column, or brace behavior is exposed.
@@ -222,8 +235,9 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Both names are blank, one name is blank, or names contain leading/trailing whitespace.
 - A member endpoint or rotated footprint is placed at every edge of the build area and immediately outside it.
 - Member endpoints are identical, less than one grid interval apart before snapping, or span exactly one grid interval.
-- A build uses wood, brick, and steel in every valid supported combination until the remaining budget is 0.
-- A placement is attempted with 0 remaining points.
+- A build uses wood, brick, and steel in valid combinations until the wallet reaches 0.
+- A placement is attempted with 0 points in the wallet.
+- A tower first reaches 10 feet by moving a member, then is moved higher again after the reward is claimed.
 - A tower has no supported structural member.
 - One tower reaches the defeat threshold but not the two-second settle period.
 - Both towers reach the defeat threshold after the same shot.

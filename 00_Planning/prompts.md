@@ -237,3 +237,10 @@
 - **Prompt:** Allow me to place members not connected from the floor or other members, even if they'll fall once the physics happen
 - **Changed:** Removed the ground-or-tower support requirement while preserving bounds, overlap, and contact-joint validation. Updated the spec to allow disconnected members and require them to fall under gravity.
 - **Worked:** Yes. Browser checks placed a disconnected member without adding joints, confirmed it fell 284 pixels to the ground during the later physics simulation, and found no browser errors or false match defeat.
+
+## Entry 45
+
+- **Entered by:** zbaid17
+- **Prompt:** Now build stage 3. Add mateirals costs for the tower, and a way to earn money by destroying the opponents tower, as well as by reaching a certain tower height
+- **Changed:** Updated the Stage 3 specification and implemented persistent 1,000-point wallets, material prices and placement charges, affordability feedback, a one-time 200-point reward for reaching 10 feet, and a 300-point reward for defeating the opponent. Added wallet, price, reward, and final-balance displays.
+- **Worked:** Yes. Browser validation confirmed exact material deductions, unaffordable placement rejection without charge, height rewards on placement and movement only once, wallet carryover and rematch reset, and the victory payout/final balances. Desktop and mobile views had no browser errors or horizontal overflow.

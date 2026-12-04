@@ -1,4 +1,5 @@
 (function (global) {
+  const game = global.TowerSiege;
   const SCALE = 36;
   const ORIGIN_X = 360;
   const BUILD_AREA_WIDTH = 20;
@@ -12,6 +13,10 @@
   const GRID_STEP = SCALE * GRID_MINOR_SIZE;
   const GRID_INTERVALS = BUILD_AREA_HEIGHT / GRID_MINOR_SIZE;
   const VIEWBOX_HEIGHT = GROUND_Y + 30;
+
+  function formatPoints(points) {
+    return `${points.toLocaleString("en-US")} points`;
+  }
 
   function escapeHtml(value) {
     return String(value)
@@ -211,20 +216,27 @@
 
   function renderPhasePanel(state) {
     if (state.phase === "build") {
+      const activePlayer = state.players[state.activePlayerIndex];
       const toolButton = (tool, label) => `
         <button class="build-choice${state.editorTool === tool ? " is-selected" : ""}"
           type="button" data-action="select-tool" data-tool="${tool}"
           aria-pressed="${state.editorTool === tool}">${label}</button>
       `;
       const materialButton = (material) => `
-        <button class="build-choice${state.selectedMaterial === material ? " is-selected" : ""}"
+        <button class="build-choice material-choice${state.selectedMaterial === material ? " is-selected" : ""}"
           type="button" data-action="select-material" data-material="${material}"
-          aria-pressed="${state.selectedMaterial === material}">${material[0].toUpperCase()}${material.slice(1)}</button>
+          aria-pressed="${state.selectedMaterial === material}">
+          <span>${material[0].toUpperCase()}${material.slice(1)}</span>
+          <span class="material-cost">${formatPoints(game.materialCosts[material])}</span>
+        </button>
       `;
       return `
         <section class="phase-panel" aria-labelledby="phase-title">
           <div class="phase-kicker"><span class="phase-marker"></span> TURN ${state.turn} <span class="phase-divider">/</span> PHASE 01</div>
           <h2 id="phase-title">Build phase</h2>
+          <div class="wallet-balance" aria-live="polite">
+            <span>Available funds</span><strong>${formatPoints(activePlayer.funds)}</strong>
+          </div>
           <div class="build-controls">
             <fieldset class="build-choice-group">
               <legend>Tool</legend>
@@ -316,6 +328,7 @@
   function renderGameOver(state) {
     const isDraw = state.outcome && state.outcome.type === "draw";
     const winner = isDraw ? null : state.players[state.outcome.winnerIndex];
+    const victoryReward = isDraw ? 0 : (state.outcome.rewardPoints || 0);
     return `
       <main class="game-over-screen">
         <header class="game-header">
@@ -326,12 +339,23 @@
           <p class="eyebrow">MATCH COMPLETE</p>
           <h1>${isDraw ? "A draw." : `${escapeHtml(winner.name)}<br>stands tall.`}</h1>
           <p class="result-copy">${isDraw ? "Both towers fell together." : "The last tower standing wins the yard."}</p>
+          ${victoryReward
+            ? `<p class="result-reward">Victory reward: +${formatPoints(victoryReward)}</p>`
+            : ""}
           <div class="result-towers">
             ${state.players.map((player, index) => `
               <div class="result-tower">
                 ${renderTower(player.tower, player.joints, player.name, index)}
                 <span>${escapeHtml(player.name)}</span>
               </div>
+            `).join("")}
+          </div>
+          <div class="result-balances" aria-label="Final wallet balances">
+            ${state.players.map((player) => `
+              <p class="result-balance">
+                <span>${escapeHtml(player.name)} final balance</span>
+                <strong>${formatPoints(player.funds)}</strong>
+              </p>
             `).join("")}
           </div>
           <div class="result-actions">

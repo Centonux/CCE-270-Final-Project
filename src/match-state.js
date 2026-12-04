@@ -119,6 +119,11 @@
   ]);
 
   const buildGridSize = 0.5;
+  const materialCosts = Object.freeze({ wood: 100, brick: 180, steel: 260 });
+  const startingFunds = 1000;
+  const heightRewardThreshold = 10;
+  const heightRewardPoints = 200;
+  const towerDefeatRewardPoints = 300;
   const buildArea = Object.freeze({
     left: -10,
     right: 10,
@@ -164,6 +169,39 @@
       bottom: Math.min(...vertices.map((point) => point.y)),
       top: Math.max(...vertices.map((point) => point.y)),
     };
+  }
+
+  function getTowerHeight(tower) {
+    return tower.reduce(
+      (height, member) => Math.max(height, getMemberBounds(member).top),
+      0,
+    );
+  }
+
+  function awardHeightReward(player) {
+    if (
+      player.heightRewardClaimed
+      || getTowerHeight(player.tower) < heightRewardThreshold
+    ) {
+      return { player, awarded: 0 };
+    }
+
+    return {
+      player: {
+        ...player,
+        funds: player.funds + heightRewardPoints,
+        heightRewardClaimed: true,
+      },
+      awarded: heightRewardPoints,
+    };
+  }
+
+  function getAffordabilityError(player, material) {
+    const cost = materialCosts[material];
+    if (player.funds < cost) {
+      return `${material} costs ${cost} points, but only ${player.funds} points are available.`;
+    }
+    return null;
   }
 
   function getMemberVertices(member) {
@@ -382,7 +420,14 @@
       state.pendingMemberStart,
       center,
     );
-    return { valid: !result.error, error: result.error };
+    if (result.error) {
+      return { valid: false, error: result.error };
+    }
+    const affordabilityError = getAffordabilityError(player, state.selectedMaterial);
+    if (affordabilityError) {
+      return { valid: false, error: affordabilityError };
+    }
+    return { valid: true };
   }
 
   function startMatch(playerNames) {
@@ -391,6 +436,8 @@
       players: [
         {
           name: normalizeName(playerNames[0], "Player 1"),
+          funds: startingFunds,
+          heightRewardClaimed: false,
           tower: starterTower.map((member) => ({
             ...member,
             center: { ...member.center },
@@ -403,6 +450,8 @@
         },
         {
           name: normalizeName(playerNames[1], "Player 2"),
+          funds: startingFunds,
+          heightRewardClaimed: false,
           tower: starterTower.map((member) => ({
             ...member,
             center: { ...member.center },
@@ -594,6 +643,10 @@
         if (placement.error) {
           return { ...state, buildMessage: placement.error, buildError: true };
         }
+        const affordabilityError = getAffordabilityError(player, state.selectedMaterial);
+        if (affordabilityError) {
+          return { ...state, buildMessage: affordabilityError, buildError: true };
+        }
 
         const joints = placement.connections.map((connection, index) => ({
           id: `built-joint-${state.nextMemberId}-${index + 1}`,
@@ -601,19 +654,21 @@
           memberIds: [memberId, connection.memberId],
           point: connection.point,
         }));
-        const players = state.players.map((currentPlayer, index) => index === state.activePlayerIndex
-          ? {
-            ...currentPlayer,
-            tower: [...currentPlayer.tower, member],
-            joints: [...currentPlayer.joints, ...joints],
-          }
-          : currentPlayer);
+        const heightRewardedPlayer = awardHeightReward({
+          ...player,
+          funds: player.funds - materialCosts[state.selectedMaterial],
+          tower: [...player.tower, member],
+          joints: [...player.joints, ...joints],
+        });
+        const players = state.players.map((currentPlayer, index) => {
+          return index === state.activePlayerIndex ? heightRewardedPlayer.player : currentPlayer;
+        });
         return {
           ...state,
           players,
           nextMemberId: state.nextMemberId + 1,
           pendingMemberStart: null,
-          buildMessage: `${state.selectedMaterial} member placed (${member.length.toFixed(2)} ft). No budget is charged in Stage 2.`,
+          buildMessage: `${state.selectedMaterial} member placed (${member.length.toFixed(2)} ft). Cost: ${materialCosts[state.selectedMaterial]} points.${heightRewardedPlayer.awarded ? ` Reached ${heightRewardThreshold} ft: earned ${heightRewardedPlayer.awarded} points.` : ""}`,
           buildError: false,
         };
       }
@@ -657,10 +712,22 @@
           memberIds: [original.id, connection.memberId],
           point: connection.point,
         }));
-        const players = state.players.map((currentPlayer, index) => index === state.activePlayerIndex
-          ? { ...currentPlayer, tower: movedTower, joints: [...joints, ...addedJoints] }
-          : currentPlayer);
-        return { ...state, players, buildMessage: "Member moved.", buildError: false };
+        const heightRewardedPlayer = awardHeightReward({
+          ...player,
+          tower: movedTower,
+          joints: [...joints, ...addedJoints],
+        });
+        const players = state.players.map((currentPlayer, index) => {
+          return index === state.activePlayerIndex ? heightRewardedPlayer.player : currentPlayer;
+        });
+        return {
+          ...state,
+          players,
+          buildMessage: heightRewardedPlayer.awarded
+            ? `Member moved. Reached ${heightRewardThreshold} ft: earned ${heightRewardedPlayer.awarded} points.`
+            : "Member moved.",
+          buildError: false,
+        };
       }
       case "DELETE_SELECTED_MEMBER": {
         if (
@@ -713,13 +780,23 @@
         }
         const shooterIndex = state.activePlayerIndex;
         const defenderIndex = 1 - shooterIndex;
-        const players = state.players.map((player, index) => index === defenderIndex
-          ? {
-            ...player,
-            tower: Array.isArray(action.tower) ? action.tower : player.tower,
-            joints: Array.isArray(action.joints) ? action.joints : player.joints,
+        const players = state.players.map((player, index) => {
+          let updatedPlayer = player;
+          if (index === defenderIndex) {
+            updatedPlayer = {
+              ...updatedPlayer,
+              tower: Array.isArray(action.tower) ? action.tower : player.tower,
+              joints: Array.isArray(action.joints) ? action.joints : player.joints,
+            };
           }
-          : player);
+          if (action.defeated && index === shooterIndex) {
+            updatedPlayer = {
+              ...updatedPlayer,
+              funds: updatedPlayer.funds + towerDefeatRewardPoints,
+            };
+          }
+          return updatedPlayer;
+        });
         if (action.defeated) {
           return {
             ...state,
@@ -727,7 +804,11 @@
             screen: "game-over",
             phase: null,
             pendingMemberStart: null,
-            outcome: { type: "winner", winnerIndex: shooterIndex },
+            outcome: {
+              type: "winner",
+              winnerIndex: shooterIndex,
+              rewardPoints: towerDefeatRewardPoints,
+            },
           };
         }
         return {
@@ -777,9 +858,14 @@
   Object.assign(global.TowerSiege, {
     buildGridSize,
     createInitialState,
+    heightRewardPoints,
+    heightRewardThreshold,
+    materialCosts,
     previewPlacement,
     reduceMatchState,
+    startingFunds,
     starterJoints,
     starterTower,
+    towerDefeatRewardPoints,
   });
 })(window);

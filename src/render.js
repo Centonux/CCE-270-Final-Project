@@ -258,7 +258,7 @@
         <section class="phase-panel" aria-labelledby="phase-title">
           <div class="phase-kicker"><span class="phase-marker phase-marker-fire"></span> TURN ${state.turn} <span class="phase-divider">/</span> SHOT ${state.shotCount}</div>
           <h2 id="phase-title">Shot in flight</h2>
-          <p>The cannonball is in flight. Tower physics will settle before the next player builds.</p>
+          <p>The cannonball is in flight. Both towers settle before the next player's action.</p>
         </section>
       `;
     }

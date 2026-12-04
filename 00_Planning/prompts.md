@@ -195,3 +195,10 @@
 - **Prompt:** Remove the beam/column/brace selector. All 3 should be the same thing, just placed atdifferent angles by thr user
 - **Changed:** Replaced the three type choices with one Member tool, converted every placed and starter piece to the same solid rectangular member, and connected the starter diagonals with pinned joints. Removed brace-specific placement, editing, rendering, and physics behavior; updated the spec.
 - **Worked:** Yes. Browser checks verified only Select and Member tools remain, all six starter pieces render as members, arbitrary-angle placement and member move/delete work, and the Matter.js turn flow completes without browser errors.
+
+## Entry 39
+
+- **Entered by:** Zachariah
+- **Prompt:** Make is so you each take a turn building, then each take a turn firing.
+- **Changed:** Updated the match flow so both players build before either fires, then both fire before Player 1 starts the next round. Updated the stage plan, turn-order requirements, validation case, and simulation message.
+- **Worked:** Yes. Browser validation confirmed Player 1 build → Player 2 build → Player 1 fire → Player 2 fire → Player 1 build in round 2, with no browser errors.

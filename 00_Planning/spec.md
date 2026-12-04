@@ -1,7 +1,7 @@
 # Purpose
 Create a 2D browser game for two local hotseat players. Players build towers from wood, brick, and steel, then fire a cannon at the opponent's tower. The goal is to be the last player with a standing tower.
 
-Each player's turn has a build phase followed by a fire phase. Players alternate turns until a tower is defeated. If both towers are defeated by the same shot, the match is a draw. Both players begin with a small starter tower so the first shot has a target; the starter tower's size and materials must be consistent for both players.
+Each round has a build stage followed by a fire stage. Player 1 builds, then Player 2 builds; after both finish building, Player 1 fires, then Player 2 fires. Each shot targets the opponent's tower. The next round begins with Player 1 building after both shots resolve. Players repeat this sequence until a tower is defeated; if the firing shot defeats the opponent, the match ends immediately. If both towers are defeated by the same shot, the match is a draw. Both players begin with an identical starter tower so the first shots have targets.
 
 # Inputs
 ## Match setup
@@ -113,7 +113,7 @@ Keep match state, build rules, cannon controls, physics, and rendering sufficien
 # Stages
 Build and integrate the MVP in these six stages. Each stage should be playable or verifiable before moving on, and changes should be shared with the team for review.
 
-1. **App foundation and match flow** — Set up the responsive browser app, separate match state from rendering and controls, and create the main menu, arena, and game-over screen layouts. Implement player names and defaults, identical starter towers, alternating turns, build/fire phases, active-player indicators, and clean start, restart, rematch, and main-menu transitions. Confirm the app loads locally without network access and gate actions that are unavailable in the current phase.
+1. **App foundation and match flow** — Set up the responsive browser app, separate match state from rendering and controls, and create the main menu, arena, and game-over screen layouts. Implement player names and defaults, identical starter towers, both players building before either fires, both players firing before the next round, active-player indicators, and clean start, restart, rematch, and main-menu transitions. Confirm the app loads locally without network access and gate actions that are unavailable in the current phase.
 2. **Tower building** — Add the build grid and areas, one universal member tool, material selection, snapping, and placement validation for bounds, overlap, and structural support. Keep affordability and budget charging out of this stage; placements use the budget system added in Stage 3.
 3. **Budget and points** — Implement per-phase budgets, material costs, remaining-budget display, and affordability feedback. Connect successful placements to the budget so a purchase is charged only after placement validation succeeds; failed placements do not change the budget.
 4. **Cannon controls and projectile simulation** — Add angle and power controls, one-shot-per-fire-phase behavior, projectile flight, and the bundled Matter.js engine for universal rigid members, pinned joints, collisions, and fixed-step settling. Use standard Earth gravity only. Do not add a shake table or show a trajectory preview.
@@ -167,8 +167,8 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Expected output: No member is added, the budget remains `100` points, and clear feedback states that brick costs `180` points and exceeds the remaining budget.
 
 5. **Fire once and advance the turn**
-   - Exact inputs: End building with Player 1 active, set angle to `45` degrees and power to `50` percent, press `Fire` once, wait for the shot and tower physics to settle, then press `Fire` during the resulting simulation/result state.
-   - Expected output: Exactly one cannonball is created and fired; no trajectory preview is displayed; while flight and settling occur, build and fire inputs are disabled; after Player 1's first shot settles, the active player changes to Player 2 and its build phase starts. The second `Fire` attempt before that next turn changes no state.
+   - Exact inputs: Complete Player 1's build phase, complete Player 2's build phase, set angle to `45` degrees and power to `50` percent, fire once as Player 1 and wait for settling, then fire once as Player 2 and wait for settling. Try `Fire` again during simulation and before Player 1's next fire phase.
+   - Expected output: The order is Player 1 builds, Player 2 builds, Player 1 fires, Player 2 fires, then Player 1 begins the next build round. Each player fires exactly one cannonball at the opponent's tower per round; no trajectory preview is displayed; build/fire inputs are disabled during simulation; and another shot is rejected until the next round.
 
 6. **Edit and place members**
    - Exact inputs: In Player 1's build phase, place a member with endpoints `(2, 0)` and `(2, 2)` feet; switch to Select, drag it to center `(2.5, 1)` feet, and press Delete. Then place a diagonal member with endpoints `(2, 0)` and `(2.5, 0.5)` feet; press Escape after setting only its first endpoint.
@@ -191,7 +191,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Fixed-step physics produces the same result for identical starting towers and cannon inputs regardless of browser render rate.
 - Budget invariants hold: remaining budget is always between 0 and 1,000; a successful placement changes it only by the selected material cost; failed placements and overlap, boundary, support, or purchase checks change it by 0.
 - Unspent budget carries into the next build phase, and both players receive 1,000 points at the start of every build phase.
-- Turn invariants hold: each turn contains build then fire in that order, only the active player can place or fire, and a completed fire phase advances to the opponent.
+- Turn invariants hold: both players build in order before either fires; both players then fire in the same order before the next round. Only the active player can place or fire, and a completed second fire phase advances to Player 1's next build phase.
 - Only one cannonball can exist for one fire phase; a second `Fire` action is ignored or disabled until the next turn.
 - There is no trajectory preview at any point before firing.
 - Physics determinism holds: identical starting state, angle, power, and random-seed-free conditions produce the same settled damage and tower state.

@@ -448,35 +448,41 @@
     switch (action.type) {
       case "START_MATCH":
         return startMatch(action.playerNames);
-      case "DONE_BUILDING":
+      case "DONE_BUILDING": {
         if (state.screen !== "match" || state.phase !== "build") {
           return state;
         }
+        const nextPlayerIndex = state.activePlayerIndex === 0 ? 1 : 0;
+        const nextPhase = state.activePlayerIndex === 0 ? "build" : "fire";
         return {
           ...state,
-          phase: "fire",
-          editorTool: null,
+          activePlayerIndex: nextPlayerIndex,
+          phase: nextPhase,
+          editorTool: nextPhase === "build" ? "member" : null,
           selectedMemberId: null,
           pendingMemberStart: null,
           buildMessage: "",
           buildError: false,
         };
-      case "END_FIRE_PHASE":
+      }
+      case "END_FIRE_PHASE": {
         if (state.screen !== "match" || state.phase !== "fire") {
           return state;
         }
+        const roundComplete = state.activePlayerIndex === 1;
         return {
           ...state,
-          activePlayerIndex: (state.activePlayerIndex + 1) % state.players.length,
-          phase: "build",
-          turn: state.turn + 1,
+          activePlayerIndex: roundComplete ? 0 : 1,
+          phase: roundComplete ? "build" : "fire",
+          turn: state.turn + (roundComplete ? 1 : 0),
           shotCount: 0,
-          editorTool: "member",
+          editorTool: roundComplete ? "member" : null,
           selectedMemberId: null,
           pendingMemberStart: null,
           buildMessage: "",
           buildError: false,
         };
+      }
       case "SELECT_TOOL":
         if (state.screen !== "match" || state.phase !== "build") {
           return state;
@@ -732,11 +738,11 @@
         return {
           ...state,
           players,
-          activePlayerIndex: defenderIndex,
-          phase: "build",
-          turn: state.turn + 1,
+          activePlayerIndex: shooterIndex === 0 ? 1 : 0,
+          phase: shooterIndex === 0 ? "fire" : "build",
+          turn: state.turn + (shooterIndex === 1 ? 1 : 0),
           shotCount: 0,
-          editorTool: "member",
+          editorTool: shooterIndex === 0 ? null : "member",
           selectedMemberId: null,
           pendingMemberStart: null,
           buildMessage: action.brokenJoints

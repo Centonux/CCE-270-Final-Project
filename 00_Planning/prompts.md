@@ -202,3 +202,10 @@
 - **Prompt:** Make is so you each take a turn building, then each take a turn firing.
 - **Changed:** Updated the match flow so both players build before either fires, then both fire before Player 1 starts the next round. Updated the stage plan, turn-order requirements, validation case, and simulation message.
 - **Worked:** Yes. Browser validation confirmed Player 1 build → Player 2 build → Player 1 fire → Player 2 fire → Player 1 build in round 2, with no browser errors.
+
+## Entry 40
+
+- **Entered by:** Zachariah
+- **Prompt:** Move the tower to be lower and add more space to build. Remove the box that explains the build mechanics
+- **Changed:** Expanded each build area to 5 feet of vertical grid space, lowered the towers within the arena, and removed the mechanics explainer card. Updated the specification and prompt log.
+- **Worked:** Yes. Browser checks verified the taller grid and top-edge pointer mapping, both shots resolve, the explainer card is gone, and desktop/mobile layouts have no horizontal overflow or browser errors.

@@ -167,3 +167,17 @@
 - **Prompt:** Now build stage 2, the tower building feature.
 - **Changed:** Added a half-unit snapping grid, beam/column and material selection, placement validation, member joints, and placement feedback. Updated the Stage 2 specification and corrected validation coordinates to avoid the starter frame.
 - **Worked:** Yes. Browser checks verified valid grounded and connected placements, material rendering, and rejection of overlapping, out-of-bounds, and unsupported placements. The build grid is limited to the active player and hidden during the fire phase.
+
+## Entry 35
+
+- **Entered by:** Zachariah
+- **Prompt:** [spec.md] Make the building mechanics and physics match this closely, but without the earthquake shake table or moment frames.
+- **Changed:** Updated the specification and implemented brace placement/editing, local Matter.js physics, cannon impacts, and settled tower state. Kept the half-unit grid, existing member sizes, materials, and starter towers; omitted floor masses, shake-table behavior, and moment frames. Corrected Matter.js constraint anchors to use the engine's world-axis offsets.
+- **Worked:** Yes. Browser checks verified member editing, brace placement, a no-impact settling shot that preserves the starter frame and brace lengths, and a 45-degree/50-percent impact that settles and advances the turn without browser errors.
+
+## Entry 36
+
+- **Entered by:** Zachariah
+- **Prompt:** Find a way to put this image somewhere in the opening menu. And replace the bards by the title with this and the same with a different color.
+- **Changed:** Added the supplied public-domain troubadour painting as a framed opening-menu illustration. Replaced the title bards with two inward-facing copies of the supplied cartoon troubadour in purple and green, using local transparent image assets; updated the visual spec and validation plan.
+- **Worked:** Yes. Browser checks confirmed all local images load, the title artwork appears on the menu and match header, and desktop/mobile layouts have no horizontal overflow.

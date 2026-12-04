@@ -114,17 +114,78 @@ input:focus-visible {
 }
 
 .bards-title-art {
-  display: block;
-  width: min(440px, 100%);
-  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 1vw, 10px);
+  width: min(320px, 100%);
+  height: clamp(120px, 16vw, 166px);
   margin: -5px 0 -18px;
-  overflow: visible;
 }
 
 .bards-title-art.compact-title-art {
   flex: 0 0 auto;
-  width: 132px;
+  width: 104px;
+  height: 58px;
+  gap: 2px;
   margin: 0;
+}
+
+.bard-cartoon {
+  display: block;
+  width: auto;
+  max-width: calc(50% - 2px);
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 2px rgba(58, 44, 27, 0.18));
+}
+
+.bard-green {
+  transform: scaleX(-1);
+}
+
+.menu-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(112px, 15vw, 164px);
+  align-items: center;
+  gap: clamp(8px, 2vw, 20px);
+}
+
+.menu-title-stack {
+  min-width: 0;
+}
+
+.menu-title-stack .bards-title-art {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.menu-historical-art {
+  position: relative;
+  margin: 0;
+  padding: 8px 7px;
+  border: 2px solid #a98543;
+  border-radius: 48% 48% 10px 10px / 22% 22% 10px 10px;
+  background: linear-gradient(135deg, #f8edce, #e6d1a7);
+  box-shadow: 0 5px 0 #d9c39b, 0 12px 22px rgba(90, 75, 43, 0.18);
+  transform: rotate(2deg);
+}
+
+.menu-historical-art::after {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(139, 101, 47, 0.55);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+.menu-historical-art img {
+  display: block;
+  width: 100%;
+  max-height: 270px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(58, 44, 27, 0.14));
 }
 
 .menu-scrollwork {
@@ -172,143 +233,6 @@ input:focus-visible {
   font-size: 17px;
   font-weight: 900;
   white-space: nowrap;
-}
-
-.troubadour {
-  stroke: #594637;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-}
-
-.bard-cloak {
-  fill: #315b3c;
-}
-
-.bard-tunic {
-  fill: #a95135;
-}
-
-.bard-collar {
-  fill: #f7e9c6;
-}
-
-.bard-neck,
-.bard-face {
-  fill: #d99a68;
-}
-
-.bard-hair,
-.bard-moustache {
-  fill: #68412e;
-}
-
-.bard-cap {
-  fill: #557a48;
-}
-
-.bard-hat-band {
-  fill: #d39a43;
-}
-
-.bard-hat-pin {
-  fill: #f7e9c6;
-  stroke: #8d632f;
-  stroke-width: 1.5;
-}
-
-.bard-feather {
-  fill: #d39a43;
-}
-
-.bard-feather-vein,
-.bard-brow {
-  fill: none;
-  stroke: #594637;
-  stroke-width: 4;
-}
-
-.bard-feather-vein {
-  stroke: #8d632f;
-  stroke-width: 1.5;
-}
-
-.bard-eye,
-.bard-pupil {
-  fill: #342c25;
-  stroke: none;
-}
-
-.bard-blue .bard-cloak {
-  fill: #435d76;
-}
-
-.bard-blue .bard-tunic {
-  fill: #6a805e;
-}
-
-.bard-blue .bard-cap {
-  fill: #536d86;
-}
-
-.bard-blue .bard-hat-band {
-  fill: #d9c18d;
-}
-
-.bard-blue .bard-hat-pin {
-  fill: #a95135;
-}
-
-.bard-blue .bard-feather {
-  fill: #93a66c;
-}
-
-.bard-blue .bard-hair,
-.bard-blue .bard-beard {
-  fill: #77786e;
-}
-
-.bard-beard {
-  stroke: #594637;
-}
-
-.bard-mandolin-neck,
-.bard-mandolin-body,
-.bard-mandolin-head {
-  fill: #c78842;
-}
-
-.bard-mandolin-body {
-  stroke: #71462d;
-}
-
-.bard-mandolin-hole {
-  fill: #6b432d;
-  stroke: none;
-}
-
-.bard-strings,
-.bard-frets {
-  fill: none;
-  stroke: #f7e9c6;
-  stroke-width: 1;
-}
-
-.bard-tuner {
-  fill: #d9c18d;
-  stroke: #71462d;
-  stroke-width: 1;
-}
-
-.bard-bridge {
-  fill: none;
-  stroke: #71462d;
-  stroke-width: 2;
-}
-
-.music-note {
-  fill: #a95135;
-  stroke: none;
 }
 
 h1,
@@ -800,7 +724,15 @@ p {
 
 .tower-structure.is-buildable {
   cursor: crosshair;
-  touch-action: manipulation;
+  touch-action: none;
+}
+
+.tower-structure.is-buildable[data-editor-tool="select"] {
+  cursor: grab;
+}
+
+.tower-structure.is-buildable[data-editor-tool="select"]:active {
+  cursor: grabbing;
 }
 
 .build-grid-background {
@@ -819,9 +751,86 @@ p {
   fill: rgba(255, 250, 222, 0.4);
 }
 
+.build-ghost {
+  pointer-events: none;
+}
+
+.build-ghost-member {
+  fill: rgba(90, 137, 78, 0.42);
+  stroke: #315b3c;
+  stroke-dasharray: 4 3;
+  stroke-width: 1.5;
+}
+
+.build-ghost-brace {
+  stroke: #315b3c;
+  stroke-dasharray: 4 3;
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.build-ghost-anchor {
+  fill: #e5a13e;
+  stroke: #75472c;
+}
+
+.build-ghost.is-invalid .build-ghost-member,
+.build-ghost.is-invalid .build-ghost-brace {
+  stroke: #a53d2f;
+  fill: rgba(165, 61, 47, 0.3);
+}
+
+.build-ghost.is-valid .build-ghost-member,
+.build-ghost.is-valid .build-ghost-brace {
+  stroke: #315b3c;
+}
+
 .structural-member rect {
   stroke-width: 2;
   filter: drop-shadow(0 2px 0 rgba(96, 59, 34, 0.35));
+}
+
+.structural-member.is-selected rect {
+  stroke: #e5a13e;
+  stroke-width: 4;
+}
+
+.structural-brace {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.material-wood.structural-brace {
+  stroke: #8a4c2b;
+}
+
+.material-brick.structural-brace {
+  stroke: #804637;
+}
+
+.material-steel.structural-brace {
+  stroke: #526e78;
+}
+
+.structural-brace.is-selected {
+  stroke: #e5a13e;
+  stroke-width: 6;
+}
+
+.brace-edit-handle {
+  fill: #f3c35f;
+  stroke: #75472c;
+  stroke-width: 1.5;
+  cursor: move;
+}
+
+.cannonball {
+  fill: #3d3932;
+  stroke: #211f1a;
+  stroke-width: 1.5;
 }
 
 .material-wood rect {
@@ -1037,6 +1046,35 @@ p {
   color: #9d3e2e;
 }
 
+.cannon-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  max-width: 420px;
+  margin: 18px 0;
+}
+
+.cannon-controls label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #52644d;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cannon-controls output {
+  color: #a95135;
+  font-variant-numeric: tabular-nums;
+}
+
+.cannon-controls input {
+  width: 100%;
+  margin: 2px 0 8px;
+  accent-color: #a95135;
+  cursor: pointer;
+}
+
 .phase-panel p,
 .match-note p {
   color: #687664;
@@ -1153,6 +1191,10 @@ p {
     padding: 48px 0 54px;
   }
 
+  .menu-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(110px, 145px);
+  }
+
   .menu-copy h1 {
     font-size: clamp(64px, 16vw, 90px);
   }
@@ -1244,8 +1286,26 @@ p {
     padding-left: 8px;
   }
 
+  .menu-hero {
+    grid-template-columns: minmax(0, 1fr) 88px;
+    gap: 8px;
+  }
+
+  .menu-title-stack .bards-title-art {
+    height: 96px;
+  }
+
+  .menu-historical-art {
+    padding: 5px 4px;
+  }
+
+  .menu-copy h1 {
+    font-size: clamp(48px, 15vw, 56px);
+  }
+
   .bards-title-art.compact-title-art {
-    width: 96px;
+    width: 88px;
+    height: 50px;
   }
 
   .game-title-lockup {

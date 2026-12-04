@@ -10,11 +10,13 @@ Each player's turn has a build phase followed by a fire phase. Players alternate
 
 ## Building
 - Select wood, brick, or steel.
-- Select a structural member type: beam or column.
+- Select a structural member type: beam, column, or brace; a separate Select tool edits placed members.
 - Place structural members in the active player's build area.
 - End the build phase with **Done Building**.
 
-Placement snaps to a 0.5-grid-unit grid. Stage 2 members are 2 grid units long and 0.22 grid units thick; beams are horizontal and columns are vertical. Click or tap the active player's grid to place the selected member and material. Members must fit inside the build area, avoid invalid overlap, and connect to the ground or an existing member. Invalid placement does not change the tower and gives clear feedback. Material selection does not charge budget until Stage 3.
+Placement snaps to a 0.5-grid-unit grid. Beams and columns are 2 grid units long and 0.22 grid units thick; beams are horizontal and columns are vertical. Click or tap the active player's grid to place the selected member and material, with a snapped ghost preview that indicates whether placement is valid. Members must fit inside the build area, avoid invalid overlap, and connect to the ground or an existing member. Invalid placement does not change the tower and gives clear feedback.
+
+Braces are massless diagonal members placed between two snapped points that anchor to existing beams or columns. Their length and angle come from the selected endpoints; each brace is modeled as a fixed-length physics constraint, not a colliding rigid body. In Select mode, click and drag a member to reposition it; select a brace endpoint to edit it. Delete/Backspace removes the selected member, and Escape cancels a pending brace or exits the current tool. Keep the identical wooden starter frames and do not add floor masses.
 
 The initial build-area bounds are x = -3 to 3 grid units and y = -0.11 to 4.4 grid units. Validate each member's full footprint against the bounds, not only its center point.
 
@@ -38,10 +40,12 @@ The initial build-area bounds are x = -3 to 3 grid units and y = -0.11 to 4.4 gr
 
 # Calculations
 ## Physics
-Use a 2D rigid-body physics engine to simulate member rotation, gravity, collisions, friction, structural support, projectile motion, and impact. Represent each beam and column as an oriented rectangular body with material-specific mass and durability. Connections transfer load while intact and can break under impact. Resolve damage and member removal, then allow the tower to settle before the turn changes. Identical initial conditions and inputs should produce the same result.
+Use the locally bundled Matter.js 0.20.0 2D rigid-body engine. Simulate member rotation, standard Earth gravity (32.2 grid units/s²), collisions, friction, pinned structural joints, brace constraints, cannonball motion, and impact. Use fixed 1/60-second physics steps with an elapsed-time accumulator, independent of browser render rate. Convert grid-unit positions and dimensions consistently to the SVG world. Represent each beam and column as an oriented rectangular body with material-specific mass and durability. Pinned joints keep their anchor points together while allowing relative rotation; braces are massless fixed-length constraints between their host bodies. Connections can fail under impact, after which members move and collide independently. Resolve the shot and allow the tower to settle before advancing turns. Identical initial conditions and inputs should produce the same result.
+
+Do not implement a shake table, sinusoidal ground motion, alternate gravity modes, moment-frame joints or controls, or floor masses.
 
 ## Structural members
-Beams are horizontal members and columns are vertical members when placed. Each member has a center position, length, thickness, orientation in radians, type, and material so it can be represented as a rectangular rigid body by the physics engine. Member dimensions, center positions, and joint anchors use grid units. The identical starter tower is a simple wooden frame with two columns joined by a top beam and a base beam. Exact dimensions and connection strength are tuning parameters.
+Beams are horizontal members and columns are vertical members when placed. Each member has a center position, length, thickness, orientation in radians, type, and material so it can be represented as a rectangular rigid body by the physics engine. Member dimensions, center positions, and joint anchors use grid units. Braces store two snapped endpoints and references to their host members; each endpoint remains attached to its host while the physics simulation moves the frame. The identical starter tower is a wooden frame with two columns, top and base beams, and two diagonal massless braces. Exact dimensions and connection strength are tuning parameters.
 
 ## Materials
 - Wood: lowest cost and durability.
@@ -82,7 +86,9 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 ## Main menu
 - Game title: **Mad Bards**.
 - Do not show a subtitle or tagline beneath the title.
-- Original illustration of two distinct, angry troubadours facing each other alongside the title; give them prominent mandolins and larger, decorated feathered hats, and keep the art visible on the main menu, match, and game-over screens.
+- Show two copies of the supplied cartoon troubadour illustration facing each other alongside the title, with contrasting colors.
+- Include the supplied public-domain troubadour painting as a framed decorative illustration on the opening screen.
+- Keep the title troubadour art visible on the main menu, match, and game-over screens.
 - Names for both players.
 - Start Game action.
 
@@ -110,20 +116,24 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 1. **App foundation and match flow** — Set up the responsive browser app, separate match state from rendering and controls, and create the main menu, arena, and game-over screen layouts. Implement player names and defaults, identical starter towers, alternating turns, build/fire phases, active-player indicators, and clean start, restart, rematch, and main-menu transitions. Confirm the app loads locally without network access and gate actions that are unavailable in the current phase.
 2. **Tower building** — Add the build grid and areas, material and beam/column selection, snapping, and placement validation for bounds, overlap, and structural support. Keep affordability and budget charging out of this stage; placements use the budget system added in Stage 3.
 3. **Budget and points** — Implement per-phase budgets, material costs, remaining-budget display, and affordability feedback. Connect successful placements to the budget so a purchase is charged only after placement validation succeeds; failed placements do not change the budget.
-4. **Cannon controls and projectile simulation** — Add angle and power controls, one-shot-per-fire-phase behavior, projectile flight, and the 2D rigid-body physics engine for beams, columns, joints, collisions, and settling. Do not show a trajectory preview.
+4. **Cannon controls and projectile simulation** — Add angle and power controls, one-shot-per-fire-phase behavior, projectile flight, and the bundled Matter.js engine for beams, columns, pinned joints, massless brace constraints, collisions, and fixed-step settling. Use standard Earth gravity only. Do not add a shake table or show a trajectory preview.
 5. **Structural damage and match results** — Add material-specific durability and damage, member removal and tower settling, the defeat threshold and settle timer, turn advancement after a shot, and winner/draw results.
 6. **Integration, tuning, and acceptance testing** — Integrate the features, tune starter towers and physics values, complete desktop/mobile and keyboard/touch interactions, and verify the acceptance criteria, test cases, property checks, and edge cases in this spec, including offline play.
 
 # Design Review
 ## Acceptance criteria
 - Two local players can start a match and take turns building and firing.
-- Structural members are beams and columns; only wood, brick, and steel are available as materials.
+- Structural members are beams, columns, and massless braces; only wood, brick, and steel are available as materials.
 - Placement rejects overlaps, out-of-bounds members, unsupported members, and purchases above the remaining budget without changing state.
+- The Select tool supports snapped member movement and deletion; Escape cancels a pending brace placement or deactivates the current tool.
+- Pinned joints permit relative rotation, and each brace stays attached to its host members through a massless fixed-length constraint.
 - Each fire phase permits one shot and provides no trajectory preview.
-- The physics simulation visibly updates and settles the towers after impact.
+- The Matter.js simulation uses fixed 1/60-second steps, standard gravity, collisions, and cannon impacts, then settles the tower before turn advancement.
 - The match announces a winner when one tower is defeated and a draw if both are defeated by the same shot.
+- There is no shake table, sinusoidal ground motion, alternate gravity mode, moment-frame behavior, or floor-mass placement.
 - Restart and rematch return the game to a clean initial state.
 - The game can be played without a network connection.
+- The bundled physics engine loads without a network connection.
 
 ## Proposed defaults to confirm
 - Starter tower design and grid/build-area dimensions.
@@ -142,7 +152,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 1. **Start a match with blank names**
    - Exact inputs: Start Game with both name fields set to `""`.
-   - Expected output: A match starts, Player 1 is active, the build phase is displayed, and both players receive a 1,000-point budget. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same wooden frame with two columns, a top beam, and a base beam.
+   - Expected output: A match starts, Player 1 is active, the build phase is displayed, and both players receive a 1,000-point budget. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same wooden frame with two columns, a top beam, a base beam, and two diagonal braces.
 
 2. **Buy and place valid structural members**
    - Exact inputs: Select wood, choose column, and place one member at grid `(2, 1)` in Player 1's build area; then select brick, choose beam, and place one member at `(1.5, 2)`; finally select steel, choose column, and place one member at `(2, 3)`.
@@ -160,11 +170,26 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Exact inputs: End building with Player 1 active, set angle to `45` degrees and power to `50` percent, press `Fire` once, wait for the shot and tower physics to settle, then press `Fire` during the resulting simulation/result state.
    - Expected output: Exactly one cannonball is created and fired; no trajectory preview is displayed; while flight and settling occur, build and fire inputs are disabled; after Player 1's first shot settles, the active player changes to Player 2 and its build phase starts. The second `Fire` attempt before that next turn changes no state.
 
+6. **Edit members and place a brace**
+   - Exact inputs: In Player 1's build phase, select a column and hover at `(2, 1)`; place it, switch to Select, drag it to `(2.5, 1)`, and press Delete. Then select Brace, choose snapped anchors on two different structural members, and complete the two-point placement; press Escape before a second brace is completed.
+   - Expected output: The ghost follows snapped points and indicates invalid positions; the column moves and deletes without changing Player 2's tower; the completed brace remains attached to both host members; Escape removes a pending brace preview without adding a member.
+
+7. **Simulate a cannon impact**
+   - Exact inputs: Complete a build phase, set angle to `45` degrees and power to `50` percent, and fire once.
+   - Expected output: The cannonball and tower use Matter.js bodies/constraints under standard gravity; a collision visibly transfers impulse to the tower; the simulation advances at fixed 1/60-second steps, does not show a predicted trajectory, and advances the turn only after the shot and tower settle.
+
+8. **Load title artwork offline**
+   - Exact inputs: Open `index.html` without network access at desktop width and at `375` pixels wide; start a match and inspect the title lockup.
+   - Expected output: The main menu shows the public-domain troubadour painting in its frame and two inward-facing cartoon troubadours in contrasting colors. Both illustrations load from local assets, the match title lockup uses the same two cartoon figures, and neither viewport has horizontal overflow.
+
 ## Property checks
 
 - Placement invariants hold after every action: each member's footprint is inside its player's build area; member bodies do not overlap except at valid connections; every member is grounded or connected to the existing structure; and a successful purchase charges exactly its material cost.
-- Every structural member has a beam or column type, material, center position, length, thickness, and orientation; both starter towers have matching member geometry.
+- Every rigid structural member has a beam or column type, material, center position, length, thickness, and orientation; braces have two anchored endpoints and fixed length. Both starter towers have matching members and connections.
 - Every structural joint references existing members and provides a connection type and anchor point for the physics engine.
+- Every brace references two valid host members, has two grid-snapped anchors, contributes no rigid-body mass, and retains its length while its hosts move.
+- Pinned joints constrain translation at their anchors while allowing connected members to rotate relative to one another; no moment-frame behavior is present.
+- Fixed-step physics produces the same result for identical starting towers and cannon inputs regardless of browser render rate.
 - Budget invariants hold: remaining budget is always between 0 and 1,000; a successful placement changes it only by the selected material cost; failed placements and overlap, boundary, support, or purchase checks change it by 0.
 - Unspent budget carries into the next build phase, and both players receive 1,000 points at the start of every build phase.
 - Turn invariants hold: each turn contains build then fire in that order, only the active player can place or fire, and a completed fire phase advances to the opponent.
@@ -173,6 +198,8 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Physics determinism holds: identical starting state, angle, power, and random-seed-free conditions produce the same settled damage and tower state.
 - Win-condition invariants hold: defeat requires the highest supported member to remain below half of the starting height for two continuous seconds after the physics settles; a simultaneous defeat of both towers produces a draw.
 - Restart and rematch reset names, budget, active player, phase, tower state, cannon settings, shot count, and physics state.
+- Physics continues with standard gravity only; no shake-table motion, gravity selection, or floor-mass bodies are present.
+- Supplied artwork is loaded from local files, has descriptive alternative text, and does not cause horizontal overflow at desktop or mobile widths.
 
 ## Edge cases
 
@@ -185,6 +212,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Both towers reach the defeat threshold after the same shot.
 - Restart is selected during flight, settling, or after a result while a two-second defeat timer is pending.
 - Fire is attempted during build, and build input is attempted during fire or simulation.
+- Escape is pressed before a brace's second endpoint; Delete is pressed with and without a selected member.
 - Angle and power are entered at the minimum and maximum boundaries: 20/70 degrees and 0/100 percent.
 - The application is loaded and played with network access disabled.
 

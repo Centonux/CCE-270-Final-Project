@@ -585,3 +585,11 @@ Timestamps use Mountain Time, with the UTC offset shown.
 - **Prompt:** Build stages 5 and 6.
 - **Changed:** Passed killed-player indices from physics into match resolution, completed simultaneous-death draws with no victory payout, restricted match results to troubadour survival, and added the draw acceptance case. Adjusted the fracture-splinter test setup to intersect the simulated shot.
 - **Worked:** Yes. Browser checks verified draw and winner results/payouts, rejected results while both characters live, nonlethal tower collapse, material-scaled damage and fracture splinters, the 20-degree direct-hit result, turn/economy flow, local-only loading, keyboard Escape, and no mobile overflow.
+
+## Entry 84
+
+- **Date/time:** 2026-12-05 11:37:57.672 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Make this end-game screen look more medieval, like an illuminated manuscript
+- **Changed:** Reframed the game-over card with layered vellum, ornamental red/blue/gold borders, an illuminated initial, and a framed tower miniature. Kept the result accessible and adjusted the layout for mobile.
+- **Worked:** Yes. Browser screenshots confirmed the manuscript treatment at desktop and mobile widths; the result heading remains accessible and neither viewport overflows horizontally.

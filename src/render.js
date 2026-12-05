@@ -522,6 +522,10 @@
     const isDraw = state.outcome && state.outcome.type === "draw";
     const winner = isDraw ? null : state.players[state.outcome.winnerIndex];
     const victoryReward = isDraw ? 0 : (state.outcome.rewardCoins || 0);
+    const resultInitial = isDraw ? "A" : winner.name.charAt(0);
+    const resultContinuation = isDraw
+      ? " draw."
+      : `${escapeHtml(winner.name.slice(1))}<br>kept their troubadour alive.`;
     return `
       <main class="game-over-screen">
         <header class="game-header">
@@ -530,7 +534,10 @@
         </header>
         <section class="result-card">
           <p class="eyebrow">MATCH COMPLETE</p>
-          <h1>${isDraw ? "A draw." : `${escapeHtml(winner.name)}<br>kept their troubadour alive.`}</h1>
+          <h1 class="result-heading" aria-label="${escapeHtml(isDraw ? 'A draw.' : `${winner.name} kept their troubadour alive.`)}">
+            <span class="illuminated-initial" aria-hidden="true">${escapeHtml(resultInitial)}</span>
+            <span class="result-heading-copy">${resultContinuation}</span>
+          </h1>
           <p class="result-copy">${isDraw ? "Both troubadours fell together." : `${escapeHtml(winner.name)}'s troubadour survived.`}</p>
           ${victoryReward
             ? `<p class="result-reward">Victory reward: <strong class="coin-value">${renderCoinIcon()}+${formatCoins(victoryReward)}</strong></p>`

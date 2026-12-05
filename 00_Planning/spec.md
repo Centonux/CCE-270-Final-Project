@@ -120,6 +120,7 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 
 ## Game over
 - Present the result card as an illuminated manuscript: textured vellum, ornamental gold/red/blue framing, an illuminated initial on the result heading, and a framed miniature scene for the final towers. Keep all result text and actions legible and responsive.
+- Use “abrd” instead of “troubadour” in end-game copy and accessible result labels.
 - Winner or draw message based on troubadour survival.
 - Both troubadours, with the defeated character visibly fallen.
 - Final tower state.

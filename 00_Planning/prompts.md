@@ -593,3 +593,11 @@ Timestamps use Mountain Time, with the UTC offset shown.
 - **Prompt:** Make this end-game screen look more medieval, like an illuminated manuscript
 - **Changed:** Reframed the game-over card with layered vellum, ornamental red/blue/gold borders, an illuminated initial, and a framed tower miniature. Kept the result accessible and adjusted the layout for mobile.
 - **Worked:** Yes. Browser screenshots confirmed the manuscript treatment at desktop and mobile widths; the result heading remains accessible and neither viewport overflows horizontally.
+
+## Entry 85
+
+- **Date/time:** 2026-12-05 11:47:32.641 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Replace the word troubadour with abrd
+- **Changed:** Replaced “troubadour” with “abrd” in the end-game winner/draw copy and tower accessibility labels while leaving gameplay terminology unchanged.
+- **Worked:** Yes. Browser checks confirmed winner and draw result copy and accessible labels use “abrd”; the match screen keeps its existing terminology.

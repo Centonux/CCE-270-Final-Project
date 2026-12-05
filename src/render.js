@@ -156,6 +156,7 @@
     troubadourAlive = true,
     troubadourPosition = null,
     troubadourAngle = 0,
+    characterLabel = "troubadour",
   ) {
     const buildable = Boolean(buildState);
     const grid = buildable ? renderBuildGrid() : "";
@@ -173,14 +174,15 @@
     const troubadourColor = playerIndex === 0 ? "purple" : "green";
     const isTroubadourAlive = troubadourAlive !== false;
     const canMoveTroubadour = buildable && isTroubadourAlive;
+    const characterTitle = escapeHtml(characterLabel);
     const troubadour = `
       <g class="troubadour-character${isTroubadourAlive ? "" : " is-dead"}${canMoveTroubadour ? " is-draggable" : ""}"
         data-troubadour
         ${canMoveTroubadour ? 'data-troubadour-movable="true"' : ""}
         data-troubadour-name="${escapeHtml(playerName)}"
-        aria-label="${escapeHtml(playerName)}'s troubadour, ${isTroubadourAlive ? "alive" : "fallen"}${canMoveTroubadour ? ". Drag to move during your build phase." : ""}"
+        aria-label="${escapeHtml(playerName)}'s ${characterTitle}, ${isTroubadourAlive ? "alive" : "fallen"}${canMoveTroubadour ? ". Drag to move during your build phase." : ""}"
         transform="translate(${troubadourPose.feet.x} ${troubadourPose.feet.y}) rotate(${-troubadourPose.angle * 180 / Math.PI}) scale(${troubadourPose.facing} 1)">
-        <title>${escapeHtml(playerName)}'s troubadour, ${isTroubadourAlive ? "alive" : "fallen"}${canMoveTroubadour ? ". Drag to move during your build phase." : ""}</title>
+        <title>${escapeHtml(playerName)}'s ${characterTitle}, ${isTroubadourAlive ? "alive" : "fallen"}${canMoveTroubadour ? ". Drag to move during your build phase." : ""}</title>
         <image href="assets/troubadour-cartoon-${troubadourColor}.png"
           x="${troubadourPose.image.x}" y="${troubadourPose.image.y}"
           width="${troubadourPose.image.width}" height="${troubadourPose.image.height}"
@@ -235,7 +237,7 @@
           ${buildable ? `data-build-area="true" data-editor-tool="${buildState.editorTool || ""}"` : ""}
           data-player-index="${playerIndex}"
           role="img"
-          aria-label="${escapeHtml(playerName)}'s tower with ${tower.length} members and a ${isTroubadourAlive ? "living" : "fallen"} troubadour${buildable ? ". Major grid squares are 2 feet; maximum height is 20 feet." : ""}">
+          aria-label="${escapeHtml(playerName)}'s tower with ${tower.length} members and a ${isTroubadourAlive ? "living" : "fallen"} ${characterTitle}${buildable ? ". Major grid squares are 2 feet; maximum height is 20 feet." : ""}">
           <defs>
             <pattern id="brick-texture-${playerIndex}" width="36" height="8" patternUnits="userSpaceOnUse">
               <rect width="36" height="8" fill="#c64b3c"></rect>
@@ -246,7 +248,7 @@
             </pattern>
             ${buildAreaClip}
           </defs>
-          <title>${escapeHtml(playerName)}'s tower and troubadour</title>
+          <title>${escapeHtml(playerName)}'s tower and ${characterTitle}</title>
           ${grid}
           ${renderBuildGhost(buildState, playerIndex)}
           <line class="tower-ground" x1="${GRID_LEFT}" y1="${GROUND_Y + 1}" x2="${GRID_WIDTH}" y2="${GROUND_Y + 1}"></line>
@@ -522,10 +524,11 @@
     const isDraw = state.outcome && state.outcome.type === "draw";
     const winner = isDraw ? null : state.players[state.outcome.winnerIndex];
     const victoryReward = isDraw ? 0 : (state.outcome.rewardCoins || 0);
+    const characterLabel = "abrd";
     const resultInitial = isDraw ? "A" : winner.name.charAt(0);
     const resultContinuation = isDraw
       ? " draw."
-      : `${escapeHtml(winner.name.slice(1))}<br>kept their troubadour alive.`;
+      : `${escapeHtml(winner.name.slice(1))}<br>kept their ${characterLabel} alive.`;
     return `
       <main class="game-over-screen">
         <header class="game-header">
@@ -534,11 +537,11 @@
         </header>
         <section class="result-card">
           <p class="eyebrow">MATCH COMPLETE</p>
-          <h1 class="result-heading" aria-label="${escapeHtml(isDraw ? 'A draw.' : `${winner.name} kept their troubadour alive.`)}">
+          <h1 class="result-heading" aria-label="${escapeHtml(isDraw ? 'A draw.' : `${winner.name} kept their ${characterLabel} alive.`)}">
             <span class="illuminated-initial" aria-hidden="true">${escapeHtml(resultInitial)}</span>
             <span class="result-heading-copy">${resultContinuation}</span>
           </h1>
-          <p class="result-copy">${isDraw ? "Both troubadours fell together." : `${escapeHtml(winner.name)}'s troubadour survived.`}</p>
+          <p class="result-copy">${isDraw ? "Both abrds fell together." : `${escapeHtml(winner.name)}'s abrd survived.`}</p>
           ${victoryReward
             ? `<p class="result-reward">Victory reward: <strong class="coin-value">${renderCoinIcon()}+${formatCoins(victoryReward)}</strong></p>`
             : ""}
@@ -556,6 +559,7 @@
                   player.troubadourAlive,
                   player.troubadourPosition,
                   player.troubadourAngle,
+                  characterLabel,
                 )}
                 <span>${escapeHtml(player.name)}</span>
               </div>

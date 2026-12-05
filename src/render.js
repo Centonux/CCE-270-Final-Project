@@ -76,6 +76,27 @@
     `;
   }
 
+  function renderDebris(debris) {
+    return (debris || []).map((fragment) => {
+      const length = fragment.length * SCALE;
+      const thickness = fragment.thickness * SCALE;
+      const material = ["wood", "brick", "iron"].includes(fragment.material)
+        ? fragment.material
+        : "wood";
+      const x = ORIGIN_X + fragment.center.x * SCALE;
+      const y = GROUND_Y - fragment.center.y * SCALE;
+      const rotation = -fragment.angle * 180 / Math.PI;
+      return `
+        <g class="fracture-debris material-${material}" data-debris-id="${escapeHtml(fragment.id)}"
+          transform="translate(${x} ${y}) rotate(${rotation})">
+          <path class="fracture-debris-shape"
+            d="M ${-length / 2} ${-thickness / 2} L ${length * 0.28} ${-thickness / 2} L ${length / 2} 0 L ${length * 0.12} ${thickness / 2} L ${-length / 2} ${thickness / 2} Z"></path>
+          <path class="fracture-debris-grain" d="M ${-length * 0.35} 0 L ${length * 0.18} 0"></path>
+        </g>
+      `;
+    }).join("");
+  }
+
   function renderCannon(shooterIndex, angleDegrees, isFiring) {
     const pose = cannonLayout.getPose(shooterIndex, angleDegrees);
     const barrelLength = cannonLayout.barrelLength;
@@ -121,7 +142,15 @@
     `;
   }
 
-  function renderTower(tower, joints, playerName, playerIndex, buildState = null, cannonState = null) {
+  function renderTower(
+    tower,
+    joints,
+    playerName,
+    playerIndex,
+    buildState = null,
+    cannonState = null,
+    debris = [],
+  ) {
     const buildable = Boolean(buildState);
     const grid = buildable ? renderBuildGrid() : "";
     const buildAreaClip = buildable
@@ -194,6 +223,8 @@
           ${renderBuildGhost(buildState, playerIndex)}
           <line class="tower-ground" x1="${GRID_LEFT}" y1="${GROUND_Y + 1}" x2="${GRID_WIDTH}" y2="${GROUND_Y + 1}"></line>
           ${cannon}${members}${connectionPoints}
+          <g class="settled-debris-layer" data-settled-debris-layer>${renderDebris(debris)}</g>
+          <g class="active-debris-layer" data-active-debris-layer></g>
         </svg>
       </div>
     `;
@@ -296,7 +327,15 @@
           ${active ? '<span class="active-pill"><i></i> UP NOW</span>' : '<span class="waiting-label">ON DECK</span>'}
         </div>
         <div class="tower-wrap">
-          ${renderTower(player.tower, player.joints, player.name, index, buildState, cannonState)}
+          ${renderTower(
+            player.tower,
+            player.joints,
+            player.name,
+            index,
+            buildState,
+            cannonState,
+            player.debris,
+          )}
           <span class="tower-caption">${members} MEMBERS</span>
         </div>
         <div class="build-area-label"><span></span> BUILD AREA <span></span></div>
@@ -445,7 +484,15 @@
           <div class="result-towers">
             ${state.players.map((player, index) => `
               <div class="result-tower">
-                ${renderTower(player.tower, player.joints, player.name, index)}
+                ${renderTower(
+                  player.tower,
+                  player.joints,
+                  player.name,
+                  index,
+                  null,
+                  null,
+                  player.debris,
+                )}
                 <span>${escapeHtml(player.name)}</span>
               </div>
             `).join("")}

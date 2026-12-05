@@ -7,6 +7,8 @@
   const MATERIAL_DENSITY = { wood: 0.0007, brick: 0.0013, iron: 0.002 };
   const MATERIAL_JOINT_STRENGTH = { wood: 55, brick: 110, iron: 190 };
   const MATERIAL_FRACTURE_RESISTANCE = { wood: 70, brick: 140, iron: 240 };
+  const STRUCTURE_COLLISION_CATEGORY = 0x0001;
+  const DEBRIS_COLLISION_CATEGORY = 0x0002;
 
   function toScreen(point) {
     return {
@@ -61,6 +63,7 @@
     const members = player.tower;
     const memberById = new Map(members.map((member) => [member.id, member]));
     const bodies = new Map();
+    const debrisBodies = new Map();
     const initialGroup = Matter.Body.nextGroup(true);
     const compositeItems = [];
 
@@ -79,7 +82,11 @@
           friction: 0.75,
           frictionStatic: 0.9,
           restitution: 0.04,
-          collisionFilter: { group: initialGroup },
+          collisionFilter: {
+            group: initialGroup,
+            category: STRUCTURE_COLLISION_CATEGORY,
+            mask: STRUCTURE_COLLISION_CATEGORY,
+          },
           label: `member:${member.id}`,
         },
       );
@@ -211,9 +218,10 @@
       reassignCollisionGroups();
     }
 
-    function fractureMember(memberId) {
+    function fractureMember(memberId, impactPoint, relativeVelocity) {
       const body = bodies.get(memberId);
-      if (!body) {
+      const member = memberById.get(memberId);
+      if (!body || !member) {
         return;
       }
       for (let index = activeConnections.length - 1; index >= 0; index -= 1) {
@@ -227,6 +235,71 @@
       Matter.Composite.remove(engine.world, body);
       bodies.delete(memberId);
       fracturedIds.add(memberId);
+
+      const axis = { x: Math.cos(body.angle), y: Math.sin(body.angle) };
+      const normal = { x: -axis.y, y: axis.x };
+      const impactOffset = {
+        x: impactPoint.x - body.position.x,
+        y: impactPoint.y - body.position.y,
+      };
+      const alongAxis = Math.max(
+        -body.plugin.physicsWidth * 0.35,
+        Math.min(
+          body.plugin.physicsWidth * 0.35,
+          impactOffset.x * axis.x + impactOffset.y * axis.y,
+        ),
+      );
+      const fractureCenter = {
+        x: body.position.x + axis.x * alongAxis,
+        y: body.position.y + axis.y * alongAxis,
+      };
+      const spread = Math.max(1.5, Math.min(
+        4,
+        Matter.Vector.magnitude(relativeVelocity) * 0.15,
+      ));
+      const pieces = [
+        { length: 0.32, offset: -0.2, side: -2, angle: -0.32, kickX: -0.7, kickY: -0.7, spin: -0.24 },
+        { length: 0.36, offset: 0.08, side: 3, angle: 0.24, kickX: 0.75, kickY: -0.55, spin: 0.28 },
+        { length: 0.22, offset: 0.34, side: -1, angle: -0.52, kickX: 0.1, kickY: -0.95, spin: 0.38 },
+      ];
+      pieces.forEach((piece, index) => {
+        const width = Math.max(8, body.plugin.physicsWidth * piece.length);
+        const height = Math.max(3, body.plugin.physicsHeight * 0.8);
+        const id = `splinter-${memberId}-${fracturedIds.size}-${index + 1}`;
+        const center = {
+          x: fractureCenter.x
+            + axis.x * body.plugin.physicsWidth * piece.offset
+            + normal.x * piece.side,
+          y: fractureCenter.y
+            + axis.y * body.plugin.physicsWidth * piece.offset
+            + normal.y * piece.side,
+        };
+        const splinter = Matter.Bodies.rectangle(center.x, center.y, width, height, {
+          angle: body.angle + piece.angle,
+          density: MATERIAL_DENSITY[member.material] || MATERIAL_DENSITY.wood,
+          friction: 0.8,
+          frictionStatic: 0.95,
+          restitution: 0.06,
+          collisionFilter: {
+            category: DEBRIS_COLLISION_CATEGORY,
+            mask: STRUCTURE_COLLISION_CATEGORY,
+          },
+          label: `splinter:${id}`,
+        });
+        splinter.plugin = {
+          debrisId: id,
+          physicsWidth: width,
+          physicsHeight: height,
+          material: member.material,
+        };
+        Matter.Body.setVelocity(splinter, {
+          x: body.velocity.x * 0.25 + relativeVelocity.x * 0.12 + spread * piece.kickX,
+          y: body.velocity.y * 0.25 + relativeVelocity.y * 0.12 + spread * piece.kickY,
+        });
+        Matter.Body.setAngularVelocity(splinter, body.angularVelocity + piece.spin);
+        debrisBodies.set(id, splinter);
+        Matter.Composite.add(engine.world, splinter);
+      });
       reassignCollisionGroups();
     }
 
@@ -240,8 +313,9 @@
         || MATERIAL_FRACTURE_RESISTANCE.wood;
       body.plugin.damage = Math.min(1, body.plugin.damage + impact / resistance);
       if (body.plugin.damage >= 1) {
-        fractureMember(memberId);
+        return true;
       }
+      return false;
     }
 
     Matter.Events.on(engine, "collisionStart", (event) => {
@@ -261,7 +335,13 @@
         }
         const relativeVelocity = Matter.Vector.sub(projectile.velocity, hitBody.velocity);
         const impact = projectile.mass * Matter.Vector.magnitude(relativeVelocity) * 60;
-        applyImpactDamage(hitMember.id, impact);
+        const fractured = applyImpactDamage(hitMember.id, impact);
+        if (fractured) {
+          const supports = pair.collision && pair.collision.supports;
+          const impactPoint = supports && supports.length ? supports[0] : hitBody.position;
+          fractureMember(hitMember.id, impactPoint, relativeVelocity);
+          continue;
+        }
         breakConnectionForImpact(hitMember.id, impact);
       }
     });
@@ -287,9 +367,18 @@
           ...connection.source,
           point: fromScreen(connectionPoint(connection)),
         }));
+      const debrisStates = [...debrisBodies.entries()].map(([id, body]) => ({
+        id,
+        center: fromScreen(body.position),
+        angle: -body.angle,
+        length: body.plugin.physicsWidth / SCALE,
+        thickness: body.plugin.physicsHeight / SCALE,
+        material: body.plugin.material,
+      }));
       return {
         members: memberStates,
         joints: jointStates,
+        debris: debrisStates,
         projectile: projectileRemoved ? null : { x: projectile.position.x, y: projectile.position.y },
       };
     }
@@ -313,6 +402,7 @@
       onComplete({
         tower,
         joints: finalFrame.joints,
+        debris: finalFrame.debris,
         brokenJoints: brokenIds.size,
         fracturedMembers: fracturedIds.size,
         defeated,
@@ -343,7 +433,7 @@
           Matter.Composite.remove(engine.world, projectile);
         }
 
-        const quiet = [...bodies.values()].every((body) => (
+        const quiet = [...bodies.values(), ...debrisBodies.values()].every((body) => (
           Matter.Vector.magnitude(body.velocity) < 0.24
           && Math.abs(body.angularVelocity) < 0.012
         ));

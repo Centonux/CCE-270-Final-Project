@@ -772,6 +772,48 @@ p {
   display: block;
 }
 
+.fracture-debris {
+  pointer-events: none;
+}
+
+.fracture-debris-shape {
+  stroke-linejoin: bevel;
+  stroke-width: 1;
+}
+
+.fracture-debris-grain {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 0.8;
+}
+
+.fracture-debris.material-wood .fracture-debris-shape {
+  fill: #c98b4d;
+  stroke: #573b23;
+}
+
+.fracture-debris.material-wood .fracture-debris-grain {
+  stroke: #edbe79;
+}
+
+.fracture-debris.material-brick .fracture-debris-shape {
+  fill: #a84135;
+  stroke: #4e2822;
+}
+
+.fracture-debris.material-brick .fracture-debris-grain {
+  stroke: #e48770;
+}
+
+.fracture-debris.material-iron .fracture-debris-shape {
+  fill: #4b5155;
+  stroke: #171a1c;
+}
+
+.fracture-debris.material-iron .fracture-debris-grain {
+  stroke: #aeb4b8;
+}
+
 .structural-member rect {
   stroke-width: 2;
   filter: drop-shadow(0 2px 0 rgba(96, 59, 34, 0.35));

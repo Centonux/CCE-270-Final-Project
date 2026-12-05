@@ -7,12 +7,36 @@
   const PREVIEW_THICKNESS = 0.32;
   const ORIGIN_X = 360;
   const GROUND_Y = 730;
+  const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
   let state = game.createInitialState();
   let simulation = null;
   let drag = null;
 
   function render() {
     app.innerHTML = game.renderApp(state);
+  }
+
+  function createSplinterElement(fragment) {
+    const material = ["wood", "brick", "iron"].includes(fragment.material)
+      ? fragment.material
+      : "wood";
+    const length = fragment.length * SCALE;
+    const thickness = fragment.thickness * SCALE;
+    const group = document.createElementNS(SVG_NAMESPACE, "g");
+    group.setAttribute("class", `fracture-debris material-${material}`);
+    group.setAttribute("data-debris-id", fragment.id);
+
+    const shape = document.createElementNS(SVG_NAMESPACE, "path");
+    shape.setAttribute("class", "fracture-debris-shape");
+    shape.setAttribute(
+      "d",
+      `M ${-length / 2} ${-thickness / 2} L ${length * 0.28} ${-thickness / 2} L ${length / 2} 0 L ${length * 0.12} ${thickness / 2} L ${-length / 2} ${thickness / 2} Z`,
+    );
+    const grain = document.createElementNS(SVG_NAMESPACE, "path");
+    grain.setAttribute("class", "fracture-debris-grain");
+    grain.setAttribute("d", `M ${-length * 0.35} 0 L ${length * 0.18} 0`);
+    group.append(shape, grain);
+    return group;
   }
 
   function dispatch(action) {
@@ -156,6 +180,30 @@
         `translate(${ORIGIN_X + member.center.x * SCALE} ${GROUND_Y - member.center.y * SCALE}) rotate(${-member.angle * 180 / Math.PI})`,
       );
     }
+    const debrisLayer = svg.querySelector("[data-active-debris-layer]");
+    if (debrisLayer) {
+      const currentDebris = new Map(
+        [...debrisLayer.children].map((element) => [element.dataset.debrisId, element]),
+      );
+      const activeDebrisIds = new Set();
+      for (const fragment of frame.debris || []) {
+        let element = currentDebris.get(fragment.id);
+        if (!element) {
+          element = createSplinterElement(fragment);
+          debrisLayer.appendChild(element);
+        }
+        activeDebrisIds.add(fragment.id);
+        element.setAttribute(
+          "transform",
+          `translate(${ORIGIN_X + fragment.center.x * SCALE} ${GROUND_Y - fragment.center.y * SCALE}) rotate(${-fragment.angle * 180 / Math.PI})`,
+        );
+      }
+      for (const [id, element] of currentDebris) {
+        if (!activeDebrisIds.has(id)) {
+          element.remove();
+        }
+      }
+    }
     const activeJointIds = new Set(frame.joints.map((joint) => joint.id));
     for (const joint of svg.querySelectorAll(".member-joint")) {
       joint.style.display = activeJointIds.has(joint.dataset.jointId) ? "" : "none";
@@ -233,6 +281,7 @@
           type: "FINISH_SIMULATION",
           tower: result.tower,
           joints: result.joints,
+          debris: result.debris,
           defeated: result.defeated,
           brokenJoints: result.brokenJoints,
           fracturedMembers: result.fracturedMembers,

@@ -445,6 +445,7 @@
             ...member,
             center: { ...member.center },
           })),
+          debris: [],
           joints: starterJoints.map((joint) => ({
             ...joint,
             memberIds: [...joint.memberIds],
@@ -459,6 +460,7 @@
             ...member,
             center: { ...member.center },
           })),
+          debris: [],
           joints: starterJoints.map((joint) => ({
             ...joint,
             memberIds: [...joint.memberIds],
@@ -798,6 +800,10 @@
               ...updatedPlayer,
               tower: Array.isArray(action.tower) ? action.tower : player.tower,
               joints: Array.isArray(action.joints) ? action.joints : player.joints,
+              debris: [
+                ...(player.debris || []),
+                ...(Array.isArray(action.debris) ? action.debris : []),
+              ],
             };
           }
           if (action.defeated && index === shooterIndex) {

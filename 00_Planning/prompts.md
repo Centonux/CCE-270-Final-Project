@@ -419,3 +419,10 @@
 - **Prompt:** Add some good fracture mechanics to the build elements so the cannon can do real damage. And the preview ofthe brick is showing up outside the build area and horizontal. so fix that.
 - **Changed:** Added material-scaled, cumulative cannon impact damage with visible cracking and member fracture; corrected brick preview transforms and clipped/hidden previews outside the active build area. Updated the spec.
 - **Worked:** Yes. Browser checks confirmed the brick preview is vertical, clipped to the build area, hidden when the pointer leaves, and can place a vertical brick member. A default 45°/50% shot fractured and removed a wood member; controlled impacts also showed lower damage for brick and iron than wood.
+
+## Entry 71
+
+- **Entered by:** zbaid17
+- **Prompt:** Make an animation for it to splinter apart and leave pieces on the ground, rather than disappear
+- **Changed:** Replaced instant member removal with three material-colored splinters that scatter and settle in Matter.js, then persist as non-buildable ground debris for the rest of the match. Updated the fracture requirements.
+- **Worked:** Yes. Browser tests confirmed fractured wood splits into three visible debris pieces, settles at ground level, and persists into later turns; subsequent shots continue advancing the match.

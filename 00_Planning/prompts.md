@@ -601,3 +601,11 @@ Timestamps use Mountain Time, with the UTC offset shown.
 - **Prompt:** Replace the word troubadour with abrd
 - **Changed:** Replaced “troubadour” with “abrd” in the end-game winner/draw copy and tower accessibility labels while leaving gameplay terminology unchanged.
 - **Worked:** Yes. Browser checks confirmed winner and draw result copy and accessible labels use “abrd”; the match screen keeps its existing terminology.
+
+## Entry 86
+
+- **Date/time:** 2026-12-05 11:50:20.861 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** I meant bard, not abrd
+- **Changed:** Corrected the end-game winner/draw copy, tower accessibility labels, and specification wording to use “bard”.
+- **Worked:** Yes. Browser checks confirmed both winner and draw screens use “bard” and no longer contain “abrd” or “troubadour” in their end-game copy or accessible labels.

@@ -756,6 +756,22 @@ p {
   stroke: #315b3c;
 }
 
+.member-fracture-mark,
+.member-fracture-mark-secondary {
+  display: none;
+  fill: none;
+  stroke: #30231c;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.structural-member.is-damaged .member-fracture-mark,
+.structural-member.is-fracturing .member-fracture-mark-secondary {
+  display: block;
+}
+
 .structural-member rect {
   stroke-width: 2;
   filter: drop-shadow(0 2px 0 rgba(96, 59, 34, 0.35));
@@ -936,8 +952,7 @@ p {
   stroke: #7f3028;
 }
 
-.structural-member.material-brick rect,
-.build-ghost.material-brick .build-ghost-member {
+.structural-member.material-brick rect {
   transform: scaleY(1.75);
   transform-box: fill-box;
   transform-origin: center;

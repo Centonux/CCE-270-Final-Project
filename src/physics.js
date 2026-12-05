@@ -5,7 +5,8 @@
   const GROUND_Y = 20 * SCALE + 10;
   const STEP_MS = 1000 / 60;
   const MATERIAL_DENSITY = { wood: 0.0007, brick: 0.0013, iron: 0.002 };
-  const MATERIAL_STRENGTH = { wood: 55, brick: 110, iron: 190 };
+  const MATERIAL_JOINT_STRENGTH = { wood: 55, brick: 110, iron: 190 };
+  const MATERIAL_FRACTURE_RESISTANCE = { wood: 70, brick: 140, iron: 240 };
 
   function toScreen(point) {
     return {
@@ -82,7 +83,12 @@
           label: `member:${member.id}`,
         },
       );
-      body.plugin = { memberId: member.id, physicsWidth: width, physicsHeight: height };
+      body.plugin = {
+        memberId: member.id,
+        physicsWidth: width,
+        physicsHeight: height,
+        damage: Math.max(0, Math.min(1, member.damage || 0)),
+      };
       bodies.set(member.id, body);
       compositeItems.push(body);
     }
@@ -145,6 +151,7 @@
     Matter.Composite.add(engine.world, compositeItems);
 
     const brokenIds = new Set();
+    const fracturedIds = new Set();
     let projectileRemoved = false;
     let shotElapsed = 0;
     let stableElapsed = 0;
@@ -190,7 +197,9 @@
         .filter((connection) => connection.memberIds.includes(memberId))
         .filter((connection) => {
           const material = memberById.get(memberId).material;
-          return impact >= (MATERIAL_STRENGTH[material] || MATERIAL_STRENGTH.wood);
+          return impact >= (
+            MATERIAL_JOINT_STRENGTH[material] || MATERIAL_JOINT_STRENGTH.wood
+          );
         });
       if (!candidates.length) {
         return;
@@ -200,6 +209,39 @@
       activeConnections.splice(activeConnections.indexOf(weakest), 1);
       brokenIds.add(weakest.id);
       reassignCollisionGroups();
+    }
+
+    function fractureMember(memberId) {
+      const body = bodies.get(memberId);
+      if (!body) {
+        return;
+      }
+      for (let index = activeConnections.length - 1; index >= 0; index -= 1) {
+        const connection = activeConnections[index];
+        if (connection.memberIds.includes(memberId)) {
+          Matter.Composite.remove(engine.world, connection.constraint);
+          activeConnections.splice(index, 1);
+          brokenIds.add(connection.id);
+        }
+      }
+      Matter.Composite.remove(engine.world, body);
+      bodies.delete(memberId);
+      fracturedIds.add(memberId);
+      reassignCollisionGroups();
+    }
+
+    function applyImpactDamage(memberId, impact) {
+      const body = bodies.get(memberId);
+      const member = memberById.get(memberId);
+      if (!body || !member) {
+        return;
+      }
+      const resistance = MATERIAL_FRACTURE_RESISTANCE[member.material]
+        || MATERIAL_FRACTURE_RESISTANCE.wood;
+      body.plugin.damage = Math.min(1, body.plugin.damage + impact / resistance);
+      if (body.plugin.damage >= 1) {
+        fractureMember(memberId);
+      }
     }
 
     Matter.Events.on(engine, "collisionStart", (event) => {
@@ -217,8 +259,10 @@
         if (!hitMember) {
           continue;
         }
-        const impulse = projectile.mass * Matter.Vector.magnitude(projectile.velocity) * 60;
-        breakConnectionForImpact(hitMember.id, impulse);
+        const relativeVelocity = Matter.Vector.sub(projectile.velocity, hitBody.velocity);
+        const impact = projectile.mass * Matter.Vector.magnitude(relativeVelocity) * 60;
+        applyImpactDamage(hitMember.id, impact);
+        breakConnectionForImpact(hitMember.id, impact);
       }
     });
 
@@ -235,6 +279,7 @@
         id,
         center: fromScreen(body.position),
         angle: -body.angle,
+        damage: body.plugin.damage,
       }));
       const jointStates = activeConnections
         .filter((connection) => connection.type === "pinned")
@@ -258,16 +303,18 @@
         global.cancelAnimationFrame(animationFrame);
       }
       const finalFrame = snapshot();
-      const tower = player.tower
-        .map((member) => {
-          const dynamic = finalFrame.members.find((item) => item.id === member.id);
-          return dynamic ? { ...member, center: dynamic.center, angle: dynamic.angle } : member;
-        });
+      const tower = finalFrame.members.map((dynamic) => ({
+        ...memberById.get(dynamic.id),
+        center: dynamic.center,
+        angle: dynamic.angle,
+        damage: dynamic.damage,
+      }));
       const defeated = defeatedElapsed >= 2;
       onComplete({
         tower,
         joints: finalFrame.joints,
         brokenJoints: brokenIds.size,
+        fracturedMembers: fracturedIds.size,
         defeated,
       });
     }

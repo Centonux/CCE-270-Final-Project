@@ -73,6 +73,9 @@
       };
       const rect = ghost.querySelector(".build-ghost-member");
       rect.removeAttribute("transform");
+      if (member.material === "brick") {
+        rect.setAttribute("transform", "scale(1 1.75)");
+      }
       ghost.querySelectorAll(".build-ghost-endpoint, .build-ghost-length").forEach((item) => {
         item.style.display = "none";
       });
@@ -101,9 +104,10 @@
     rect.setAttribute("y", -PREVIEW_THICKNESS * SCALE / 2);
     rect.setAttribute("width", length * SCALE);
     rect.setAttribute("height", PREVIEW_THICKNESS * SCALE);
+    const materialScale = state.selectedMaterial === "brick" ? " scale(1 1.75)" : "";
     rect.setAttribute(
       "transform",
-      `translate(${ORIGIN_X + center.x * SCALE} ${GROUND_Y - center.y * SCALE}) rotate(${-angle * 180 / Math.PI})`,
+      `translate(${ORIGIN_X + center.x * SCALE} ${GROUND_Y - center.y * SCALE}) rotate(${-angle * 180 / Math.PI})${materialScale}`,
     );
 
     const startMarker = ghost.querySelector(".build-ghost-start");
@@ -137,14 +141,20 @@
     if (!svg) {
       return;
     }
-    for (const member of frame.members) {
-      const element = svg.querySelector(`[data-member-id="${member.id}"]`);
-      if (element && element.matches(".structural-member")) {
-        element.setAttribute(
-          "transform",
-          `translate(${ORIGIN_X + member.center.x * SCALE} ${GROUND_Y - member.center.y * SCALE}) rotate(${-member.angle * 180 / Math.PI})`,
-        );
+    const activeMembers = new Map(frame.members.map((member) => [member.id, member]));
+    for (const element of svg.querySelectorAll(".structural-member")) {
+      const member = activeMembers.get(element.dataset.memberId);
+      if (!member) {
+        element.style.display = "none";
+        continue;
       }
+      element.style.display = "";
+      element.classList.toggle("is-damaged", member.damage >= 0.25);
+      element.classList.toggle("is-fracturing", member.damage >= 0.65);
+      element.setAttribute(
+        "transform",
+        `translate(${ORIGIN_X + member.center.x * SCALE} ${GROUND_Y - member.center.y * SCALE}) rotate(${-member.angle * 180 / Math.PI})`,
+      );
     }
     const activeJointIds = new Set(frame.joints.map((joint) => joint.id));
     for (const joint of svg.querySelectorAll(".member-joint")) {
@@ -225,6 +235,7 @@
           joints: result.joints,
           defeated: result.defeated,
           brokenJoints: result.brokenJoints,
+          fracturedMembers: result.fracturedMembers,
         });
       },
     );
@@ -308,6 +319,16 @@
       return;
     }
     const ghostPoint = constrainBrickEndpoint(point);
+    if (
+      event.target.closest("[data-build-area='true']") !== svg
+      || !game.pointInsideBuildArea(ghostPoint)
+    ) {
+      const ghost = svg.querySelector("[data-build-ghost]");
+      if (ghost) {
+        ghost.style.display = "none";
+      }
+      return;
+    }
     const preview = game.previewPlacement(state, ghostPoint);
     setGhost(svg, ghostPoint, preview.valid);
   });

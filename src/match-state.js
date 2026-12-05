@@ -832,9 +832,14 @@
           editorTool: shooterIndex === 0 ? null : "member",
           selectedMemberId: null,
           pendingMemberStart: null,
-          buildMessage: action.brokenJoints
-            ? `${action.brokenJoints} structural connection${action.brokenJoints === 1 ? "" : "s"} failed.`
-            : "",
+          buildMessage: [
+            action.fracturedMembers
+              ? `${action.fracturedMembers} member${action.fracturedMembers === 1 ? "" : "s"} fractured.`
+              : "",
+            action.brokenJoints
+              ? `${action.brokenJoints} structural connection${action.brokenJoints === 1 ? "" : "s"} failed.`
+              : "",
+          ].filter(Boolean).join(" "),
           buildError: false,
         };
       }
@@ -872,6 +877,7 @@
     heightRewardCoins,
     heightRewardThreshold,
     materialCosts,
+    pointInsideBuildArea,
     previewPlacement,
     reduceMatchState,
     startingCoins,

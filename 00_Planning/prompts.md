@@ -412,3 +412,10 @@
 - **Prompt:** Make the wheelbase of the cannon longer so the wheels are separated.
 - **Changed:** Increased the shared wheel spacing and widened the timber carriage base to support the longer wheelbase; updated the Stage 4 visual requirements.
 - **Worked:** Yes. Browser validation reached the firing view and confirmed the wheels render at -30 and +30 SVG units with the widened carriage base.
+
+## Entry 70
+
+- **Entered by:** zbaid17
+- **Prompt:** Add some good fracture mechanics to the build elements so the cannon can do real damage. And the preview ofthe brick is showing up outside the build area and horizontal. so fix that.
+- **Changed:** Added material-scaled, cumulative cannon impact damage with visible cracking and member fracture; corrected brick preview transforms and clipped/hidden previews outside the active build area. Updated the spec.
+- **Worked:** Yes. Browser checks confirmed the brick preview is vertical, clipped to the build area, hidden when the pointer leaves, and can place a vertical brick member. A default 45°/50% shot fractured and removed a wood member; controlled impacts also showed lower damage for brick and iron than wood.

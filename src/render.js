@@ -61,12 +61,13 @@
     `;
   }
 
-  function renderBuildGhost(buildState) {
+  function renderBuildGhost(buildState, playerIndex) {
     if (!buildState || !buildState.editorTool || buildState.editorTool === "select") {
       return "";
     }
     return `
-      <g class="build-ghost${buildState.selectedMaterial === "brick" ? " material-brick" : ""}" data-build-ghost aria-hidden="true">
+      <g class="build-ghost${buildState.selectedMaterial === "brick" ? " material-brick" : ""}"
+        data-build-ghost aria-hidden="true" clip-path="url(#build-area-clip-${playerIndex})">
         <rect class="build-ghost-member" x="-36" y="${-PREVIEW_THICKNESS * SCALE / 2}" width="72" height="${PREVIEW_THICKNESS * SCALE}" rx="3"></rect>
         <circle class="build-ghost-endpoint build-ghost-start" cx="0" cy="0" r="3"></circle>
         <circle class="build-ghost-endpoint build-ghost-end" cx="0" cy="0" r="3"></circle>
@@ -123,6 +124,9 @@
   function renderTower(tower, joints, playerName, playerIndex, buildState = null, cannonState = null) {
     const buildable = Boolean(buildState);
     const grid = buildable ? renderBuildGrid() : "";
+    const buildAreaClip = buildable
+      ? `<clipPath id="build-area-clip-${playerIndex}" clipPathUnits="userSpaceOnUse"><rect x="${GRID_LEFT}" y="${GRID_TOP}" width="${GRID_WIDTH}" height="${BUILD_AREA_HEIGHT * SCALE}"></rect></clipPath>`
+      : "";
     const cannon = cannonState && playerIndex === cannonState.shooterIndex
       ? renderCannon(cannonState.shooterIndex, cannonState.angle, cannonState.isFiring)
       : "";
@@ -135,6 +139,7 @@
         const length = member.length * SCALE;
         const thickness = member.thickness * SCALE;
         const rotation = -member.angle * 180 / Math.PI;
+        const damage = Math.max(0, Math.min(1, Number(member.damage) || 0));
         const material = ["wood", "brick", "iron"].includes(member.material)
           ? member.material
           : "wood";
@@ -145,13 +150,15 @@
           ? ""
           : `<path class="member-grain" d="M ${-length / 2 + 5} 0 H ${length / 2 - 5}"></path>`;
         return `
-          <g class="structural-member material-${material}${selected ? " is-selected" : ""}"
+          <g class="structural-member material-${material}${selected ? " is-selected" : ""}${damage >= 0.25 ? " is-damaged" : ""}${damage >= 0.65 ? " is-fracturing" : ""}"
             data-member-id="${escapeHtml(member.id)}"
             data-collision-shape="rectangle"
             transform="translate(${x} ${y}) rotate(${rotation})">
             <title>${material} member</title>
             <rect x="${-length / 2}" y="${-thickness / 2}" width="${length}" height="${thickness}" rx="3" ${materialFill}></rect>
             ${materialDetail}
+            <path class="member-fracture-mark" d="M 0 ${-thickness / 2} L 2 -1 L -2 1 L 1 ${thickness / 2}"></path>
+            <path class="member-fracture-mark-secondary" d="M ${length * 0.2} ${-thickness / 2} L ${length * 0.2 + 2} -1 L ${length * 0.2 - 2} 1 L ${length * 0.2 + 1} ${thickness / 2}"></path>
           </g>
         `;
       })
@@ -180,10 +187,11 @@
               <path d="M 2 1.5 H 15 M 21 5.5 H 34"
                 fill="none" stroke="#e98770" stroke-width=".7" opacity=".65"></path>
             </pattern>
+            ${buildAreaClip}
           </defs>
           <title>${escapeHtml(playerName)}'s tower</title>
           ${grid}
-          ${renderBuildGhost(buildState)}
+          ${renderBuildGhost(buildState, playerIndex)}
           <line class="tower-ground" x1="${GRID_LEFT}" y1="${GROUND_Y + 1}" x2="${GRID_WIDTH}" y2="${GROUND_Y + 1}"></line>
           ${cannon}${members}${connectionPoints}
         </svg>

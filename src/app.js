@@ -3,6 +3,7 @@
   const game = global.TowerSiege;
   const physics = global.MadBardsPhysics;
   const cannonLayout = global.MadBardsCannonLayout;
+  const troubadourLayout = global.MadBardsTroubadourLayout;
   const SCALE = 36;
   const PREVIEW_THICKNESS = 0.32;
   const ORIGIN_X = 360;
@@ -14,6 +15,25 @@
 
   function render() {
     app.innerHTML = game.renderApp(state);
+  }
+
+  function updateShotPrice() {
+    const cost = game.cannonShotCost(state.cannonPower);
+    for (const element of app.querySelectorAll("[data-shot-cost]")) {
+      element.textContent = cost.toLocaleString("en-US");
+    }
+    const shooter = state.players[state.activePlayerIndex];
+    const canAfford = shooter.coins >= cost;
+    const fireButton = app.querySelector("[data-action='fire-cannon']");
+    if (fireButton) {
+      fireButton.disabled = !canAfford;
+    }
+    const feedback = app.querySelector("[data-shot-feedback]");
+    if (feedback) {
+      feedback.textContent = canAfford
+        ? `${state.shotCount ? `${state.shotCount} shot${state.shotCount === 1 ? "" : "s"} fired. ` : ""}Higher power costs more coins.`
+        : `Not enough coins to fire. You need ${(cost - shooter.coins).toLocaleString("en-US")} coins more.`;
+    }
   }
 
   function createSplinterElement(fragment) {
@@ -51,7 +71,7 @@
     }
   }
 
-  function pointerGridPoint(svg, event) {
+  function pointerWorldPoint(svg, event) {
     const matrix = svg.getScreenCTM();
     if (!matrix) {
       return null;
@@ -60,11 +80,56 @@
     point.x = event.clientX;
     point.y = event.clientY;
     const local = point.matrixTransform(matrix.inverse());
+    return {
+      x: (local.x - ORIGIN_X) / SCALE,
+      y: (GROUND_Y - local.y) / SCALE,
+    };
+  }
+
+  function snapWorldPoint(worldPoint) {
     const gridSize = game.buildGridSize;
     return {
-      x: Math.round(((local.x - ORIGIN_X) / SCALE) / gridSize) * gridSize,
-      y: Math.round(((GROUND_Y - local.y) / SCALE) / gridSize) * gridSize,
+      x: Math.round(worldPoint.x / gridSize) * gridSize,
+      y: Math.round(worldPoint.y / gridSize) * gridSize,
     };
+  }
+
+  function pointerGridPoint(svg, event) {
+    const worldPoint = pointerWorldPoint(svg, event);
+    return worldPoint ? snapWorldPoint(worldPoint) : null;
+  }
+
+  function pointerBuildGridPoint(svg, event) {
+    const point = pointerWorldPoint(svg, event);
+    if (!point) {
+      return null;
+    }
+    const bounds = game.buildAreaBounds;
+    const tolerance = game.buildGridSize;
+    if (
+      point.x < bounds.left - tolerance
+      || point.x > bounds.right + tolerance
+      || point.y < bounds.bottom - tolerance
+      || point.y > bounds.top + tolerance
+    ) {
+      return null;
+    }
+    return snapWorldPoint({
+      x: Math.max(bounds.left, Math.min(bounds.right, point.x)),
+      y: Math.max(bounds.bottom, Math.min(bounds.top, point.y)),
+    });
+  }
+
+  function setTroubadourPosition(svg, playerIndex, position, angle = 0) {
+    const troubadour = svg.querySelector("[data-troubadour]");
+    if (!troubadour) {
+      return;
+    }
+    const pose = troubadourLayout.getPose(playerIndex, position, angle);
+    troubadour.setAttribute(
+      "transform",
+      `translate(${pose.feet.x} ${pose.feet.y}) rotate(${-pose.angle * 180 / Math.PI}) scale(${pose.facing} 1)`,
+    );
   }
 
   function constrainBrickEndpoint(point) {
@@ -100,7 +165,7 @@
       if (member.material === "brick") {
         rect.setAttribute("transform", "scale(1 1.75)");
       }
-      ghost.querySelectorAll(".build-ghost-endpoint, .build-ghost-length").forEach((item) => {
+      ghost.querySelectorAll(".build-ghost-endpoint, .build-ghost-price").forEach((item) => {
         item.style.display = "none";
       });
       rect.style.display = "";
@@ -136,17 +201,42 @@
 
     const startMarker = ghost.querySelector(".build-ghost-start");
     const endMarker = ghost.querySelector(".build-ghost-end");
-    const lengthLabel = ghost.querySelector(".build-ghost-length");
+    const priceLabel = ghost.querySelector(".build-ghost-price");
     startMarker.style.display = "";
     endMarker.style.display = state.pendingMemberStart ? "" : "none";
     startMarker.setAttribute("cx", ORIGIN_X + start.x * SCALE);
     startMarker.setAttribute("cy", GROUND_Y - start.y * SCALE);
     endMarker.setAttribute("cx", ORIGIN_X + point.x * SCALE);
     endMarker.setAttribute("cy", GROUND_Y - point.y * SCALE);
-    lengthLabel.style.display = state.pendingMemberStart && length > 0 ? "" : "none";
-    lengthLabel.setAttribute("x", ORIGIN_X + center.x * SCALE);
-    lengthLabel.setAttribute("y", GROUND_Y - center.y * SCALE - 8);
-    lengthLabel.textContent = `${length.toFixed(2)} ft`;
+    priceLabel.style.display = state.pendingMemberStart && length > 0 ? "" : "none";
+    priceLabel.textContent = `${game.getMemberCost(state.selectedMaterial, length)} coins`;
+    let labelX = ORIGIN_X + center.x * SCALE;
+    let labelY = GROUND_Y - center.y * SCALE - 8;
+    const screenMatrix = svg.getScreenCTM();
+    if (!screenMatrix) {
+      throw new Error("Cannot determine the build preview's display scale.");
+    }
+    const screenScale = Math.hypot(screenMatrix.a, screenMatrix.b);
+    if (!Number.isFinite(screenScale) || screenScale <= 0) {
+      throw new Error("The build preview's display scale must be positive.");
+    }
+    const labelWidth = priceLabel.getComputedTextLength() / screenScale;
+    let textAnchor = "middle";
+    if (labelX - labelWidth / 2 < 0) {
+      labelX = 0;
+      textAnchor = "start";
+    } else if (labelX + labelWidth / 2 > 720) {
+      labelX = 720;
+      textAnchor = "end";
+    }
+    labelY = Math.max(labelY, 10 + 16 / screenScale);
+    priceLabel.setAttribute("text-anchor", textAnchor);
+    priceLabel.setAttribute("x", labelX);
+    priceLabel.setAttribute("y", labelY);
+    priceLabel.setAttribute(
+      "transform",
+      `translate(${labelX} ${labelY}) scale(${1 / screenScale}) translate(${-labelX} ${-labelY})`,
+    );
   }
 
   function svgPointToClient(svg, point) {
@@ -164,6 +254,26 @@
     const svg = app.querySelector(`.tower-structure[data-player-index="${playerIndex}"]`);
     if (!svg) {
       return;
+    }
+    const troubadour = svg.querySelector("[data-troubadour]");
+    if (troubadour) {
+      if (frame.troubadourPosition) {
+        setTroubadourPosition(
+          svg,
+          playerIndex,
+          frame.troubadourPosition,
+          frame.troubadourAngle,
+        );
+      }
+      const isDead = frame.troubadourKilled === true;
+      troubadour.classList.toggle("is-dead", isDead);
+      const status = isDead ? "fallen" : "alive";
+      const name = troubadour.dataset.troubadourName;
+      troubadour.setAttribute("aria-label", `${name}'s troubadour, ${status}`);
+      const title = troubadour.querySelector("title");
+      if (title) {
+        title.textContent = `${name}'s troubadour, ${status}`;
+      }
     }
     const activeMembers = new Map(frame.members.map((member) => [member.id, member]));
     for (const element of svg.querySelectorAll(".structural-member")) {
@@ -265,9 +375,13 @@
     }
     const shooterIndex = state.activePlayerIndex;
     const defenderIndex = 1 - shooterIndex;
+    const shooter = state.players[shooterIndex];
     const defender = state.players[defenderIndex];
     const angle = state.cannonAngle;
     const power = state.cannonPower;
+    if (!shooter || shooter.coins < game.cannonShotCost(power)) {
+      return;
+    }
     dispatch({ type: "FIRE_CANNON" });
     simulation = physics.createShot(
       defender,
@@ -282,7 +396,10 @@
           tower: result.tower,
           joints: result.joints,
           debris: result.debris,
-          defeated: result.defeated,
+          towerCollapsed: result.towerCollapsed,
+          troubadourPosition: result.troubadourPosition,
+          troubadourAngle: result.troubadourAngle,
+          troubadourKilled: result.troubadourKilled,
           brokenJoints: result.brokenJoints,
           fracturedMembers: result.fracturedMembers,
         });
@@ -325,12 +442,41 @@
       if (cannon) {
         cannon.setAttribute("transform", `rotate(${-value})`);
       }
+    } else {
+      updateShotPrice();
     }
   });
 
   app.addEventListener("pointerdown", (event) => {
     const svg = event.target.closest("[data-build-area='true']");
-    if (!svg || state.editorTool !== "select") {
+    if (!svg) {
+      return;
+    }
+    const playerIndex = Number(svg.dataset.playerIndex);
+    const troubadour = event.target.closest("[data-troubadour-movable='true']");
+    if (
+      troubadour
+      && state.phase === "build"
+      && playerIndex === state.activePlayerIndex
+    ) {
+      const point = pointerWorldPoint(svg, event);
+      const player = state.players[playerIndex];
+      if (!point || !player || !player.troubadourPosition) {
+        return;
+      }
+      event.preventDefault();
+      drag = {
+        type: "troubadour",
+        playerIndex,
+        offset: {
+          x: point.x - player.troubadourPosition.x,
+          y: point.y - player.troubadourPosition.y,
+        },
+      };
+      svg.setPointerCapture(event.pointerId);
+      return;
+    }
+    if (state.editorTool !== "select") {
       return;
     }
     const target = event.target.closest("[data-member-id]");
@@ -349,6 +495,7 @@
     event.preventDefault();
     dispatch({ type: "SELECT_MEMBER", memberId });
     drag = {
+      type: "member",
       memberId,
       offset: { x: point.x - member.center.x, y: point.y - member.center.y },
     };
@@ -359,19 +506,40 @@
     if (!svg || state.phase !== "build") {
       return;
     }
-    const point = pointerGridPoint(svg, event);
-    if (!point) {
+    if (drag && drag.type === "troubadour") {
+      const worldPoint = pointerWorldPoint(svg, event);
+      const player = state.players[drag.playerIndex];
+      const position = worldPoint && troubadourLayout.constrainPosition({
+        x: worldPoint.x - drag.offset.x,
+        y: worldPoint.y - drag.offset.y,
+      }, player.troubadourAngle);
+      if (position) {
+        setTroubadourPosition(svg, drag.playerIndex, position, player.troubadourAngle);
+      }
       return;
     }
     if (drag) {
-      setGhost(svg, point, null, drag);
+      const point = pointerGridPoint(svg, event);
+      if (point) {
+        setGhost(svg, point, null, drag);
+      } else {
+        const ghost = svg.querySelector("[data-build-ghost]");
+        if (ghost) {
+          ghost.style.display = "none";
+        }
+      }
+      return;
+    }
+    const point = pointerBuildGridPoint(svg, event);
+    if (!point) {
+      const ghost = svg.querySelector("[data-build-ghost]");
+      if (ghost) {
+        ghost.style.display = "none";
+      }
       return;
     }
     const ghostPoint = constrainBrickEndpoint(point);
-    if (
-      event.target.closest("[data-build-area='true']") !== svg
-      || !game.pointInsideBuildArea(ghostPoint)
-    ) {
+    if (!game.pointInsideBuildArea(ghostPoint)) {
       const ghost = svg.querySelector("[data-build-ghost]");
       if (ghost) {
         ghost.style.display = "none";
@@ -389,8 +557,23 @@
     const currentDrag = drag;
     drag = null;
     const svg = app.querySelector("[data-build-area='true']");
-    const point = svg ? pointerGridPoint(svg, event) : null;
+    const point = svg
+      ? currentDrag.type === "troubadour"
+        ? pointerWorldPoint(svg, event)
+        : pointerGridPoint(svg, event)
+      : null;
     if (!point) {
+      if (currentDrag.type === "troubadour") {
+        render();
+      }
+      return;
+    }
+    if (currentDrag.type === "troubadour") {
+      const position = troubadourLayout.constrainPosition({
+        x: point.x - currentDrag.offset.x,
+        y: point.y - currentDrag.offset.y,
+      }, state.players[currentDrag.playerIndex].troubadourAngle);
+      dispatch({ type: "MOVE_TROUBADOUR", position });
       return;
     }
     dispatch({
@@ -404,7 +587,11 @@
   });
 
   document.addEventListener("pointercancel", () => {
+    const canceledDrag = drag;
     drag = null;
+    if (canceledDrag && canceledDrag.type === "troubadour") {
+      render();
+    }
   });
 
   document.addEventListener("keydown", (event) => {
@@ -427,9 +614,32 @@
   });
 
   app.addEventListener("click", (event) => {
-    const buildArea = event.target.closest("[data-build-area='true']");
+    if (event.target.closest("[data-troubadour]")) {
+      return;
+    }
+    let buildArea = event.target.closest("[data-build-area='true']");
+    if (!buildArea && state.phase === "build" && state.editorTool === "member") {
+      const activeArea = app.querySelector(
+        `.tower-structure.is-buildable[data-player-index="${state.activePlayerIndex}"]`,
+      );
+      const panel = event.target.closest(".player-panel");
+      const outsideBuildControls = event.target.closest(
+        ".player-panel-top, .tower-caption, .build-area-label, button, input, select, textarea, [data-action]",
+      );
+      if (
+        activeArea
+        && panel
+        && panel.contains(activeArea)
+        && !outsideBuildControls
+      ) {
+        const nearEdgePoint = pointerBuildGridPoint(activeArea, event);
+        if (nearEdgePoint) {
+          buildArea = activeArea;
+        }
+      }
+    }
     if (buildArea) {
-      const point = pointerGridPoint(buildArea, event);
+      const point = pointerBuildGridPoint(buildArea, event);
       if (!point) {
         return;
       }
@@ -455,6 +665,7 @@
     event.preventDefault();
     const actions = {
       "done-building": "DONE_BUILDING",
+      "end-fire-phase": "END_FIRE_PHASE",
       restart: "RESTART_MATCH",
       rematch: "REMATCH",
       "main-menu": "MAIN_MENU",

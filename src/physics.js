@@ -9,6 +9,8 @@
   const MATERIAL_FRACTURE_RESISTANCE = { wood: 70, brick: 140, iron: 240 };
   const STRUCTURE_COLLISION_CATEGORY = 0x0001;
   const DEBRIS_COLLISION_CATEGORY = 0x0002;
+  const TROUBADOUR_COLLISION_CATEGORY = 0x0004;
+  const troubadourLayout = global.MadBardsTroubadourLayout;
 
   function toScreen(point) {
     return {
@@ -85,7 +87,7 @@
           collisionFilter: {
             group: initialGroup,
             category: STRUCTURE_COLLISION_CATEGORY,
-            mask: STRUCTURE_COLLISION_CATEGORY,
+            mask: STRUCTURE_COLLISION_CATEGORY | TROUBADOUR_COLLISION_CATEGORY,
           },
           label: `member:${member.id}`,
         },
@@ -106,6 +108,36 @@
       label: "ground",
     });
     compositeItems.push(ground);
+
+    const defenderIndex = 1 - shooterIndex;
+    const troubadourAngle = Number.isFinite(player.troubadourAngle)
+      ? player.troubadourAngle
+      : 0;
+    const troubadourPose = troubadourLayout.getPose(
+      defenderIndex,
+      player.troubadourPosition,
+      troubadourAngle,
+    );
+    const troubadour = Matter.Bodies.rectangle(
+      troubadourPose.center.x,
+      troubadourPose.center.y,
+      troubadourPose.sensor.width,
+      troubadourPose.sensor.height,
+      {
+        angle: -troubadourAngle,
+        density: 0.00008,
+        friction: 0.85,
+        frictionStatic: 0.95,
+        frictionAir: 0.025,
+        restitution: 0.02,
+        collisionFilter: {
+          category: TROUBADOUR_COLLISION_CATEGORY,
+          mask: STRUCTURE_COLLISION_CATEGORY | DEBRIS_COLLISION_CATEGORY,
+        },
+        label: "troubadour",
+      },
+    );
+    compositeItems.push(troubadour);
 
     const activeConnections = [];
     for (const joint of player.joints) {
@@ -162,7 +194,8 @@
     let projectileRemoved = false;
     let shotElapsed = 0;
     let stableElapsed = 0;
-    let defeatedElapsed = 0;
+    let collapsedElapsed = 0;
+    let troubadourKilled = false;
     let accumulator = 0;
     let previousTime = null;
     let completed = false;
@@ -282,7 +315,7 @@
           restitution: 0.06,
           collisionFilter: {
             category: DEBRIS_COLLISION_CATEGORY,
-            mask: STRUCTURE_COLLISION_CATEGORY,
+            mask: STRUCTURE_COLLISION_CATEGORY | TROUBADOUR_COLLISION_CATEGORY,
           },
           label: `splinter:${id}`,
         });
@@ -318,8 +351,30 @@
       return false;
     }
 
+    function checkTroubadourCollision(pair) {
+      if (pair.bodyA !== troubadour && pair.bodyB !== troubadour) {
+        return;
+      }
+      const otherBody = pair.bodyA === troubadour ? pair.bodyB : pair.bodyA;
+      if (otherBody === projectile || (otherBody.plugin && otherBody.plugin.debrisId)) {
+        troubadourKilled = true;
+        return;
+      }
+      if (
+        otherBody.plugin
+        && otherBody.plugin.memberId
+        && (
+          Matter.Vector.magnitude(otherBody.velocity) >= 0.24
+          || Math.abs(otherBody.angularVelocity) >= 0.012
+        )
+      ) {
+        troubadourKilled = true;
+      }
+    }
+
     Matter.Events.on(engine, "collisionStart", (event) => {
       for (const pair of event.pairs) {
+        checkTroubadourCollision(pair);
         let hitBody = null;
         if (pair.bodyA === projectile) {
           hitBody = pair.bodyB;
@@ -343,6 +398,11 @@
           continue;
         }
         breakConnectionForImpact(hitMember.id, impact);
+      }
+    });
+    Matter.Events.on(engine, "collisionActive", (event) => {
+      for (const pair of event.pairs) {
+        checkTroubadourCollision(pair);
       }
     });
 
@@ -375,11 +435,18 @@
         thickness: body.plugin.physicsHeight / SCALE,
         material: body.plugin.material,
       }));
+      const troubadourFeet = {
+        x: troubadour.position.x - Math.sin(troubadour.angle) * troubadourPose.sensor.height / 2,
+        y: troubadour.position.y + Math.cos(troubadour.angle) * troubadourPose.sensor.height / 2,
+      };
       return {
         members: memberStates,
         joints: jointStates,
         debris: debrisStates,
         projectile: projectileRemoved ? null : { x: projectile.position.x, y: projectile.position.y },
+        troubadourPosition: fromScreen(troubadourFeet),
+        troubadourAngle: -troubadour.angle,
+        troubadourKilled,
       };
     }
 
@@ -398,14 +465,17 @@
         angle: dynamic.angle,
         damage: dynamic.damage,
       }));
-      const defeated = defeatedElapsed >= 2;
+      const towerCollapsed = collapsedElapsed >= 2;
       onComplete({
         tower,
         joints: finalFrame.joints,
         debris: finalFrame.debris,
         brokenJoints: brokenIds.size,
         fracturedMembers: fracturedIds.size,
-        defeated,
+        towerCollapsed,
+        troubadourPosition: finalFrame.troubadourPosition,
+        troubadourAngle: finalFrame.troubadourAngle,
+        troubadourKilled,
       });
     }
 
@@ -433,23 +503,23 @@
           Matter.Composite.remove(engine.world, projectile);
         }
 
-        const quiet = [...bodies.values(), ...debrisBodies.values()].every((body) => (
+        const quiet = [...bodies.values(), ...debrisBodies.values(), troubadour].every((body) => (
           Matter.Vector.magnitude(body.velocity) < 0.24
           && Math.abs(body.angularVelocity) < 0.012
         ));
         if (projectileRemoved && quiet) {
           stableElapsed += STEP_MS / 1000;
           if (maxTowerHeight(bodies) < startingHeight / 2) {
-            defeatedElapsed += STEP_MS / 1000;
+            collapsedElapsed += STEP_MS / 1000;
           } else {
-            defeatedElapsed = 0;
+            collapsedElapsed = 0;
           }
         } else {
           stableElapsed = 0;
-          defeatedElapsed = 0;
+          collapsedElapsed = 0;
         }
 
-        if (defeatedElapsed >= 2 || (stableElapsed >= 1 && defeatedElapsed === 0) || shotElapsed >= 10) {
+        if (collapsedElapsed >= 2 || (stableElapsed >= 1 && collapsedElapsed === 0) || shotElapsed >= 10) {
           complete();
           return;
         }

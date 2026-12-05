@@ -119,11 +119,13 @@
   ]);
 
   const buildGridSize = 0.5;
-  const materialCosts = Object.freeze({ wood: 100, brick: 180, iron: 260 });
+  const materialCostsPerFoot = Object.freeze({ wood: 50, brick: 90, iron: 130 });
+  const cannonBaseShotCost = 50;
+  const cannonPowerCostPerPercent = 2;
   const startingCoins = 1000;
   const heightRewardThreshold = 10;
   const heightRewardCoins = 200;
-  const towerDefeatRewardCoins = 300;
+  const troubadourVictoryRewardCoins = 300;
   const buildArea = Object.freeze({
     left: -10,
     right: 10,
@@ -132,6 +134,7 @@
   });
   const memberThickness = 0.22;
   const contactTolerance = 0.18;
+  const minimumEndpointConnectionAngle = Math.PI / 12;
   const geometryEpsilon = 0.001;
   const overlapTolerance = 0.02;
 
@@ -156,6 +159,14 @@
     };
   }
 
+  function cannonShotCost(power) {
+    return cannonBaseShotCost + power * cannonPowerCostPerPercent;
+  }
+
+  function getMemberCost(material, length) {
+    return Math.ceil(materialCostsPerFoot[material] * length - 1e-9);
+  }
+
   function normalizeName(value, defaultName) {
     const name = typeof value === "string" ? value.trim() : "";
     return name || defaultName;
@@ -171,17 +182,57 @@
     };
   }
 
-  function getTowerHeight(tower) {
-    return tower.reduce(
-      (height, member) => Math.max(height, getMemberBounds(member).top),
-      0,
-    );
+  function getTowerHeight(player) {
+    const members = player.tower || [];
+    const memberById = new Map(members.map((member) => [member.id, member]));
+    const neighbors = new Map(members.map((member) => [member.id, new Set()]));
+    for (const joint of player.joints || []) {
+      if (joint.type !== "pinned" || !Array.isArray(joint.memberIds)) {
+        continue;
+      }
+      const [first, second] = joint.memberIds;
+      if (neighbors.has(first) && neighbors.has(second)) {
+        neighbors.get(first).add(second);
+        neighbors.get(second).add(first);
+      }
+    }
+
+    const visited = new Set();
+    let highest = 0;
+    for (const member of members) {
+      if (visited.has(member.id)) {
+        continue;
+      }
+      const component = [];
+      const stack = [member.id];
+      visited.add(member.id);
+      while (stack.length) {
+        const current = stack.pop();
+        component.push(memberById.get(current));
+        for (const neighbor of neighbors.get(current)) {
+          if (!visited.has(neighbor)) {
+            visited.add(neighbor);
+            stack.push(neighbor);
+          }
+        }
+      }
+      if (
+        component.length < 2
+        || !component.some((part) => getMemberBounds(part).bottom <= geometryEpsilon)
+      ) {
+        continue;
+      }
+      for (const part of component) {
+        highest = Math.max(highest, getMemberBounds(part).top);
+      }
+    }
+    return highest;
   }
 
   function awardHeightReward(player) {
     if (
       player.heightRewardClaimed
-      || getTowerHeight(player.tower) < heightRewardThreshold
+      || getTowerHeight(player) < heightRewardThreshold
     ) {
       return { player, awarded: 0 };
     }
@@ -196,10 +247,10 @@
     };
   }
 
-  function getAffordabilityError(player, material) {
-    const cost = materialCosts[material];
+  function getAffordabilityError(player, material, length) {
+    const cost = getMemberCost(material, length);
     if (player.coins < cost) {
-      return `${material} costs ${cost} coins, but only ${player.coins} coins are available.`;
+      return `${material} member (${length.toFixed(2)} ft) costs ${cost} coins, but only ${player.coins} coins are available.`;
     }
     return null;
   }
@@ -344,6 +395,53 @@
     };
   }
 
+  function getMemberCenterlineEndpoints(member) {
+    const direction = { x: Math.cos(member.angle), y: Math.sin(member.angle) };
+    return [
+      {
+        x: member.center.x - direction.x * member.length / 2,
+        y: member.center.y - direction.y * member.length / 2,
+      },
+      {
+        x: member.center.x + direction.x * member.length / 2,
+        y: member.center.y + direction.y * member.length / 2,
+      },
+    ];
+  }
+
+  function getNearEndpointConnectionPoint(member, other) {
+    const memberEndpoints = getMemberCenterlineEndpoints(member);
+    const otherEndpoints = getMemberCenterlineEndpoints(other);
+    for (const first of memberEndpoints) {
+      for (const second of otherEndpoints) {
+        if (Math.hypot(first.x - second.x, first.y - second.y) <= contactTolerance) {
+          return {
+            x: (first.x + second.x) / 2,
+            y: (first.y + second.y) / 2,
+          };
+        }
+      }
+    }
+
+    const directionsCross = Math.abs(Math.sin(member.angle - other.angle));
+    if (directionsCross <= Math.sin(minimumEndpointConnectionAngle)) {
+      return null;
+    }
+    for (const point of memberEndpoints) {
+      const closest = closestPointOnSegment(point, otherEndpoints[0], otherEndpoints[1]);
+      if (Math.hypot(point.x - closest.x, point.y - closest.y) <= contactTolerance) {
+        return { x: (point.x + closest.x) / 2, y: (point.y + closest.y) / 2 };
+      }
+    }
+    for (const point of otherEndpoints) {
+      const closest = closestPointOnSegment(point, memberEndpoints[0], memberEndpoints[1]);
+      if (Math.hypot(point.x - closest.x, point.y - closest.y) <= contactTolerance) {
+        return { x: (point.x + closest.x) / 2, y: (point.y + closest.y) / 2 };
+      }
+    }
+    return null;
+  }
+
   function validatePlacement(player, member) {
     const bounds = getMemberBounds(member);
     if (
@@ -358,16 +456,22 @@
     const connections = [];
     for (const existing of player.tower) {
       const overlap = getPolygonOverlap(member, existing);
+      const centerlineIntersection = getCenterlineIntersection(member, existing);
       const connected = getConnectionPoint(member, existing);
+      const nearEndpointConnection = getNearEndpointConnectionPoint(member, existing);
       if (
         overlap.overlaps
         && overlap.depth > overlapTolerance
-        && !getCenterlineIntersection(member, existing)
+        && !centerlineIntersection
+        && !nearEndpointConnection
       ) {
         return { error: "Members may cross at a joint, but cannot occupy the same space." };
       }
-      if (connected) {
-        connections.push({ memberId: existing.id, point: connected });
+      if (connected || nearEndpointConnection) {
+        connections.push({
+          memberId: existing.id,
+          point: connected || nearEndpointConnection,
+        });
       }
     }
 
@@ -426,7 +530,11 @@
     if (result.error) {
       return { valid: false, error: result.error };
     }
-    const affordabilityError = getAffordabilityError(player, state.selectedMaterial);
+    const length = Math.hypot(
+      center.x - state.pendingMemberStart.x,
+      center.y - state.pendingMemberStart.y,
+    );
+    const affordabilityError = getAffordabilityError(player, state.selectedMaterial, length);
     if (affordabilityError) {
       return { valid: false, error: affordabilityError };
     }
@@ -441,6 +549,9 @@
           name: normalizeName(playerNames[0], "Player 1"),
           coins: startingCoins,
           heightRewardClaimed: false,
+          troubadourAlive: true,
+          troubadourPosition: global.MadBardsTroubadourLayout.getStartingPosition(0),
+          troubadourAngle: 0,
           tower: starterTower.map((member) => ({
             ...member,
             center: { ...member.center },
@@ -456,6 +567,9 @@
           name: normalizeName(playerNames[1], "Player 2"),
           coins: startingCoins,
           heightRewardClaimed: false,
+          troubadourAlive: true,
+          troubadourPosition: global.MadBardsTroubadourLayout.getStartingPosition(1),
+          troubadourAngle: 0,
           tower: starterTower.map((member) => ({
             ...member,
             center: { ...member.center },
@@ -512,6 +626,44 @@
           pendingMemberStart: null,
           buildMessage: "",
           buildError: false,
+        };
+      }
+      case "MOVE_TROUBADOUR": {
+        if (
+          state.screen !== "match"
+          || state.phase !== "build"
+          || !action.position
+          || !Number.isInteger(state.activePlayerIndex)
+          || state.activePlayerIndex < 0
+          || state.activePlayerIndex >= state.players.length
+        ) {
+          return state;
+        }
+        const playerIndex = state.activePlayerIndex;
+        const player = state.players[playerIndex];
+        if (player.troubadourAlive === false) {
+          return state;
+        }
+        const position = global.MadBardsTroubadourLayout.constrainPosition(
+          action.position,
+          player.troubadourAngle,
+        );
+        if (
+          !position
+          || (
+            position.x === player.troubadourPosition.x
+            && position.y === player.troubadourPosition.y
+          )
+        ) {
+          return state;
+        }
+        return {
+          ...state,
+          players: state.players.map((currentPlayer, index) => (
+            index === playerIndex
+              ? { ...currentPlayer, troubadourPosition: position }
+              : currentPlayer
+          )),
         };
       }
       case "END_FIRE_PHASE": {
@@ -656,7 +808,12 @@
         if (placement.error) {
           return { ...state, buildMessage: placement.error, buildError: true };
         }
-        const affordabilityError = getAffordabilityError(player, state.selectedMaterial);
+        const cost = getMemberCost(state.selectedMaterial, member.length);
+        const affordabilityError = getAffordabilityError(
+          player,
+          state.selectedMaterial,
+          member.length,
+        );
         if (affordabilityError) {
           return { ...state, buildMessage: affordabilityError, buildError: true };
         }
@@ -669,7 +826,7 @@
         }));
         const heightRewardedPlayer = awardHeightReward({
           ...player,
-          coins: player.coins - materialCosts[state.selectedMaterial],
+          coins: player.coins - cost,
           tower: [...player.tower, member],
           joints: [...player.joints, ...joints],
         });
@@ -681,7 +838,7 @@
           players,
           nextMemberId: state.nextMemberId + 1,
           pendingMemberStart: null,
-          buildMessage: `${state.selectedMaterial} member placed (${member.length.toFixed(2)} ft). Cost: ${materialCosts[state.selectedMaterial]} coins.${heightRewardedPlayer.awarded ? ` Reached ${heightRewardThreshold} ft: earned ${heightRewardedPlayer.awarded} coins.` : ""}`,
+          buildMessage: `${state.selectedMaterial} member placed (${member.length.toFixed(2)} ft). Cost: ${cost} coins.${heightRewardedPlayer.awarded ? ` Reached ${heightRewardThreshold} ft: earned ${heightRewardedPlayer.awarded} coins.` : ""}`,
           buildError: false,
         };
       }
@@ -782,20 +939,47 @@
           return { ...state, cannonPower: action.value };
         }
         return state;
-      case "FIRE_CANNON":
+      case "FIRE_CANNON": {
         if (state.screen !== "match" || state.phase !== "fire") {
           return state;
         }
-        return { ...state, phase: "simulation", shotCount: (state.shotCount || 0) + 1 };
+        const shooter = state.players[state.activePlayerIndex];
+        const cost = cannonShotCost(state.cannonPower);
+        if (!shooter || shooter.coins < cost) {
+          return state;
+        }
+        const players = state.players.map((player, index) => (
+          index === state.activePlayerIndex
+            ? { ...player, coins: player.coins - cost }
+            : player
+        ));
+        return {
+          ...state,
+          players,
+          phase: "simulation",
+          shotCount: (state.shotCount || 0) + 1,
+        };
+      }
       case "FINISH_SIMULATION": {
         if (state.screen !== "match" || state.phase !== "simulation") {
           return state;
         }
         const shooterIndex = state.activePlayerIndex;
         const defenderIndex = 1 - shooterIndex;
+        const troubadourKilled = action.troubadourKilled === true
+          && state.players[defenderIndex].troubadourAlive !== false;
         const players = state.players.map((player, index) => {
           let updatedPlayer = player;
           if (index === defenderIndex) {
+            const troubadourAngle = Number.isFinite(action.troubadourAngle)
+              ? action.troubadourAngle
+              : player.troubadourAngle;
+            const troubadourPosition = action.troubadourPosition
+              ? global.MadBardsTroubadourLayout.constrainPosition(
+                action.troubadourPosition,
+                troubadourAngle,
+              ) || player.troubadourPosition
+              : player.troubadourPosition;
             updatedPlayer = {
               ...updatedPlayer,
               tower: Array.isArray(action.tower) ? action.tower : player.tower,
@@ -804,17 +988,20 @@
                 ...(player.debris || []),
                 ...(Array.isArray(action.debris) ? action.debris : []),
               ],
+              troubadourPosition,
+              troubadourAngle,
+              troubadourAlive: player.troubadourAlive !== false && !troubadourKilled,
             };
           }
-          if (action.defeated && index === shooterIndex) {
+          if (troubadourKilled && index === shooterIndex) {
             updatedPlayer = {
               ...updatedPlayer,
-              coins: updatedPlayer.coins + towerDefeatRewardCoins,
+              coins: updatedPlayer.coins + troubadourVictoryRewardCoins,
             };
           }
           return updatedPlayer;
         });
-        if (action.defeated) {
+        if (troubadourKilled) {
           return {
             ...state,
             players,
@@ -824,21 +1011,20 @@
             outcome: {
               type: "winner",
               winnerIndex: shooterIndex,
-              rewardCoins: towerDefeatRewardCoins,
+              rewardCoins: troubadourVictoryRewardCoins,
             },
           };
         }
         return {
           ...state,
           players,
-          activePlayerIndex: shooterIndex === 0 ? 1 : 0,
-          phase: shooterIndex === 0 ? "fire" : "build",
-          turn: state.turn + (shooterIndex === 1 ? 1 : 0),
-          shotCount: 0,
-          editorTool: shooterIndex === 0 ? null : "member",
+          activePlayerIndex: shooterIndex,
+          phase: "fire",
+          editorTool: null,
           selectedMemberId: null,
           pendingMemberStart: null,
           buildMessage: [
+            action.towerCollapsed ? "The tower collapsed, but the troubadour survived." : "",
             action.fracturedMembers
               ? `${action.fracturedMembers} member${action.fracturedMembers === 1 ? "" : "s"} fractured.`
               : "",
@@ -878,17 +1064,20 @@
 
   global.TowerSiege = global.TowerSiege || {};
   Object.assign(global.TowerSiege, {
+    cannonShotCost,
     buildGridSize,
+    buildAreaBounds: buildArea,
     createInitialState,
     heightRewardCoins,
     heightRewardThreshold,
-    materialCosts,
+    getMemberCost,
+    materialCostsPerFoot,
     pointInsideBuildArea,
     previewPlacement,
     reduceMatchState,
     startingCoins,
     starterJoints,
     starterTower,
-    towerDefeatRewardCoins,
+    troubadourVictoryRewardCoins,
   });
 })(window);

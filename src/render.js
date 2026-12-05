@@ -1,6 +1,7 @@
 (function (global) {
   const game = global.TowerSiege;
   const cannonLayout = global.MadBardsCannonLayout;
+  const troubadourLayout = global.MadBardsTroubadourLayout;
   const SCALE = 36;
   const PREVIEW_THICKNESS = 0.32;
   const ORIGIN_X = 360;
@@ -67,11 +68,13 @@
     }
     return `
       <g class="build-ghost${buildState.selectedMaterial === "brick" ? " material-brick" : ""}"
-        data-build-ghost aria-hidden="true" clip-path="url(#build-area-clip-${playerIndex})">
-        <rect class="build-ghost-member" x="-36" y="${-PREVIEW_THICKNESS * SCALE / 2}" width="72" height="${PREVIEW_THICKNESS * SCALE}" rx="3"></rect>
-        <circle class="build-ghost-endpoint build-ghost-start" cx="0" cy="0" r="3"></circle>
-        <circle class="build-ghost-endpoint build-ghost-end" cx="0" cy="0" r="3"></circle>
-        <text class="build-ghost-length" x="0" y="0" text-anchor="middle"></text>
+        data-build-ghost aria-hidden="true">
+        <g clip-path="url(#build-area-clip-${playerIndex})">
+          <rect class="build-ghost-member" x="-36" y="${-PREVIEW_THICKNESS * SCALE / 2}" width="72" height="${PREVIEW_THICKNESS * SCALE}" rx="3"></rect>
+          <circle class="build-ghost-endpoint build-ghost-start" cx="0" cy="0" r="3"></circle>
+          <circle class="build-ghost-endpoint build-ghost-end" cx="0" cy="0" r="3"></circle>
+        </g>
+        <text class="build-ghost-price" x="0" y="0" text-anchor="middle"></text>
       </g>
     `;
   }
@@ -150,6 +153,9 @@
     buildState = null,
     cannonState = null,
     debris = [],
+    troubadourAlive = true,
+    troubadourPosition = null,
+    troubadourAngle = 0,
   ) {
     const buildable = Boolean(buildState);
     const grid = buildable ? renderBuildGrid() : "";
@@ -159,6 +165,28 @@
     const cannon = cannonState && playerIndex === cannonState.shooterIndex
       ? renderCannon(cannonState.shooterIndex, cannonState.angle, cannonState.isFiring)
       : "";
+    const troubadourPose = troubadourLayout.getPose(
+      playerIndex,
+      troubadourPosition || undefined,
+      troubadourAngle,
+    );
+    const troubadourColor = playerIndex === 0 ? "purple" : "green";
+    const isTroubadourAlive = troubadourAlive !== false;
+    const canMoveTroubadour = buildable && isTroubadourAlive;
+    const troubadour = `
+      <g class="troubadour-character${isTroubadourAlive ? "" : " is-dead"}${canMoveTroubadour ? " is-draggable" : ""}"
+        data-troubadour
+        ${canMoveTroubadour ? 'data-troubadour-movable="true"' : ""}
+        data-troubadour-name="${escapeHtml(playerName)}"
+        aria-label="${escapeHtml(playerName)}'s troubadour, ${isTroubadourAlive ? "alive" : "fallen"}${canMoveTroubadour ? ". Drag to move during your build phase." : ""}"
+        transform="translate(${troubadourPose.feet.x} ${troubadourPose.feet.y}) rotate(${-troubadourPose.angle * 180 / Math.PI}) scale(${troubadourPose.facing} 1)">
+        <title>${escapeHtml(playerName)}'s troubadour, ${isTroubadourAlive ? "alive" : "fallen"}${canMoveTroubadour ? ". Drag to move during your build phase." : ""}</title>
+        <image href="assets/troubadour-cartoon-${troubadourColor}.png"
+          x="${troubadourPose.image.x}" y="${troubadourPose.image.y}"
+          width="${troubadourPose.image.width}" height="${troubadourPose.image.height}"
+          preserveAspectRatio="xMidYMax meet"></image>
+      </g>
+    `;
     const members = tower
       .map((member) => {
         const selected = buildable && buildState.editorTool === "select"
@@ -207,7 +235,7 @@
           ${buildable ? `data-build-area="true" data-editor-tool="${buildState.editorTool || ""}"` : ""}
           data-player-index="${playerIndex}"
           role="img"
-          aria-label="${escapeHtml(playerName)}'s tower with ${tower.length} members${buildable ? ". Major grid squares are 2 feet; maximum height is 20 feet." : ""}">
+          aria-label="${escapeHtml(playerName)}'s tower with ${tower.length} members and a ${isTroubadourAlive ? "living" : "fallen"} troubadour${buildable ? ". Major grid squares are 2 feet; maximum height is 20 feet." : ""}">
           <defs>
             <pattern id="brick-texture-${playerIndex}" width="36" height="8" patternUnits="userSpaceOnUse">
               <rect width="36" height="8" fill="#c64b3c"></rect>
@@ -218,11 +246,11 @@
             </pattern>
             ${buildAreaClip}
           </defs>
-          <title>${escapeHtml(playerName)}'s tower</title>
+          <title>${escapeHtml(playerName)}'s tower and troubadour</title>
           ${grid}
           ${renderBuildGhost(buildState, playerIndex)}
           <line class="tower-ground" x1="${GRID_LEFT}" y1="${GROUND_Y + 1}" x2="${GRID_WIDTH}" y2="${GROUND_Y + 1}"></line>
-          ${cannon}${members}${connectionPoints}
+          ${cannon}${members}${connectionPoints}${troubadour}
           <g class="settled-debris-layer" data-settled-debris-layer>${renderDebris(debris)}</g>
           <g class="active-debris-layer" data-active-debris-layer></g>
         </svg>
@@ -301,6 +329,15 @@
 
   function renderPlayer(player, index, state) {
     const active = index === state.activePlayerIndex;
+    const troubadourAlive = player.troubadourAlive !== false;
+    const troubadourColor = index === 0 ? "purple" : "green";
+    const troubadourStatus = troubadourAlive ? "" : `
+        <div class="player-troubadour-status is-dead"
+          aria-label="${escapeHtml(player.name)}'s troubadour fallen">
+          <img src="assets/troubadour-cartoon-${troubadourColor}.png" alt="">
+          <span>TROUBADOUR FALLEN</span>
+        </div>
+      `;
     const buildState = active && state.phase === "build"
       ? {
         editorTool: state.editorTool,
@@ -326,6 +363,7 @@
           </div>
           ${active ? '<span class="active-pill"><i></i> UP NOW</span>' : '<span class="waiting-label">ON DECK</span>'}
         </div>
+        ${troubadourStatus}
         <div class="tower-wrap">
           ${renderTower(
             player.tower,
@@ -335,6 +373,9 @@
             buildState,
             cannonState,
             player.debris,
+            player.troubadourAlive,
+            player.troubadourPosition,
+            player.troubadourAngle,
           )}
           <span class="tower-caption">${members} MEMBERS</span>
         </div>
@@ -355,7 +396,7 @@
           type="button" data-action="select-material" data-material="${material}"
           aria-pressed="${state.selectedMaterial === material}">
           <span>${material[0].toUpperCase()}${material.slice(1)}</span>
-          <span class="material-cost coin-value">${renderCoinIcon()}${formatCoins(game.materialCosts[material])}</span>
+          <span class="material-cost coin-value">${renderCoinIcon()}${formatCoins(game.materialCostsPerFoot[material])}/ft</span>
         </button>
       `;
       return `
@@ -393,10 +434,17 @@
         <section class="phase-panel" aria-labelledby="phase-title">
           <div class="phase-kicker"><span class="phase-marker phase-marker-fire"></span> TURN ${state.turn} <span class="phase-divider">/</span> SHOT ${state.shotCount}</div>
           <h2 id="phase-title">Shot in flight</h2>
-          <p>The cannonball is in flight. Both towers settle before the next player's action.</p>
+          <p>The cannonball is in flight. After it settles, you can fire again or end your firing turn.</p>
         </section>
       `;
     }
+
+    const shooter = state.players[state.activePlayerIndex];
+    const shotCost = game.cannonShotCost(state.cannonPower);
+    const canAffordShot = shooter.coins >= shotCost;
+    const shotFeedback = canAffordShot
+      ? `${state.shotCount ? `${state.shotCount} shot${state.shotCount === 1 ? "" : "s"} fired. ` : ""}Higher power costs more coins.`
+      : `Not enough coins to fire. You need ${formatCoins(shotCost - shooter.coins)} more.`;
 
     return `
       <section class="phase-panel" aria-labelledby="phase-title">
@@ -410,11 +458,17 @@
             <label for="cannon-power">Power <output>${state.cannonPower}%</output></label>
             <input id="cannon-power" type="range" min="0" max="100" step="1"
               value="${state.cannonPower}" data-action="set-cannon" data-control="power">
+            <p class="shot-price">Shot cost: <strong><span data-shot-cost>${shotCost.toLocaleString("en-US")}</span> coins</strong> (50 base + 2 per power point)</p>
           </div>
-          <button class="button button-primary" type="button" data-action="fire-cannon">
-            <span>Fire</span><span class="button-arrow" aria-hidden="true">→</span>
-          </button>
+          <div class="fire-actions">
+            <button class="button button-primary" type="button" data-action="fire-cannon" ${canAffordShot ? "" : "disabled"}>
+              <span>Fire for <span data-shot-cost>${shotCost.toLocaleString("en-US")}</span> coins</span><span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="button button-quiet" type="button" data-action="end-fire-phase">End firing</button>
+          </div>
         </div>
+        ${state.buildMessage ? `<p class="fire-result-message" role="status">${escapeHtml(state.buildMessage)}</p>` : ""}
+        <p class="fire-feedback" data-shot-feedback role="status">${escapeHtml(shotFeedback)}</p>
       </section>
     `;
   }
@@ -476,8 +530,8 @@
         </header>
         <section class="result-card">
           <p class="eyebrow">MATCH COMPLETE</p>
-          <h1>${isDraw ? "A draw." : `${escapeHtml(winner.name)}<br>stands tall.`}</h1>
-          <p class="result-copy">${isDraw ? "Both towers fell together." : "The last tower standing wins the yard."}</p>
+          <h1>${isDraw ? "A draw." : `${escapeHtml(winner.name)}<br>kept their troubadour alive.`}</h1>
+          <p class="result-copy">${isDraw ? "Both troubadours fell together." : `${escapeHtml(winner.name)}'s troubadour survived.`}</p>
           ${victoryReward
             ? `<p class="result-reward">Victory reward: <strong class="coin-value">${renderCoinIcon()}+${formatCoins(victoryReward)}</strong></p>`
             : ""}
@@ -492,6 +546,9 @@
                   null,
                   null,
                   player.debris,
+                  player.troubadourAlive,
+                  player.troubadourPosition,
+                  player.troubadourAngle,
                 )}
                 <span>${escapeHtml(player.name)}</span>
               </div>

@@ -385,6 +385,14 @@ p {
   box-shadow: 0 5px 0 #793c2c;
 }
 
+.button:disabled,
+.button:disabled:hover {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  box-shadow: none;
+}
+
 .button-wide {
   justify-content: space-between;
   width: 100%;
@@ -609,6 +617,32 @@ p {
   gap: 9px;
 }
 
+.player-troubadour-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 23px;
+  color: #466548;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.player-troubadour-status img {
+  width: 18px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.player-troubadour-status.is-dead {
+  color: #8a4c3a;
+}
+
+.player-troubadour-status.is-dead img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
 .player-name {
   color: #315b3c;
   font-size: 14px;
@@ -693,6 +727,32 @@ p {
   cursor: grabbing;
 }
 
+.troubadour-character {
+  pointer-events: none;
+}
+
+.troubadour-character.is-draggable {
+  cursor: grab;
+  pointer-events: visiblePainted;
+}
+
+.troubadour-character.is-draggable:active {
+  cursor: grabbing;
+}
+
+.troubadour-character image {
+  overflow: visible;
+  transition: filter 180ms ease, opacity 180ms ease, transform 180ms ease;
+}
+
+.troubadour-character.is-dead image {
+  filter: grayscale(1);
+  opacity: 0.55;
+  transform: rotate(78deg);
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
 .build-grid-background {
   fill: rgba(255, 250, 222, 0.26);
   stroke: rgba(69, 107, 73, 0.55);
@@ -736,15 +796,16 @@ p {
   stroke-width: 1.5;
 }
 
-.build-ghost-length {
+.build-ghost-price {
   fill: #372b20;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 7px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
   paint-order: stroke;
   stroke: #fff8df;
   stroke-linejoin: round;
-  stroke-width: 2.5px;
+  stroke-width: 3px;
 }
 
 .build-ghost.is-invalid .build-ghost-member {
@@ -1233,6 +1294,16 @@ p {
   gap: 24px;
 }
 
+.fire-actions {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 10px;
+}
+
+.fire-actions .button {
+  width: 190px;
+}
+
 .cannon-controls {
   display: grid;
   grid-template-columns: 1fr;
@@ -1264,6 +1335,17 @@ p {
   cursor: pointer;
 }
 
+.cannon-controls .shot-price {
+  margin: 4px 0 0;
+  color: #687664;
+  font-size: 12px;
+}
+
+.shot-price strong {
+  color: #a95135;
+  font-variant-numeric: tabular-nums;
+}
+
 .phase-panel p {
   color: #687664;
   font-size: 13px;
@@ -1282,6 +1364,16 @@ p {
   font-size: 13px;
 }
 
+.phase-panel .fire-feedback,
+.phase-panel .fire-result-message {
+  margin: 10px 0 0;
+}
+
+.phase-panel .fire-result-message {
+  color: #315b3c;
+  font-weight: 800;
+}
+
 @media (max-width: 600px) {
   .fire-controls-layout {
     flex-direction: column;
@@ -1292,6 +1384,12 @@ p {
   .cannon-controls {
     flex-basis: auto;
     max-width: none;
+  }
+
+  .fire-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
   }
 
   .fire-controls-layout .button {

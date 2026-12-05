@@ -569,3 +569,11 @@ Timestamps use Mountain Time, with the UTC offset shown.
 - **Prompt:** Clarification: run troubadour physics only during shot simulations; falling or landing alone should not kill them, while the existing cannonball and moving-debris death rules remain.
 - **Changed:** Kept build-phase troubadour movement physics-free, applied gravity and collisions only during shots, and retained hit-based death rules while making ground landing nonlethal.
 - **Worked:** Yes. A controlled shot simulation moved the troubadour from 8.25 feet to ground level, kept it alive, and persisted the clamped final position.
+
+## Entry 82
+
+- **Date/time:** 2026-12-04 21:33:39.369 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** The trajectories seem off. They aren't following the line they should when they come out of the cannon
+- **Changed:** Preserved the displayed trajectory's launch angle while mapping it across the arena and compensated for the first fixed physics step's gravity impulse. Updated the firing requirements and acceptance test.
+- **Worked:** Yes. Browser tests confirmed the first displayed segment starts at the muzzle and follows the selected angle from both sides at 45 degrees and from Player 1 at 22 degrees.

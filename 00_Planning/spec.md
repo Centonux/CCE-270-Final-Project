@@ -40,7 +40,7 @@ The initial build-area bounds are x = -10 to 10 feet and y = -0.11 to 20 feet. T
 - After Player 1 ends firing, Player 2 may fire; after Player 2 ends firing, the next build round begins.
 - Show an ornate medieval cannon on the active player's side, aimed toward the opponent's tower. Give it a black iron barrel with iron bands, a timber carriage with raised side cheeks that overlap part of the barrel around its pivot, and wood-colored wheels spaced apart on a longer wheelbase; the angle control aims the barrel.
 - Add a brief muzzle flash when firing. Keep the cannon fixed in place and do not show a predicted projectile path.
-- During the shot, visibly render the metallic cannonball traveling from the cannon's muzzle across the arena to the opponent's tower.
+- During the shot, visibly render the metallic cannonball traveling from the cannon's muzzle across the arena to the opponent's tower. The first segment of the displayed path must align with the barrel centerline at the selected angle; preserve that launch angle when mapping the simulated path across the arena, then show its gravity-driven arc.
 - No trajectory preview is provided.
 
 **Proposed initial controls (confirm during design review):**
@@ -202,7 +202,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 7. **Simulate a cannon impact**
    - Exact inputs: Complete a build phase, set angle to `45` degrees and power to `50` percent, and fire once.
-   - Expected output: A fixed black iron cannon with raised wooden cheeks covering part of the barrel at its pivot and wood-colored wheels appears on the active player's side. It aims at the defender's tower, flashes briefly, and the metallic cannonball is visibly animated from the muzzle across the arena to the tower. The cannonball and tower use Matter.js bodies/constraints under standard Earth gravity; a collision visibly transfers impulse to the tower; the simulation advances at fixed 1/60-second steps, shows no predicted trajectory, and advances the turn only after the shot and tower settle.
+   - Expected output: A fixed black iron cannon with raised wooden cheeks covering part of the barrel at its pivot and wood-colored wheels appears on the active player's side. It aims at the defender's tower, flashes briefly, and the metallic cannonball is visibly animated from the muzzle across the arena to the tower. Its initial path follows the selected barrel angle, then curves under standard Earth gravity. The cannonball and tower use Matter.js bodies/constraints; a collision visibly transfers impulse to the tower; the simulation advances at fixed 1/60-second steps, shows no predicted trajectory, and advances the turn only after the shot and tower settle.
 
 8. **Load title artwork offline**
    - Exact inputs: Open `index.html` without network access at desktop width and at `375` pixels wide; start a match and inspect the title lockup.
@@ -292,6 +292,10 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Exact inputs: Move the defender's troubadour to `(4.25, 8.25)` feet during their build phase, then resolve a shot whose cannonball and tower debris miss it.
    - Expected output: During shot simulation, the troubadour body falls under standard gravity and collides with the ground and tower members. Its artwork follows its physical position and rotation, its final position persists for later turns, and landing alone does not kill it.
 
+30. **Keep the projectile path aligned with the cannon**
+   - Exact inputs: Fire at `45` degrees from each player's side and record the projectile's initial screen positions after launch.
+   - Expected output: The ball begins at the muzzle, and its first movement segment is tangent to the barrel centerline for both firing directions. The displayed path preserves the simulated launch angle while crossing the arena, then curves under gravity.
+
 ## Property checks
 
 - Placement invariants hold after every action: each member's footprint is inside its player's build area; member bodies do not overlap except at valid connections; members may be disconnected, with joints created only at detected contacts; and a successful purchase charges exactly its material cost.
@@ -309,6 +313,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - The height reward considers only ground-contacting, joint-connected components of at least two members; isolated or unsupported high members do not count.
 - Member-placement pointers up to 0.5 feet outside an edge clamp to that edge before snapping; farther points do not create or preview placements.
 - The live member preview shows only its coin price in a readable 16-CSS-pixel label, never its length.
+- The displayed cannonball path begins along the barrel's selected angle in both firing directions and preserves that angle when mapped between player panels.
 - During shot simulations, troubadours are dynamic bodies under gravity and collide with the ground, tower, and debris. Direct cannonball hits, moving-member hits, and active-splinter hits kill; falling or landing alone does not.
 - Each shot is charged exactly 50 coins plus 2 coins per power percentage point before simulation; unaffordable shots cannot start, and a player's balance never falls below 0.
 - Only one cannonball can exist at a time. Another shot can start only after the current shot settles, and either player can end firing without taking another shot.

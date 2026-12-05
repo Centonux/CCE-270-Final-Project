@@ -346,14 +346,22 @@
     const cannonStart = svgPointToClient(shooterSvg, pose.launch);
     const targetAimX = ORIGIN_X - pose.direction * 40;
     const targetAim = svgPointToClient(svg, { x: targetAimX, y: pose.projectile.y });
+    const targetStart = svgPointToClient(svg, pose.projectile);
+    const targetScreenRange = targetAim.x - targetStart.x;
     const projectileRange = targetAimX - pose.projectile.x;
-    if (projectileRange === 0) {
+    if (projectileRange === 0 || targetScreenRange === 0) {
       throw new Error("The cannonball's target range cannot be zero.");
     }
     const progress = (frame.projectile.x - pose.projectile.x) / projectileRange;
     const projectileScreenX = cannonStart.x
       + (targetAim.x - cannonStart.x) * progress;
-    const projectileScreenY = svgPointToClient(svg, frame.projectile).y;
+    const targetPosition = svgPointToClient(svg, frame.projectile);
+    const trajectoryScale = (targetAim.x - cannonStart.x) / targetScreenRange;
+    if (!Number.isFinite(trajectoryScale)) {
+      throw new Error("Cannot preserve the cannonball's launch angle across the arena.");
+    }
+    const projectileScreenY = cannonStart.y
+      + (targetPosition.y - targetStart.y) * trajectoryScale;
     const arenaBounds = arena.getBoundingClientRect();
     const transform = svg.getScreenCTM();
     if (!transform) {

@@ -182,9 +182,12 @@
     );
     const speed = 180 + power * 7.5;
     const radians = angleDegrees * Math.PI / 180;
+    const launchGravityCorrection = (
+      engine.gravity.y * engine.gravity.scale * STEP_MS * STEP_MS
+    );
     Matter.Body.setVelocity(projectile, {
       x: projectileDirection * speed * Math.cos(radians) / 60,
-      y: -speed * Math.sin(radians) / 60,
+      y: -speed * Math.sin(radians) / 60 - launchGravityCorrection,
     });
     compositeItems.push(projectile);
     Matter.Composite.add(engine.world, compositeItems);

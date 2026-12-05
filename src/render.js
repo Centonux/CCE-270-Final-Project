@@ -300,17 +300,19 @@
       <section class="phase-panel" aria-labelledby="phase-title">
         <div class="phase-kicker"><span class="phase-marker phase-marker-fire"></span> TURN ${state.turn} <span class="phase-divider">/</span> PHASE 02</div>
         <h2 id="phase-title">Fire phase</h2>
-        <div class="cannon-controls">
-          <label for="cannon-angle">Angle <output>${state.cannonAngle}°</output></label>
-          <input id="cannon-angle" type="range" min="20" max="70" step="1"
-            value="${state.cannonAngle}" data-action="set-cannon" data-control="angle">
-          <label for="cannon-power">Power <output>${state.cannonPower}%</output></label>
-          <input id="cannon-power" type="range" min="0" max="100" step="1"
-            value="${state.cannonPower}" data-action="set-cannon" data-control="power">
+        <div class="fire-controls-layout">
+          <div class="cannon-controls">
+            <label for="cannon-angle">Angle <output>${state.cannonAngle}°</output></label>
+            <input id="cannon-angle" type="range" min="20" max="70" step="1"
+              value="${state.cannonAngle}" data-action="set-cannon" data-control="angle">
+            <label for="cannon-power">Power <output>${state.cannonPower}%</output></label>
+            <input id="cannon-power" type="range" min="0" max="100" step="1"
+              value="${state.cannonPower}" data-action="set-cannon" data-control="power">
+          </div>
+          <button class="button button-primary" type="button" data-action="fire-cannon">
+            <span>Fire</span><span class="button-arrow" aria-hidden="true">→</span>
+          </button>
         </div>
-        <button class="button button-primary" type="button" data-action="fire-cannon">
-          <span>Fire</span><span class="button-arrow" aria-hidden="true">→</span>
-        </button>
       </section>
     `;
   }

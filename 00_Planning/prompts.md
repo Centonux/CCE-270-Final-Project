@@ -370,3 +370,10 @@
 - **Prompt:** Don't change the relative positions of the troubadors and title on the shield. have it be one consistent logo when the screen size changes
 - **Changed:** Scaled the title, troubadours, shield, and decorative rule from shared container-relative dimensions, removing breakpoint-specific logo sizing.
 - **Worked:** Yes. Browser checks at 1280-pixel and 375-pixel widths confirmed consistent relative placement, no horizontal overflow, and no shield on the match title.
+
+## Entry 64
+
+- **Entered by:** zbaid17
+- **Prompt:** Move the fire button to the right
+- **Changed:** Placed the Fire button to the right of the angle and power controls on wide screens; on narrow screens it appears below them, aligned right.
+- **Worked:** Yes. Browser checks at 1280-pixel and 375-pixel widths confirmed the button position and no horizontal overflow.

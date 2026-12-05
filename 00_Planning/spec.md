@@ -103,7 +103,7 @@ Style the right-side match setup panel as a parchment scroll with visible rolled
 - Show each player's name and coin balance in that player's arena panel, replacing the generic player number.
 - Put the turn number and phase indicator in the match header between the title and match actions; wrap them responsively on narrow screens. Do not show a separate status row above the arena.
 - Build phase: Member placement, material costs, and **Done Building** share one horizontal toolbar on desktop and wrap responsively on narrow screens. Do not show build instructions; show feedback only when an action needs it.
-- Fire phase: angle, power, and **Fire**.
+- Fire phase: keep the angle and power controls to the left of **Fire** on wide screens; on narrow screens, place **Fire** beneath them and align it to the right.
 - Indicate the active player in that player's arena panel and keep the phase indicator prominent in the header; do not repeat the **Build phase** heading below the build area.
 - Simulation state while the cannonball and structure physics resolve.
 - Restart and Main Menu actions.
@@ -179,7 +179,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 5. **Fire once and advance the turn**
    - Exact inputs: Complete Player 1's build phase, complete Player 2's build phase, set angle to `45` degrees and power to `50` percent, fire once as Player 1 and wait for settling, then fire once as Player 2 and wait for settling. Try `Fire` again during simulation and before Player 1's next fire phase.
-   - Expected output: The order is Player 1 builds, Player 2 builds, Player 1 fires, Player 2 fires, then Player 1 begins the next build round. Each player fires exactly one cannonball at the opponent's tower per round; no trajectory preview is displayed; build/fire inputs are disabled during simulation; and another shot is rejected until the next round.
+   - Expected output: The order is Player 1 builds, Player 2 builds, Player 1 fires, Player 2 fires, then Player 1 begins the next build round. Each player fires exactly one cannonball at the opponent's tower per round; on wide screens the Fire button is to the right of angle and power controls, and on narrow screens it appears beneath them aligned right; no trajectory preview is displayed; build/fire inputs are disabled during simulation; and another shot is rejected until the next round.
 
 6. **Edit and place members**
    - Exact inputs: In Player 1's build phase, place a member with endpoints `(2, 0)` and `(2, 2)` feet; switch to Select, drag it to center `(2.5, 1)` feet, and press Delete. Then place a diagonal member with endpoints `(2, 0)` and `(2.5, 0.5)` feet; press Escape after setting only its first endpoint.

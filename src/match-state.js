@@ -966,8 +966,23 @@
         }
         const shooterIndex = state.activePlayerIndex;
         const defenderIndex = 1 - shooterIndex;
-        const troubadourKilled = action.troubadourKilled === true
-          && state.players[defenderIndex].troubadourAlive !== false;
+        const killedPlayerIndices = action.killedPlayerIndices === undefined
+          ? []
+          : action.killedPlayerIndices;
+        if (
+          !Array.isArray(killedPlayerIndices)
+          || killedPlayerIndices.some((index) => (
+            !Number.isInteger(index)
+            || index < 0
+            || index >= state.players.length
+          ))
+        ) {
+          return state;
+        }
+        const killedPlayers = new Set(killedPlayerIndices);
+        if (action.troubadourKilled === true) {
+          killedPlayers.add(defenderIndex);
+        }
         const players = state.players.map((player, index) => {
           let updatedPlayer = player;
           if (index === defenderIndex) {
@@ -990,29 +1005,40 @@
               ],
               troubadourPosition,
               troubadourAngle,
-              troubadourAlive: player.troubadourAlive !== false && !troubadourKilled,
             };
           }
-          if (troubadourKilled && index === shooterIndex) {
-            updatedPlayer = {
-              ...updatedPlayer,
-              coins: updatedPlayer.coins + troubadourVictoryRewardCoins,
-            };
+          if (killedPlayers.has(index)) {
+            updatedPlayer = { ...updatedPlayer, troubadourAlive: false };
           }
           return updatedPlayer;
         });
-        if (troubadourKilled) {
+        const survivorIndices = players.reduce((survivors, player, index) => {
+          if (player.troubadourAlive !== false) {
+            survivors.push(index);
+          }
+          return survivors;
+        }, []);
+        if (survivorIndices.length < players.length) {
+          const isDraw = survivorIndices.length === 0;
+          const winnerIndex = isDraw ? null : survivorIndices[0];
+          const resultPlayers = winnerIndex === null
+            ? players
+            : players.map((player, index) => index === winnerIndex
+              ? { ...player, coins: player.coins + troubadourVictoryRewardCoins }
+              : player);
           return {
             ...state,
-            players,
+            players: resultPlayers,
             screen: "game-over",
             phase: null,
             pendingMemberStart: null,
-            outcome: {
-              type: "winner",
-              winnerIndex: shooterIndex,
-              rewardCoins: troubadourVictoryRewardCoins,
-            },
+            outcome: isDraw
+              ? { type: "draw", winnerIndex: null }
+              : {
+                type: "winner",
+                winnerIndex,
+                rewardCoins: troubadourVictoryRewardCoins,
+              },
           };
         }
         return {
@@ -1040,23 +1066,39 @@
         return resetMatch(state);
       case "MAIN_MENU":
         return createInitialState();
-      case "FINISH_MATCH":
-        if (
-          state.screen !== "match"
-          || (action.winnerIndex !== null
-            && (!Number.isInteger(action.winnerIndex)
-              || action.winnerIndex < 0
-              || action.winnerIndex >= state.players.length))
-        ) {
+      case "FINISH_MATCH": {
+        if (state.screen !== "match") {
           return state;
         }
+        const survivingPlayers = state.players
+          .map((player, index) => player.troubadourAlive !== false ? index : -1)
+          .filter((index) => index >= 0);
+        if (survivingPlayers.length === state.players.length) {
+          return state;
+        }
+        const winnerIndex = survivingPlayers.length === 1 ? survivingPlayers[0] : null;
+        if (action.winnerIndex !== winnerIndex) {
+          return state;
+        }
+        const resultPlayers = winnerIndex === null
+          ? state.players
+          : state.players.map((player, index) => index === winnerIndex
+            ? { ...player, coins: player.coins + troubadourVictoryRewardCoins }
+            : player);
         return {
           ...state,
+          players: resultPlayers,
           screen: "game-over",
-          outcome: action.winnerIndex === null
+          phase: null,
+          outcome: winnerIndex === null
             ? { type: "draw", winnerIndex: null }
-            : { type: "winner", winnerIndex: action.winnerIndex },
+            : {
+              type: "winner",
+              winnerIndex,
+              rewardCoins: troubadourVictoryRewardCoins,
+            },
         };
+      }
       default:
         return state;
     }

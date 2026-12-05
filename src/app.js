@@ -408,6 +408,7 @@
           troubadourPosition: result.troubadourPosition,
           troubadourAngle: result.troubadourAngle,
           troubadourKilled: result.troubadourKilled,
+          killedPlayerIndices: result.killedPlayerIndices,
           brokenJoints: result.brokenJoints,
           fracturedMembers: result.fracturedMembers,
         });

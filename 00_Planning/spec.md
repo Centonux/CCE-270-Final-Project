@@ -136,8 +136,8 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 2. **Tower building** — Add the build grid and areas, one universal member tool, material selection, snapping, and placement validation for bounds and overlap. Allow unsupported members and create joints only for actual contacts. Keep affordability and budget charging out of this stage; placements use the budget system added in Stage 3.
 3. **Coins and economy** — Implement persistent in-match coin balances, material costs, coin displays, affordability feedback, the one-time height reward, and the troubadour-defeat reward. Charge only after placement validation succeeds; failed or unaffordable placements do not change a balance.
 4. **Cannon controls and projectile simulation** — Add the fixed black iron cannon on the active player's side, its elevated wooden pivot mount and wooden wheels, angle and power controls, paid sequential shots within each firing turn, visible cannonball flight from muzzle to opponent, and the bundled Matter.js engine for universal rigid members, pinned joints, collisions, troubadour hit detection, and fixed-step settling. Use standard Earth gravity only. Do not add a shake table or show a trajectory preview.
-5. **Structural damage and match results** — Add material-specific durability and damage, member removal and tower settling, troubadour death from direct or debris hits, turn advancement after a firing turn, and winner/draw results based only on troubadour survival.
-6. **Integration, tuning, and acceptance testing** — Integrate the features, tune starter towers and physics values, complete desktop/mobile and keyboard/touch interactions, and verify the acceptance criteria, test cases, property checks, and edge cases in this spec, including offline play.
+5. **Structural damage and match results** — Add material-specific durability and damage, member removal and tower settling, troubadour death from direct or debris hits, turn advancement after a firing turn, and winner/draw results based only on troubadour survival. Record every character killed during one simulation resolution; award the surviving player only if exactly one troubadour survives, and declare a draw with no reward if neither survives.
+6. **Integration, tuning, and acceptance testing** — Integrate the features, tune starter towers and physics values, complete desktop/mobile and keyboard/touch interactions, and verify the acceptance criteria, test cases, property checks, and edge cases in this spec, including offline play and the simultaneous-death draw.
 
 # Design Review
 ## Acceptance criteria
@@ -155,6 +155,7 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 - Fractured members splinter into moving debris that settles on the ground and remains visible as non-buildable scenery without counting toward tower strength.
 - A brick placement preview stays vertical and within the active build area, clamps pointers within the edge tolerance, and is hidden when the pointer moves farther outside.
 - The match announces a winner only when a troubadour dies; tower destruction alone does not end the match. If both troubadours die in the same resolution, declare a draw.
+- A simulation resolution that kills both troubadours marks both dead, ends the match in a draw, and awards neither player the victory reward.
 - There is no shake table, sinusoidal ground motion, alternate gravity mode, moment-frame behavior, or floor-mass placement.
 - Restart and rematch return the game to a clean initial state.
 - The game can be played without a network connection.
@@ -257,7 +258,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Expected output: The member falls into Player 2's troubadour sensor, killing the character and ending the match after simulation settles. No fracture is required for the member collision to count.
 
 21. **Kill a troubadour with fracture splinters**
-   - Exact inputs: In a physics test harness, give Player 2 one unsupported wood member centered at `(-2.2, 3.6)` feet, `1` foot long, `0.22` feet thick, horizontal, with no joints. Fire from the standard cannon pose at `20` degrees and `100` percent power.
+   - Exact inputs: In a physics test harness, give Player 2 one unsupported wood member centered at `(-4, 2.75)` feet, `1` foot long, `0.22` feet thick, horizontal, with no joints. Fire from the standard cannon pose at `20` degrees and `100` percent power.
    - Expected output: The member fractures into three active splinters; a splinter collides with Player 2's troubadour sensor, killing the character and ending the match after simulation settles.
 
 22. **Collapse a tower without killing its troubadour**
@@ -295,6 +296,10 @@ Test values use the proposed defaults in this specification. Tuning values such 
 30. **Keep the projectile path aligned with the cannon**
    - Exact inputs: Fire at `45` degrees from each player's side and record the projectile's initial screen positions after launch.
    - Expected output: The ball begins at the muzzle, and its first movement segment is tangent to the barrel centerline for both firing directions. The displayed path preserves the simulated launch angle while crossing the arena, then curves under gravity.
+
+31. **Resolve simultaneous troubadour deaths as a draw**
+   - Exact inputs: Complete both build phases, fire as Player 1, and resolve that shot with both player indices in `killedPlayerIndices`.
+   - Expected output: Both troubadours are marked dead, the game-over screen declares a draw and shows both fallen characters and final coin balances, neither player receives the 300-coin victory reward, and no player is reported as the winner.
 
 ## Property checks
 

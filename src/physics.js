@@ -479,6 +479,7 @@
         troubadourPosition: finalFrame.troubadourPosition,
         troubadourAngle: finalFrame.troubadourAngle,
         troubadourKilled,
+        killedPlayerIndices: troubadourKilled ? [defenderIndex] : [],
       });
     }
 

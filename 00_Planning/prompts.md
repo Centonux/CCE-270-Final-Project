@@ -577,3 +577,11 @@ Timestamps use Mountain Time, with the UTC offset shown.
 - **Prompt:** The trajectories seem off. They aren't following the line they should when they come out of the cannon
 - **Changed:** Preserved the displayed trajectory's launch angle while mapping it across the arena and compensated for the first fixed physics step's gravity impulse. Updated the firing requirements and acceptance test.
 - **Worked:** Yes. Browser tests confirmed the first displayed segment starts at the muzzle and follows the selected angle from both sides at 45 degrees and from Player 1 at 22 degrees.
+
+## Entry 83
+
+- **Date/time:** 2026-12-04 22:29:39.495 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Build stages 5 and 6.
+- **Changed:** Passed killed-player indices from physics into match resolution, completed simultaneous-death draws with no victory payout, restricted match results to troubadour survival, and added the draw acceptance case. Adjusted the fracture-splinter test setup to intersect the simulated shot.
+- **Worked:** Yes. Browser checks verified draw and winner results/payouts, rejected results while both characters live, nonlethal tower collapse, material-scaled damage and fracture splinters, the 20-degree direct-hit result, turn/economy flow, local-only loading, keyboard Escape, and no mobile overflow.

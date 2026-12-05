@@ -32,7 +32,7 @@ The initial build-area bounds are x = -10 to 10 feet and y = -0.11 to 20 feet. T
 ## Firing
 - Adjust cannon angle and power.
 - Fire one cannonball per fire phase.
-- Show an ornate medieval cannon on the active player's side, aimed toward the opponent's tower. Give it a black iron barrel with iron bands, a timber carriage with raised side cheeks that overlap part of the barrel around its pivot, and wood-colored wheels; the angle control aims the barrel.
+- Show an ornate medieval cannon on the active player's side, aimed toward the opponent's tower. Give it a black iron barrel with iron bands, a timber carriage with raised side cheeks that overlap part of the barrel around its pivot, and wood-colored wheels spaced apart on a longer wheelbase; the angle control aims the barrel.
 - Add a brief muzzle flash when firing. Keep the cannon fixed in place and do not show a predicted projectile path.
 - During the shot, visibly render the metallic cannonball traveling from the cannon's muzzle across the arena to the opponent's tower.
 - No trajectory preview is provided.

@@ -6,6 +6,7 @@
   const CANNON_INSET = 46;
   const CANNON_INNER_INSET = 110;
   const CANNON_HEIGHT = 34;
+  const WHEEL_OFFSET_X = 30;
   const WHEEL_OFFSET_Y = 16;
   const PROJECTILE_RADIUS = 7.5;
 
@@ -54,6 +55,7 @@
   global.MadBardsCannonLayout = Object.freeze({
     barrelLength: BARREL_LENGTH,
     barrelCenterY: BARREL_CENTER_Y,
+    wheelOffsetX: WHEEL_OFFSET_X,
     wheelOffsetY: WHEEL_OFFSET_Y,
     projectileRadius: PROJECTILE_RADIUS,
     getPose,

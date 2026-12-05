@@ -405,3 +405,10 @@
 - **Prompt:** Make the timber sections of the cannon cover a bit of the sides so it looks more build-in
 - **Changed:** Added raised timber cheeks that overlap the barrel around its pivot to seat it into the carriage; updated the Stage 4 visual requirements.
 - **Worked:** Yes. Browser checks confirmed both wooden cheeks overlap the iron barrel in the firing view; the cannonball remains visible in flight, the shot resolves and advances, and mobile has no horizontal overflow.
+
+## Entry 69
+
+- **Entered by:** zbaid17
+- **Prompt:** Make the wheelbase of the cannon longer so the wheels are separated.
+- **Changed:** Increased the shared wheel spacing and widened the timber carriage base to support the longer wheelbase; updated the Stage 4 visual requirements.
+- **Worked:** Yes. Browser validation reached the firing view and confirmed the wheels render at -30 and +30 SVG units with the widened carriage base.

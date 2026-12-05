@@ -776,85 +776,85 @@ p {
 }
 
 .cannon-wheel-rim {
-  fill: #30271d;
-  stroke: #c0934f;
+  fill: #202326;
+  stroke: #858b90;
   stroke-width: 2.5;
 }
 
 .cannon-wheel-face {
-  fill: #79502d;
-  stroke: #412c1b;
+  fill: #352d26;
+  stroke: #151719;
   stroke-width: 1.5;
 }
 
 .cannon-wheel-spokes {
   fill: none;
-  stroke: #bd8c4c;
+  stroke: #8c9398;
   stroke-width: 2;
   stroke-linecap: round;
 }
 
 .cannon-wheel-hub {
-  fill: #d3aa65;
-  stroke: #51391f;
+  fill: #a9afb3;
+  stroke: #34383b;
   stroke-width: 1.5;
 }
 
 .cannon-carriage-body {
-  fill: #754522;
-  stroke: #39251a;
+  fill: #302a25;
+  stroke: #141516;
   stroke-width: 2.5;
   stroke-linejoin: round;
 }
 
 .cannon-carriage-inlay {
-  fill: #9d6332;
-  stroke: #54351e;
+  fill: #433930;
+  stroke: #1c1d1f;
   stroke-width: 1;
 }
 
 .cannon-carriage-trim {
   fill: none;
-  stroke: #d1a35e;
+  stroke: #7a7f81;
   stroke-width: 2;
 }
 
 .cannon-barrel-body {
-  fill: #57432e;
-  stroke: #30271e;
+  fill: #202326;
+  stroke: #090a0b;
   stroke-width: 3;
   stroke-linejoin: round;
 }
 
 .cannon-barrel-inlay {
-  fill: #80613d;
-  stroke: #443322;
+  fill: #34383b;
+  stroke: #111314;
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
 
 .cannon-barrel-highlight {
   fill: none;
-  stroke: #c9a36a;
+  stroke: #aeb4b8;
   stroke-width: 1.5;
   opacity: 0.8;
 }
 
 .cannon-barrel-band {
-  fill: #b98b49;
-  stroke: #593e24;
+  fill: #848b90;
+  stroke: #303538;
   stroke-width: 1.5;
 }
 
 .cannon-muzzle-rim {
-  fill: #38291d;
-  stroke: #d1a45e;
+  fill: #25292c;
+  stroke: #a2a8ad;
   stroke-width: 2;
 }
 
 .cannon-muzzle-bore {
-  fill: #121211;
-  stroke: #6b4d2d;
+  fill: #050607;
+  stroke: #5a6064;
   stroke-width: 1;
 }
 

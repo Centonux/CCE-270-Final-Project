@@ -384,3 +384,10 @@
 - **Prompt:** Now build stage 4, the cannons and projectiles. Make sure to make it very medieval
 - **Changed:** Added a wheeled timber-and-bronze cannon with live angle aiming, a brief muzzle flash, and a metallic projectile launched from the cannon muzzle. Set Matter.js gravity to 32.2 ft/s² converted to the 36-SVG-units-per-foot world, and updated Stage 4's specification.
 - **Worked:** Yes. The `45`-degree/`50`-percent acceptance shot visibly moved the defender's tower, resolved, and advanced the phase. Browser tests also fired from both player sides, confirmed live barrel aiming and muzzle-launched projectiles, and found no trajectory preview. At 375-pixel and 1280-pixel viewports there was no horizontal overflow; an isolated Matter.js test confirmed the gravity conversion.
+
+## Entry 66
+
+- **Entered by:** zbaid17
+- **Prompt:** The cannon should be on your side to shoot the opponents' tower. The cannon should be black, like iron.
+- **Changed:** Moved the cannon to the active player's arena and changed its finish to iron black; updated Stage 4 requirements and acceptance criteria.
+- **Worked:** Yes. Browser tests confirmed the cannon appears only in the active player's arena for both players, its barrel renders iron-black, and the cannonball appears in the opponent's arena. The mobile viewport had no horizontal overflow.

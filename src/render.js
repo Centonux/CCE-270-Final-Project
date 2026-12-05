@@ -81,7 +81,7 @@
     return `
       <g class="medieval-cannon${isFiring ? " is-firing" : ""}" data-cannon-owner="${shooterIndex}"
         transform="translate(${pose.pivot.x} ${pose.pivot.y}) scale(${pose.direction} 1)">
-        <title>Medieval cannon aimed at the opposing tower</title>
+        <title>Black iron cannon aimed at the opposing tower</title>
         <g class="cannon-wheel" transform="translate(-17 0)">
           <circle class="cannon-wheel-rim" r="18"></circle>
           <circle class="cannon-wheel-face" r="14"></circle>
@@ -116,7 +116,7 @@
   function renderTower(tower, joints, playerName, playerIndex, buildState = null, cannonState = null) {
     const buildable = Boolean(buildState);
     const grid = buildable ? renderBuildGrid() : "";
-    const cannon = cannonState && playerIndex !== cannonState.shooterIndex
+    const cannon = cannonState && playerIndex === cannonState.shooterIndex
       ? renderCannon(cannonState.shooterIndex, cannonState.angle, cannonState.isFiring)
       : "";
     const members = tower

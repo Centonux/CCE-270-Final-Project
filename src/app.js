@@ -250,7 +250,7 @@
     return svgPoint.matrixTransform(matrix);
   }
 
-  function updatePhysicsFrame(playerIndex, shooterIndex, angleDegrees, frame) {
+  function updatePhysicsFrame(playerIndex, shooterIndex, frame) {
     const svg = app.querySelector(`.tower-structure[data-player-index="${playerIndex}"]`);
     if (!svg) {
       return;
@@ -342,34 +342,15 @@
     if (!arena || !shooterSvg) {
       throw new Error("Cannot find both arenas to render the cannonball flight.");
     }
-    const pose = cannonLayout.getPose(shooterIndex, angleDegrees);
-    const cannonStart = svgPointToClient(shooterSvg, pose.launch);
-    const targetAimX = ORIGIN_X - pose.direction * 40;
-    const targetAim = svgPointToClient(svg, { x: targetAimX, y: pose.projectile.y });
-    const targetStart = svgPointToClient(svg, pose.projectile);
-    const targetScreenRange = targetAim.x - targetStart.x;
-    const projectileRange = targetAimX - pose.projectile.x;
-    if (projectileRange === 0 || targetScreenRange === 0) {
-      throw new Error("The cannonball's target range cannot be zero.");
-    }
-    const progress = (frame.projectile.x - pose.projectile.x) / projectileRange;
-    const projectileScreenX = cannonStart.x
-      + (targetAim.x - cannonStart.x) * progress;
-    const targetPosition = svgPointToClient(svg, frame.projectile);
-    const trajectoryScale = (targetAim.x - cannonStart.x) / targetScreenRange;
-    if (!Number.isFinite(trajectoryScale)) {
-      throw new Error("Cannot preserve the cannonball's launch angle across the arena.");
-    }
-    const projectileScreenY = cannonStart.y
-      + (targetPosition.y - targetStart.y) * trajectoryScale;
+    const projectileScreen = svgPointToClient(shooterSvg, frame.projectile);
     const arenaBounds = arena.getBoundingClientRect();
-    const transform = svg.getScreenCTM();
+    const transform = shooterSvg.getScreenCTM();
     if (!transform) {
       throw new Error("Cannot size the cannonball in the target arena.");
     }
     overlay.setAttribute("viewBox", `0 0 ${arenaBounds.width} ${arenaBounds.height}`);
-    ball.setAttribute("cx", projectileScreenX - arenaBounds.left);
-    ball.setAttribute("cy", projectileScreenY - arenaBounds.top);
+    ball.setAttribute("cx", projectileScreen.x - arenaBounds.left);
+    ball.setAttribute("cy", projectileScreen.y - arenaBounds.top);
     ball.setAttribute(
       "r",
       Math.max(4.5, Math.hypot(transform.a, transform.b) * cannonLayout.projectileRadius * 1.5),
@@ -391,12 +372,36 @@
       return;
     }
     dispatch({ type: "FIRE_CANNON" });
+    const shooterSvg = app.querySelector(
+      `.tower-structure[data-player-index="${shooterIndex}"]`,
+    );
+    const defenderSvg = app.querySelector(
+      `.tower-structure[data-player-index="${defenderIndex}"]`,
+    );
+    if (!shooterSvg || !defenderSvg) {
+      throw new Error("Cannot find both arenas to simulate the cannonball flight.");
+    }
+    const shooterTransform = shooterSvg.getScreenCTM();
+    if (!shooterTransform) {
+      throw new Error("Cannot measure the active player's arena.");
+    }
+    const scaleX = Math.hypot(shooterTransform.a, shooterTransform.b);
+    const scaleY = Math.hypot(shooterTransform.c, shooterTransform.d);
+    if (scaleX <= 0 || scaleY <= 0) {
+      throw new Error("The active player's arena has an invalid scale.");
+    }
+    const shooterOrigin = svgPointToClient(shooterSvg, { x: 0, y: 0 });
+    const defenderOrigin = svgPointToClient(defenderSvg, { x: 0, y: 0 });
+    const targetOffset = {
+      x: (defenderOrigin.x - shooterOrigin.x) / scaleX,
+      y: (defenderOrigin.y - shooterOrigin.y) / scaleY,
+    };
     simulation = physics.createShot(
       defender,
       shooterIndex,
       angle,
       power,
-      (frame) => updatePhysicsFrame(defenderIndex, shooterIndex, angle, frame),
+      (frame) => updatePhysicsFrame(defenderIndex, shooterIndex, frame),
       (result) => {
         simulation = null;
         dispatch({
@@ -413,6 +418,7 @@
           fracturedMembers: result.fracturedMembers,
         });
       },
+      targetOffset,
     );
   }
 

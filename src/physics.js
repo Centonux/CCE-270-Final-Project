@@ -1,5 +1,6 @@
 (function (global) {
   const SCALE = 36;
+  const GRAVITY_FEET_PER_SECOND_SQUARED = 32.2;
   const BUILD_AREA_WIDTH = 20 * SCALE;
   const ORIGIN_X = BUILD_AREA_WIDTH / 2;
   const GROUND_Y = 20 * SCALE + 10;
@@ -26,6 +27,15 @@
     };
   }
 
+  function toWorld(point, offset) {
+    const screenPoint = toScreen(point);
+    return { x: screenPoint.x + offset.x, y: screenPoint.y + offset.y };
+  }
+
+  function fromWorld(point, offset) {
+    return fromScreen({ x: point.x - offset.x, y: point.y - offset.y });
+  }
+
   function constraintOffset(body, point) {
     return { x: point.x - body.position.x, y: point.y - body.position.y };
   }
@@ -34,22 +44,30 @@
     return { x: body.position.x + offset.x, y: body.position.y + offset.y };
   }
 
-  function maxTowerHeight(bodies) {
+  function maxTowerHeight(bodies, verticalOffset) {
     let highest = 0;
     for (const body of bodies.values()) {
       const verticalExtent = (
         Math.abs(Math.sin(body.angle)) * body.plugin.physicsWidth
         + Math.abs(Math.cos(body.angle)) * body.plugin.physicsHeight
       ) / 2 / SCALE;
-      highest = Math.max(highest, (GROUND_Y - body.position.y) / SCALE + verticalExtent);
+      highest = Math.max(
+        highest,
+        (GROUND_Y + verticalOffset - body.position.y) / SCALE + verticalExtent,
+      );
     }
     return highest;
   }
 
-  function createShot(player, shooterIndex, angleDegrees, power, onFrame, onComplete) {
+  function createShot(player, shooterIndex, angleDegrees, power, onFrame, onComplete, targetOffset) {
     const Matter = global.Matter;
     if (!Matter) {
       throw new Error("Matter.js is required to simulate a cannon shot.");
+    }
+
+    const screenOffset = targetOffset || { x: 0, y: 0 };
+    if (!Number.isFinite(screenOffset.x) || !Number.isFinite(screenOffset.y)) {
+      throw new Error("The defender's arena position must be finite.");
     }
 
     const engine = Matter.Engine.create({
@@ -59,7 +77,7 @@
       constraintIterations: 6,
     });
     engine.gravity.x = 0;
-    engine.gravity.y = 32.2;
+    engine.gravity.y = GRAVITY_FEET_PER_SECOND_SQUARED;
     engine.gravity.scale = SCALE / 1_000_000;
 
     const members = player.tower;
@@ -70,7 +88,7 @@
     const compositeItems = [];
 
     for (const member of members) {
-      const screenCenter = toScreen(member.center);
+      const screenCenter = toWorld(member.center, screenOffset);
       const width = member.length * SCALE;
       const height = member.thickness * SCALE;
       const body = Matter.Bodies.rectangle(
@@ -102,12 +120,23 @@
       compositeItems.push(body);
     }
 
-    const ground = Matter.Bodies.rectangle(ORIGIN_X, GROUND_Y + 3, BUILD_AREA_WIDTH + 80, 6, {
+    const sourceGround = Matter.Bodies.rectangle(ORIGIN_X, GROUND_Y + 3, BUILD_AREA_WIDTH, 6, {
       isStatic: true,
       friction: 0.9,
-      label: "ground",
+      label: "ground:shooter",
     });
-    compositeItems.push(ground);
+    const defenderGround = Matter.Bodies.rectangle(
+      screenOffset.x + ORIGIN_X,
+      GROUND_Y + screenOffset.y + 3,
+      BUILD_AREA_WIDTH,
+      6,
+      {
+        isStatic: true,
+        friction: 0.9,
+        label: "ground:defender",
+      },
+    );
+    compositeItems.push(sourceGround, defenderGround);
 
     const defenderIndex = 1 - shooterIndex;
     const troubadourAngle = Number.isFinite(player.troubadourAngle)
@@ -118,9 +147,13 @@
       player.troubadourPosition,
       troubadourAngle,
     );
+    const troubadourCenter = {
+      x: troubadourPose.center.x + screenOffset.x,
+      y: troubadourPose.center.y + screenOffset.y,
+    };
     const troubadour = Matter.Bodies.rectangle(
-      troubadourPose.center.x,
-      troubadourPose.center.y,
+      troubadourCenter.x,
+      troubadourCenter.y,
       troubadourPose.sensor.width,
       troubadourPose.sensor.height,
       {
@@ -146,7 +179,7 @@
       if (!bodyA || !bodyB) {
         continue;
       }
-      const anchor = toScreen(joint.point);
+      const anchor = toWorld(joint.point, screenOffset);
       const constraint = Matter.Constraint.create({
         bodyA,
         bodyB,
@@ -170,18 +203,35 @@
     const projectileDirection = shooterIndex === 0 ? 1 : -1;
     const cannonPose = global.MadBardsCannonLayout.getPose(shooterIndex, angleDegrees);
     const projectile = Matter.Bodies.circle(
-      cannonPose.projectile.x,
-      cannonPose.projectile.y,
+      cannonPose.launch.x,
+      cannonPose.launch.y,
       global.MadBardsCannonLayout.projectileRadius,
       {
         density: 0.0014,
         friction: 0.25,
+        frictionAir: 0,
         restitution: 0.16,
         label: "cannonball",
       },
     );
-    const speed = 180 + power * 7.5;
+    const targetAimX = ORIGIN_X - projectileDirection * 40;
+    const arenaAimRange = Math.abs(
+      screenOffset.x + targetAimX - cannonPose.launch.x,
+    );
     const radians = angleDegrees * Math.PI / 180;
+    const aimHeight = (
+      screenOffset.y + cannonPose.projectile.y - cannonPose.launch.y
+    );
+    const trajectoryDenominator = 2 * Math.cos(radians) ** 2
+      * (arenaAimRange * Math.tan(radians) + aimHeight);
+    if (arenaAimRange <= 0 || trajectoryDenominator <= 0) {
+      throw new Error("The cannonball's target range cannot be zero.");
+    }
+    const targetSpeed = Math.sqrt(
+      GRAVITY_FEET_PER_SECOND_SQUARED * SCALE * arenaAimRange ** 2
+      / trajectoryDenominator,
+    );
+    const speed = targetSpeed * (0.9 + power * 0.003);
     const launchGravityCorrection = (
       engine.gravity.y * engine.gravity.scale * STEP_MS * STEP_MS
     );
@@ -203,7 +253,7 @@
     let previousTime = null;
     let completed = false;
     let animationFrame = null;
-    const startingHeight = maxTowerHeight(bodies);
+    const startingHeight = maxTowerHeight(bodies, screenOffset.y);
 
     function reassignCollisionGroups() {
       const neighbors = new Map([...bodies.keys()].map((id) => [id, new Set()]));
@@ -420,7 +470,7 @@
     function snapshot() {
       const memberStates = [...bodies.entries()].map(([id, body]) => ({
         id,
-        center: fromScreen(body.position),
+        center: fromWorld(body.position, screenOffset),
         angle: -body.angle,
         damage: body.plugin.damage,
       }));
@@ -428,11 +478,11 @@
         .filter((connection) => connection.type === "pinned")
         .map((connection) => ({
           ...connection.source,
-          point: fromScreen(connectionPoint(connection)),
+          point: fromWorld(connectionPoint(connection), screenOffset),
         }));
       const debrisStates = [...debrisBodies.entries()].map(([id, body]) => ({
         id,
-        center: fromScreen(body.position),
+        center: fromWorld(body.position, screenOffset),
         angle: -body.angle,
         length: body.plugin.physicsWidth / SCALE,
         thickness: body.plugin.physicsHeight / SCALE,
@@ -447,7 +497,7 @@
         joints: jointStates,
         debris: debrisStates,
         projectile: projectileRemoved ? null : { x: projectile.position.x, y: projectile.position.y },
-        troubadourPosition: fromScreen(troubadourFeet),
+        troubadourPosition: fromWorld(troubadourFeet, screenOffset),
         troubadourAngle: -troubadour.angle,
         troubadourKilled,
       };
@@ -498,8 +548,11 @@
         shotElapsed += STEP_MS / 1000;
 
         if (!projectileRemoved && (
-          projectile.position.x < -24
-          || projectile.position.x > BUILD_AREA_WIDTH + 24
+          projectile.position.x < Math.min(0, screenOffset.x) - 24
+          || projectile.position.x > Math.max(
+            BUILD_AREA_WIDTH,
+            screenOffset.x + BUILD_AREA_WIDTH,
+          ) + 24
           || projectile.position.y > GROUND_Y + 60
           || shotElapsed >= 5
         )) {
@@ -513,7 +566,7 @@
         ));
         if (projectileRemoved && quiet) {
           stableElapsed += STEP_MS / 1000;
-          if (maxTowerHeight(bodies) < startingHeight / 2) {
+          if (maxTowerHeight(bodies, screenOffset.y) < startingHeight / 2) {
             collapsedElapsed += STEP_MS / 1000;
           } else {
             collapsedElapsed = 0;

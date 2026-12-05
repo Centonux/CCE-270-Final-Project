@@ -1,123 +1,4 @@
 (function (global) {
-  const starterTower = Object.freeze([
-    Object.freeze({
-      id: "left-side-member",
-      type: "member",
-      shape: "rectangle",
-      material: "wood",
-      center: Object.freeze({ x: -1.1, y: 1.61 }),
-      length: 2.78,
-      thickness: 0.22,
-      angle: Math.PI / 2,
-    }),
-    Object.freeze({
-      id: "right-side-member",
-      type: "member",
-      shape: "rectangle",
-      material: "wood",
-      center: Object.freeze({ x: 1.1, y: 1.61 }),
-      length: 2.78,
-      thickness: 0.22,
-      angle: Math.PI / 2,
-    }),
-    Object.freeze({
-      id: "base-member",
-      type: "member",
-      shape: "rectangle",
-      material: "wood",
-      center: Object.freeze({ x: 0, y: 0.11 }),
-      length: 1.98,
-      thickness: 0.22,
-      angle: 0,
-    }),
-    Object.freeze({
-      id: "top-member",
-      type: "member",
-      shape: "rectangle",
-      material: "wood",
-      center: Object.freeze({ x: 0, y: 3.11 }),
-      length: 1.98,
-      thickness: 0.22,
-      angle: 0,
-    }),
-    Object.freeze({
-      id: "left-to-right-member",
-      type: "member",
-      shape: "rectangle",
-      material: "wood",
-      center: Object.freeze({ x: 0, y: 1.61 }),
-      length: Math.hypot(2, 2.78),
-      thickness: 0.22,
-      angle: Math.atan2(2.78, 2),
-    }),
-    Object.freeze({
-      id: "right-to-left-member",
-      type: "member",
-      shape: "rectangle",
-      material: "wood",
-      center: Object.freeze({ x: 0, y: 1.61 }),
-      length: Math.hypot(2, 2.78),
-      thickness: 0.22,
-      angle: Math.atan2(2.78, -2),
-    }),
-  ]);
-  const starterJoints = Object.freeze([
-    Object.freeze({
-      id: "left-base-joint",
-      type: "pinned",
-      memberIds: Object.freeze(["left-side-member", "base-member"]),
-      point: Object.freeze({ x: -0.99, y: 0.22 }),
-    }),
-    Object.freeze({
-      id: "right-base-joint",
-      type: "pinned",
-      memberIds: Object.freeze(["right-side-member", "base-member"]),
-      point: Object.freeze({ x: 0.99, y: 0.22 }),
-    }),
-    Object.freeze({
-      id: "left-top-joint",
-      type: "pinned",
-      memberIds: Object.freeze(["left-side-member", "top-member"]),
-      point: Object.freeze({ x: -0.99, y: 3 }),
-    }),
-    Object.freeze({
-      id: "right-top-joint",
-      type: "pinned",
-      memberIds: Object.freeze(["right-side-member", "top-member"]),
-      point: Object.freeze({ x: 0.99, y: 3 }),
-    }),
-    Object.freeze({
-      id: "left-diagonal-base-joint",
-      type: "pinned",
-      memberIds: Object.freeze(["left-to-right-member", "left-side-member"]),
-      point: Object.freeze({ x: -1, y: 0.22 }),
-    }),
-    Object.freeze({
-      id: "left-diagonal-top-joint",
-      type: "pinned",
-      memberIds: Object.freeze(["left-to-right-member", "right-side-member"]),
-      point: Object.freeze({ x: 1, y: 3 }),
-    }),
-    Object.freeze({
-      id: "right-diagonal-base-joint",
-      type: "pinned",
-      memberIds: Object.freeze(["right-to-left-member", "right-side-member"]),
-      point: Object.freeze({ x: 1, y: 0.22 }),
-    }),
-    Object.freeze({
-      id: "right-diagonal-top-joint",
-      type: "pinned",
-      memberIds: Object.freeze(["right-to-left-member", "left-side-member"]),
-      point: Object.freeze({ x: -1, y: 3 }),
-    }),
-    Object.freeze({
-      id: "diagonal-crossing-joint",
-      type: "pinned",
-      memberIds: Object.freeze(["left-to-right-member", "right-to-left-member"]),
-      point: Object.freeze({ x: 0, y: 1.61 }),
-    }),
-  ]);
-
   const buildGridSize = 0.5;
   const materialCostsPerFoot = Object.freeze({ wood: 50, brick: 90, iron: 130 });
   const cannonBaseShotCost = 50;
@@ -552,16 +433,9 @@
           troubadourAlive: true,
           troubadourPosition: global.MadBardsTroubadourLayout.getStartingPosition(0),
           troubadourAngle: 0,
-          tower: starterTower.map((member) => ({
-            ...member,
-            center: { ...member.center },
-          })),
+          tower: [],
           debris: [],
-          joints: starterJoints.map((joint) => ({
-            ...joint,
-            memberIds: [...joint.memberIds],
-            point: { ...joint.point },
-          })),
+          joints: [],
         },
         {
           name: normalizeName(playerNames[1], "Player 2"),
@@ -570,16 +444,9 @@
           troubadourAlive: true,
           troubadourPosition: global.MadBardsTroubadourLayout.getStartingPosition(1),
           troubadourAngle: 0,
-          tower: starterTower.map((member) => ({
-            ...member,
-            center: { ...member.center },
-          })),
+          tower: [],
           debris: [],
-          joints: starterJoints.map((joint) => ({
-            ...joint,
-            memberIds: [...joint.memberIds],
-            point: { ...joint.point },
-          })),
+          joints: [],
         },
       ],
       activePlayerIndex: 0,
@@ -1118,8 +985,6 @@
     previewPlacement,
     reduceMatchState,
     startingCoins,
-    starterJoints,
-    starterTower,
     troubadourVictoryRewardCoins,
   });
 })(window);

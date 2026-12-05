@@ -609,3 +609,11 @@ Timestamps use Mountain Time, with the UTC offset shown.
 - **Prompt:** I meant bard, not abrd
 - **Changed:** Corrected the end-game winner/draw copy, tower accessibility labels, and specification wording to use “bard”.
 - **Worked:** Yes. Browser checks confirmed both winner and draw screens use “bard” and no longer contain “abrd” or “troubadour” in their end-game copy or accessible labels.
+
+## Entry 87
+
+- **Date/time:** 2026-12-05 11:53:00.792 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Get rid of the starting tower. And fix the trajactories, since the ball seems to be hitting something that isn't there
+- **Changed:** Removed the prebuilt tower members and joints, aligned projectile simulation and rendering in shared arena coordinates, removed projectile air resistance to match the ballistic launch calculation, and updated the specification and this log.
+- **Worked:** Yes. Browser checks confirmed both players start with empty towers, a Player 1 shot at 45 degrees and 50 percent power hit and damaged a visible target frame, and a reverse-direction simulation damaged its target frame.

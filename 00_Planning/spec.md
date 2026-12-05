@@ -1,7 +1,7 @@
 # Purpose
-Create a 2D browser game for two local hotseat players. Players build towers from wood, brick, and iron, then fire a cannon at the opponent's tower and troubadour. Each player must keep their troubadour alive; a tower collapsing by itself does not end the match.
+Create a 2D browser game for two local hotseat players. Players build towers from wood, brick, and iron, then fire a cannon at the opponent's build area, player-built tower, and troubadour. Each player must keep their troubadour alive; a tower collapsing by itself does not end the match.
 
-Each round has a build stage followed by a fire stage. Player 1 builds, then Player 2 builds; after both finish building, Player 1 fires, then Player 2 fires. Each shot can damage the opponent's tower and kill their troubadour with a direct hit or falling structural debris. The next round begins with Player 1 building after both shots resolve. Players repeat this sequence until a troubadour dies; the opponent wins and receives the victory reward. If both troubadours die in the same resolution, declare a draw. Both players begin with an identical starter tower so the first shots have targets.
+Each round has a build stage followed by a fire stage. Player 1 builds, then Player 2 builds; after both finish building, Player 1 fires, then Player 2 fires. Each shot can damage the opponent's player-built tower and kill their troubadour with a direct hit or falling structural debris. The next round begins with Player 1 building after both shots resolve. Players repeat this sequence until a troubadour dies; the opponent wins and receives the victory reward. If both troubadours die in the same resolution, declare a draw. Both players begin with empty towers and build areas.
 
 # Inputs
 ## Match setup
@@ -17,7 +17,7 @@ Each round has a build stage followed by a fire stage. Player 1 builds, then Pla
 
 Placement snaps to a 0.5-foot grid, grouped by visible 2-by-2-foot major squares. All members have the same 0.22-foot collision thickness. Render the placement ghost at 0.32 feet thick for visibility without changing the placed member's footprint or collision geometry. Render brick members 1.75 times thicker for a heavier masonry appearance without changing collision geometry or physics; give brick a red running-bond mortar texture and wood a lighter golden finish so the materials are easy to distinguish. Wood and iron members can be placed at any angle; brick members must be vertical, with both endpoints on the same x-coordinate. For brick previews, lock the end point's x-coordinate to the start point while the pointer moves, keeping the ghost vertically aligned. When the pointer is up to 0.5 feet outside a build-area edge, clamp it to that edge before snapping; farther outside, hide the ghost and reject placement. Click or tap a snapped start point, then a snapped end point; the two points determine the member's position, length, and angle. Members must span at least one grid interval (0.5 feet), fit inside the build area, and avoid invalid overlap. Members do not need to touch the ground or another member; create pinned joints only where contact is detected, and let unsupported members fall during physics. Show both endpoint markers and the current member price in whole coins while placing. Use a bold, high-contrast 16-CSS-pixel label that stays readable at desktop and mobile sizes, and do not show the member length in the preview label. Use a snapped ghost footprint to indicate whether placement is valid. Invalid placement does not change the tower and gives clear feedback. Escape cancels a pending member endpoint.
 
-In Select mode, drag a member to reposition it. Delete/Backspace removes the selected member, and Escape cancels pending endpoints or exits the current tool. Keep the identical wooden starter frames, with all diagonal pieces represented as ordinary solid members joined to the frame, and do not add floor masses.
+In Select mode, drag a member to reposition it. Delete/Backspace removes the selected member, and Escape cancels pending endpoints or exits the current tool. Do not provide prebuilt structural members or floor masses; both towers start empty.
 
 The initial build-area bounds are x = -10 to 10 feet and y = -0.11 to 20 feet. The visible major grid cells are 2 feet square, and the maximum build height is 20 feet above ground. Validate each member's full footprint against the bounds, not only its endpoints or center point.
 
@@ -51,12 +51,12 @@ The initial build-area bounds are x = -10 to 10 feet and y = -0.11 to 20 feet. T
 
 # Calculations
 ## Physics
-Use the locally bundled Matter.js 0.20.0 2D rigid-body engine. Simulate member rotation, standard Earth gravity (32.2 feet/s², converted to the 36-SVG-units-per-foot world), collisions, friction, pinned structural joints, cannonball motion, and impact. Use fixed 1/60-second physics steps with an elapsed-time accumulator, independent of browser render rate. Convert member positions and dimensions consistently to the SVG world. Represent every member as an identical oriented rectangular body with material-specific mass and fracture resistance. During each shot simulation, give the defending troubadour a dynamic physics body at their saved position, with gravity and collisions against the ground, structural members, cannonball, and debris. Render and save its position and rotation as it moves. Direct cannonball hits, moving-member hits, and active-splinter hits kill the troubadour; falling or landing by itself is not lethal. Do not run troubadour physics during the build phase. Scale cannonball impact damage by the struck member's material, accumulate subcritical damage across shots, visibly show cracking as a member weakens, and fracture a member when its damage reaches its material threshold. Animate each fracture into smaller physical splinters that scatter, collide, and settle on the ground. Keep settled debris visible as non-buildable scenery for the rest of the match; debris is not a tower member and does not affect placement or tower strength. Remove fractured members and their pinned joints from the simulation and tower state so the remaining structure can collapse. Pinned joints keep their anchor points together while allowing relative rotation; connections can also fail under impact, after which members move and collide independently. A collapsed tower without a dead troubadour does not end the match. Resolve the shot and allow the tower to settle before advancing turns. Identical initial conditions and inputs should produce the same result.
+Use the locally bundled Matter.js 0.20.0 2D rigid-body engine. Simulate member rotation, standard Earth gravity (32.2 feet/s², converted to the 36-SVG-units-per-foot world), collisions, friction, pinned structural joints, cannonball motion without air resistance, and impact. Use fixed 1/60-second physics steps with an elapsed-time accumulator, independent of browser render rate. Convert member positions and dimensions consistently to the SVG world. Represent every member as an identical oriented rectangular body with material-specific mass and fracture resistance. During each shot simulation, give the defending troubadour a dynamic physics body at their saved position, with gravity and collisions against the ground, structural members, cannonball, and debris. Render and save its position and rotation as it moves. Direct cannonball hits, moving-member hits, and active-splinter hits kill the troubadour; falling or landing by itself is not lethal. Do not run troubadour physics during the build phase. Scale cannonball impact damage by the struck member's material, accumulate subcritical damage across shots, visibly show cracking as a member weakens, and fracture a member when its damage reaches its material threshold. Animate each fracture into smaller physical splinters that scatter, collide, and settle on the ground. Keep settled debris visible as non-buildable scenery for the rest of the match; debris is not a tower member and does not affect placement or tower strength. Remove fractured members and their pinned joints from the simulation and tower state so the remaining structure can collapse. Pinned joints keep their anchor points together while allowing relative rotation; connections can also fail under impact, after which members move and collide independently. A collapsed tower without a dead troubadour does not end the match. Resolve the shot and allow the tower to settle before advancing turns. Identical initial conditions and inputs should produce the same result.
 
 Do not implement a shake table, sinusoidal ground motion, alternate gravity modes, moment-frame joints or controls, or floor masses.
 
 ## Structural members
-Every structural piece uses two snapped endpoints to set its center position, variable length, and orientation; no piece is restricted to a particular angle or category. Each member has a center position, length, uniform thickness, orientation in radians, material, and rigid-body physics. Structural dimensions, center positions, and joint anchors use feet. The identical starter tower is a wooden frame with four perimeter members and two diagonal members, all the same kind of solid piece and joined with pinned joints. Exact dimensions and connection strength are tuning parameters.
+Every structural piece uses two snapped endpoints to set its center position, variable length, and orientation; no piece is restricted to a particular angle or category. Each member has a center position, length, uniform thickness, orientation in radians, material, and rigid-body physics. Structural dimensions, center positions, and joint anchors use feet. Both towers start empty; members and joints exist only after players place them. Exact dimensions and connection strength are tuning parameters.
 
 ## Materials
 - Wood: lowest cost and durability.
@@ -66,7 +66,7 @@ Every structural piece uses two snapped endpoints to set its center position, va
 Exact member dimensions, mass, durability, friction, projectile properties, and damage values are tuning parameters. Choose values that make the three materials meaningfully different and test them through play.
 
 ## Coins and economy
-Show both players' coin balances prominently in a scoreboard above the arena throughout the match, and show each material's cost during the build phase. Add an original decorative medieval coin emblem beside displayed coin values, including balances, prices, and payouts, while retaining written coin units. Balances persist across rounds; successful placements deduct the selected material's cost, and invalid or unaffordable placements do not charge. Award the 200-coin height reward once per player per match when a joint-connected tower with at least two members and a ground-contacting member first reaches 10 feet; isolated or unsupported high members do not count. Award a 300-coin victory reward when a player defeats the opponent's tower. Show both final coin balances and the victory payout on the result screen.
+Show both players' coin balances prominently in a scoreboard above the arena throughout the match, and show each material's cost during the build phase. Add an original decorative medieval coin emblem beside displayed coin values, including balances, prices, and payouts, while retaining written coin units. Balances persist across rounds; successful placements deduct the selected material's cost, and invalid or unaffordable placements do not charge. Award the 200-coin height reward once per player per match when a joint-connected tower with at least two members and a ground-contacting member first reaches 10 feet; isolated or unsupported high members do not count. Award a 300-coin victory reward when a player kills the opponent's troubadour. Show both final coin balances and the victory payout on the result screen.
 
 ## Win condition
 A troubadour dies immediately when hit by the cannonball, a falling structural member, or an active splinter. The opponent wins and receives 300 coins after the shot simulation settles; show the dead character, winner, reward, and both final coin balances on the result screen. Tower height or collapse alone never ends the match. If both troubadours die in the same resolution, declare a draw.
@@ -134,12 +134,12 @@ Keep match state, build rules, cannon controls, physics, and rendering sufficien
 # Stages
 Build and integrate the MVP in these six stages. Each stage should be playable or verifiable before moving on, and changes should be shared with the team for review.
 
-1. **App foundation and match flow** — Set up the responsive browser app, separate match state from rendering and controls, and create the main menu, arena, and game-over screen layouts. Implement player names and defaults, identical starter towers, both players building before either fires, both players firing before the next round, active-player indicators, and clean start, restart, rematch, and main-menu transitions. Confirm the app loads locally without network access and gate actions that are unavailable in the current phase.
+1. **App foundation and match flow** — Set up the responsive browser app, separate match state from rendering and controls, and create the main menu, arena, and game-over screen layouts. Implement player names and defaults, empty starting towers, both players building before either fires, both players firing before the next round, active-player indicators, and clean start, restart, rematch, and main-menu transitions. Confirm the app loads locally without network access and gate actions that are unavailable in the current phase.
 2. **Tower building** — Add the build grid and areas, one universal member tool, material selection, snapping, and placement validation for bounds and overlap. Allow unsupported members and create joints only for actual contacts. Keep affordability and budget charging out of this stage; placements use the budget system added in Stage 3.
 3. **Coins and economy** — Implement persistent in-match coin balances, material costs, coin displays, affordability feedback, the one-time height reward, and the troubadour-defeat reward. Charge only after placement validation succeeds; failed or unaffordable placements do not change a balance.
 4. **Cannon controls and projectile simulation** — Add the fixed black iron cannon on the active player's side, its elevated wooden pivot mount and wooden wheels, angle and power controls, paid sequential shots within each firing turn, visible cannonball flight from muzzle to opponent, and the bundled Matter.js engine for universal rigid members, pinned joints, collisions, troubadour hit detection, and fixed-step settling. Use standard Earth gravity only. Do not add a shake table or show a trajectory preview.
 5. **Structural damage and match results** — Add material-specific durability and damage, member removal and tower settling, troubadour death from direct or debris hits, turn advancement after a firing turn, and winner/draw results based only on troubadour survival. Record every character killed during one simulation resolution; award the surviving player only if exactly one troubadour survives, and declare a draw with no reward if neither survives.
-6. **Integration, tuning, and acceptance testing** — Integrate the features, tune starter towers and physics values, complete desktop/mobile and keyboard/touch interactions, and verify the acceptance criteria, test cases, property checks, and edge cases in this spec, including offline play and the simultaneous-death draw.
+6. **Integration, tuning, and acceptance testing** — Integrate the features, tune physics values, complete desktop/mobile and keyboard/touch interactions, and verify the acceptance criteria, test cases, property checks, and edge cases in this spec, including offline play and the simultaneous-death draw.
 
 # Design Review
 ## Acceptance criteria
@@ -149,11 +149,11 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 - Both players start with 1,000 coins; material rates are 50 coins/ft for wood, 90 coins/ft for brick, and 130 coins/ft for iron. Scale the charge to placed length and show balances in the scoreboard above the arena.
 - Reaching 10 feet during a build phase with a ground-connected, joint-connected component of at least two members awards 200 coins once per player per match; disconnected or unsupported high members do not qualify. Killing the opponent's troubadour awards 300 coins and shows the victory reward and both final coin balances.
 - The Select tool supports snapped member movement and deletion; Escape cancels pending endpoints or deactivates the current tool.
-- Pinned joints permit relative rotation and connect members at detected contacts, including the starter tower's diagonal pieces; unsupported members have no joints and fall during simulation.
+- Pinned joints permit relative rotation and connect members at detected contacts; unsupported members have no joints and fall during simulation.
 - Each firing turn permits repeated paid shots, one at a time, and provides no trajectory preview.
 - Show a prominent troubadour in each build area throughout the match at three times its previous width and height, preserving proportions. During their own build phase, players can drag their living troubadour anywhere within the area at no cost; its full artwork remains within the bounds and its position persists across turns. During shots, it is a dynamic body affected by gravity and collisions with the ground, tower members, cannonballs, and debris; it falls or lands without dying unless hit by a cannonball, moving member, or active splinter. Clearly show when a character has fallen.
-- Show a fixed black iron cannon with wooden side cheeks partly overlapping the barrel at its elevated pivot, plus wooden wheels, in the active player's arena; aim it toward the defender's tower and troubadour, flash at the muzzle when firing, and visibly move the metallic cannonball from the muzzle across the arena to the defender.
-- The Matter.js simulation uses fixed 1/60-second steps and standard gravity; cannon impacts damage and fracture members according to material, visibly mark accumulated damage, remove fractured members and joints, detect cannonball/member/splinter collisions with the troubadour, and settle the tower before turn advancement.
+- Show a fixed black iron cannon with wooden side cheeks partly overlapping the barrel at its elevated pivot, plus wooden wheels, in the active player's arena; aim it toward the defender's build area and troubadour, flash at the muzzle when firing, and visibly move the metallic cannonball from the muzzle across the arena to the defender.
+- The Matter.js simulation uses fixed 1/60-second steps and standard gravity in a shared arena coordinate space; displayed projectile positions coincide with their simulated positions, and cannonball collisions occur only with visible physical targets. Cannon impacts damage and fracture members according to material, visibly mark accumulated damage, remove fractured members and joints, detect cannonball/member/splinter collisions with the troubadour, and settle the tower before turn advancement.
 - Fractured members splinter into moving debris that settles on the ground and remains visible as non-buildable scenery without counting toward tower strength.
 - A brick placement preview stays vertical and within the active build area, clamps pointers within the edge tolerance, and is hidden when the pointer moves farther outside.
 - The match announces a winner only when a troubadour dies; tower destruction alone does not end the match. If both troubadours die in the same resolution, declare a draw.
@@ -175,13 +175,13 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 
 # Validation plan
 
-Test values use the proposed defaults in this specification. Tuning values such as starter-tower dimensions and physics constants must remain fixed within a test run.
+Test values use the proposed defaults in this specification. Tuning values such as physics constants must remain fixed within a test run.
 
 ## Test cases
 
 1. **Start a match with blank names**
    - Exact inputs: Start Game with both name fields set to `""`.
-   - Expected output: A match starts, Player 1 is active, the build phase is displayed, and the coin scoreboard shows 1,000 coins for both players. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both starter towers use the same six-member wooden frame, including two diagonal members.
+   - Expected output: A match starts, Player 1 is active, the build phase is displayed, and the coin scoreboard shows 1,000 coins for both players. Player 1 and Player 2 are shown as `Player 1` and `Player 2`; both towers and joint lists are empty.
 
 2. **Buy and place valid structural members**
    - Exact inputs: Select wood; click endpoints `(2, 0)` and `(2, 2)` feet. Select brick; click `(4, 0)` and `(4, 2)` feet. Select iron; click `(2, 2)` and `(4, 4)` feet.
@@ -204,8 +204,8 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Expected output: The member ghost follows both snapped endpoints, shows only its whole-coin price in a readable 16-CSS-pixel label, and indicates invalid footprints; the selected member moves and deletes without changing Player 2's tower; the diagonal member is placed at the chosen angle; Escape cancels a pending placement without adding a member.
 
 7. **Simulate a cannon impact**
-   - Exact inputs: Complete a build phase, set angle to `45` degrees and power to `50` percent, and fire once.
-   - Expected output: A fixed black iron cannon with raised wooden cheeks covering part of the barrel at its pivot and wood-colored wheels appears on the active player's side. It aims at the defender's tower, flashes briefly, and the metallic cannonball is visibly animated from the muzzle across the arena to the tower. Its initial path follows the selected barrel angle, then curves under standard Earth gravity. The cannonball and tower use Matter.js bodies/constraints; a collision visibly transfers impulse to the tower; the simulation advances at fixed 1/60-second steps, shows no predicted trajectory, and advances the turn only after the shot and tower settle.
+   - Exact inputs: In Player 2's build phase, build a grounded, braced wooden frame with a 2-foot base from `(0.5, 0)` to `(2.5, 0)` feet, diagonals from `(0.5, 0)` to `(1.5, 5)` and `(1.5, 5)` to `(2.5, 0)` feet, and a center post from `(1.5, 0)` to `(1.5, 5)` feet. Set Player 1's angle to `45` degrees and power to `50` percent, then fire once.
+   - Expected output: The frame costs 860 coins and remains grounded while the shot is prepared. A fixed black iron cannon with raised wooden cheeks covering part of the barrel at its pivot and wood-colored wheels appears on the active player's side. It aims toward the defender's build area, flashes briefly, and the metallic cannonball is visibly animated from the muzzle across the arena. Its initial path follows the selected barrel angle, then curves under standard Earth gravity without air resistance. The displayed ball remains aligned with its simulated position and visibly collides with a member of the frame; the simulation advances at fixed 1/60-second steps, shows no predicted trajectory, and advances the turn only after the shot and tower settle.
 
 8. **Load title artwork offline**
    - Exact inputs: Open `index.html` without network access at desktop width and at `375` pixels wide; start a match and inspect the title lockup.
@@ -224,8 +224,8 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Expected output: The member is accepted without creating joints, remains within the build bounds, and falls under gravity to the ground during the later physics simulation. Existing overlap and boundary checks still reject invalid placements.
 
 12. **Earn the height reward once**
-   - Exact inputs: In Player 1's build phase, connect a 7-foot vertical wood member from `(0, 3)` to `(0, 10)` feet to the starter tower, then extend it with a half-foot member from `(0, 10)` to `(0, 10.5)` feet.
-   - Expected output: The connected tower reaches 10 feet and awards 200 coins once. The 7-foot member costs 350 coins, leaving 850 coins after the reward; the connected half-foot member costs 25 coins without another reward, leaving 825 coins.
+   - Exact inputs: In Player 1's build phase, place a vertical wood member from `(0, 0)` to `(0, 3)` feet, connect a 7-foot vertical wood member from `(0, 3)` to `(0, 10)` feet, then extend it with a half-foot member from `(0, 10)` to `(0, 10.5)` feet.
+   - Expected output: The connected tower reaches 10 feet and awards 200 coins once. The first member costs 150 coins and the 7-foot member costs 350 coins, leaving 700 coins after the reward; the connected half-foot member costs 25 coins without another reward, leaving 675 coins.
 
 13. **Earn the troubadour-defeat reward**
    - Exact inputs: Resolve a Player 1 shot with the opponent's troubadour marked dead.
@@ -240,7 +240,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Expected output: At desktop width, both scenes are 340 CSS pixels wide during build and 250 CSS pixels wide during fire and simulation, leaving a larger visible gap between towers when firing. At 375 pixels, scenes remain larger during build (about 131 pixels) than firing (about 102 pixels), with no horizontal overflow. The 20-by-20-foot build grid and 0.5-foot snapping remain unchanged.
 
 16. **Distinguish wood and brick materials**
-   - Exact inputs: Inspect the starter wood members, then place a vertical brick member with endpoints `(4, 2)` and `(4, 4)` feet.
+   - Exact inputs: Start with empty towers, then place a vertical brick member with endpoints `(4, 2)` and `(4, 4)` feet.
    - Expected output: Wood has a lighter golden finish; brick is clearly redder and shows a running-bond mortar texture. Brick retains its visual thickness without changing collision geometry.
 
 17. **Improve placement ghost visibility**
@@ -249,11 +249,11 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 18. **Show both living troubadours**
    - Exact inputs: Start a fresh match and inspect both player arenas during build and fire phases.
-   - Expected output: Each tower has one visible troubadour using its player's contrasting local cartoon artwork. Both begin alive, start beside their towers, remain within their areas as the camera zoom changes, are included in accessible labels, and have no separate "TROUBADOUR SAFE" label.
+   - Expected output: Each build area has one visible troubadour using its player's contrasting local cartoon artwork. Both begin alive near the center of their areas, remain within their areas as the camera zoom changes, are included in accessible labels, and have no separate "TROUBADOUR SAFE" label.
 
 19. **Kill a troubadour with a direct hit**
-   - Exact inputs: Start with both default starter towers, complete both build phases, set Player 1's angle to `20` degrees and power to `27` percent, and fire once.
-   - Expected output: Player 2's troubadour falls; after the shot resolves, the match ends with Player 1 as winner, Player 1 receives 300 coins, and the result screen shows both final balances. Player 1 pays 104 coins for the shot, leaving 1,196 coins after the reward; Player 2 has 1,000 coins. A separate shot that hits only the tower leaves the troubadour alive and the match active.
+   - Exact inputs: Leave both towers empty, complete both build phases, set Player 1's angle to `20` degrees and power to `27` percent, and fire once.
+   - Expected output: Player 2's troubadour falls; after the shot resolves, the match ends with Player 1 as winner, Player 1 receives 300 coins, and the result screen shows both final balances. Player 1 pays 104 coins for the shot, leaving 1,196 coins after the reward; Player 2 has 1,000 coins. A separate shot that hits only a player-built tower leaves the troubadour alive and the match active.
 
 20. **Kill a troubadour with a falling member**
    - Exact inputs: In a physics test harness, give Player 2 one unsupported wood member centered at `(-2.2, 2.2)` feet, `0.6` feet long, `0.22` feet thick, horizontal, with no joints; resolve a Player 1 shot at `45` degrees and `50` percent power.
@@ -296,8 +296,8 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Expected output: During shot simulation, the troubadour body falls under standard gravity and collides with the ground and tower members. Its artwork follows its physical position and rotation, its final position persists for later turns, and landing alone does not kill it.
 
 30. **Keep the projectile path aligned with the cannon**
-   - Exact inputs: Fire at `45` degrees from each player's side and record the projectile's initial screen positions after launch.
-   - Expected output: The ball begins at the muzzle, and its first movement segment is tangent to the barrel centerline for both firing directions. The displayed path preserves the simulated launch angle while crossing the arena, then curves under gravity.
+   - Exact inputs: Fire at `45` degrees from each player's side and record the projectile's initial screen positions and any target collision.
+   - Expected output: The ball begins at the muzzle, and its first movement segment is tangent to the barrel centerline for both firing directions. Its displayed position matches its simulated position across the arena, it collides only with visible physical targets, and its path curves under gravity.
 
 31. **Resolve simultaneous troubadour deaths as a draw**
    - Exact inputs: Complete both build phases, fire as Player 1, and resolve that shot with both player indices in `killedPlayerIndices`.
@@ -306,11 +306,11 @@ Test values use the proposed defaults in this specification. Tuning values such 
 ## Property checks
 
 - Placement invariants hold after every action: each member's footprint is inside its player's build area; member bodies do not overlap except at valid connections; members may be disconnected, with joints created only at detected contacts; and a successful purchase charges exactly its material cost.
-- Every structural piece has the same member type, material, center position, length, uniform thickness, and orientation; both starter towers have matching rigid members and connections.
+- Every placed structural piece has the same member type, material, center position, length, uniform thickness, and orientation; both players begin with no structural members or joints.
 - Wood and iron members may use any angle; every brick member is vertical.
 - Every structural joint references existing members and provides a connection type and anchor point for the physics engine.
 - Pinned joints constrain translation at their anchors while allowing connected members to rotate relative to one another; no moment-frame behavior is present.
-- Fixed-step physics produces the same result for identical starting towers and cannon inputs regardless of browser render rate.
+- Fixed-step physics produces the same result for identical player-built towers and cannon inputs regardless of browser render rate.
 - Coin balances never fall below 0; a successful placement deducts exactly the selected material cost; invalid or unaffordable placements change the balance by 0. Rewards may increase a balance above 1,000 coins.
 - Material price is proportional to member length: a 0.5-, 2-, and 4-foot wood member costs 25, 100, and 200 coins; fractional coin totals round up to the next whole coin.
 - Unspent coins carry into every later round. Each player receives 1,000 coins only at match start; restart and rematch reset both balances and reward flags.
@@ -321,6 +321,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Member-placement pointers up to 0.5 feet outside an edge clamp to that edge before snapping; farther points do not create or preview placements.
 - The live member preview shows only its coin price in a readable 16-CSS-pixel label, never its length.
 - The displayed cannonball path begins along the barrel's selected angle in both firing directions and preserves that angle when mapped between player panels.
+- Cannonballs have no air resistance, so the simulated path agrees with the ballistic launch-speed calculation under standard gravity.
 - During shot simulations, troubadours are dynamic bodies under gravity and collide with the ground, tower, and debris. Direct cannonball hits, moving-member hits, and active-splinter hits kill; falling or landing alone does not.
 - Each shot is charged exactly 50 coins plus 2 coins per power percentage point before simulation; unaffordable shots cannot start, and a player's balance never falls below 0.
 - Only one cannonball can exist at a time. Another shot can start only after the current shot settles, and either player can end firing without taking another shot.

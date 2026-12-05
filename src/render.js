@@ -82,21 +82,23 @@
       <g class="medieval-cannon${isFiring ? " is-firing" : ""}" data-cannon-owner="${shooterIndex}"
         transform="translate(${pose.pivot.x} ${pose.pivot.y}) scale(${pose.direction} 1)">
         <title>Black iron cannon aimed at the opposing tower</title>
-        <g class="cannon-wheel" transform="translate(-17 0)">
+        <g class="cannon-wheel" transform="translate(-17 ${cannonLayout.wheelOffsetY})">
           <circle class="cannon-wheel-rim" r="18"></circle>
           <circle class="cannon-wheel-face" r="14"></circle>
           <path class="cannon-wheel-spokes" d="M 0 -11 V 11 M -11 0 H 11 M -7.8 -7.8 L 7.8 7.8 M -7.8 7.8 L 7.8 -7.8"></path>
           <circle class="cannon-wheel-hub" r="3.5"></circle>
         </g>
-        <g class="cannon-wheel" transform="translate(20 0)">
+        <g class="cannon-wheel" transform="translate(20 ${cannonLayout.wheelOffsetY})">
           <circle class="cannon-wheel-rim" r="18"></circle>
           <circle class="cannon-wheel-face" r="14"></circle>
           <path class="cannon-wheel-spokes" d="M 0 -11 V 11 M -11 0 H 11 M -7.8 -7.8 L 7.8 7.8 M -7.8 7.8 L 7.8 -7.8"></path>
           <circle class="cannon-wheel-hub" r="3.5"></circle>
         </g>
-        <path class="cannon-carriage-body" d="M -32 -8 L 25 -8 L 34 12 L -35 12 Z"></path>
-        <path class="cannon-carriage-inlay" d="M -23 -5 L 20 -5 L 25 6 L -27 6 Z"></path>
-        <path class="cannon-carriage-trim" d="M -31 10 H 33"></path>
+        <path class="cannon-carriage-body" d="M -32 4 L 25 4 L 34 19 L -35 19 Z"></path>
+        <path class="cannon-carriage-inlay" d="M -23 7 L 20 7 L 25 15 L -27 15 Z"></path>
+        <path class="cannon-pivot-mount" d="M -25 18 L -18 -4 L -8 -13 L -2 -8 L -11 18 Z M 2 -8 L 8 -13 L 18 -4 L 25 18 L 11 18 Z"></path>
+        <path class="cannon-mount-highlight" d="M -19 11 L -13 -3 M 19 11 L 13 -3"></path>
+        <path class="cannon-carriage-trim" d="M -31 17 H 33"></path>
         <g class="cannon-barrel-aim" transform="rotate(${-angleDegrees})">
           <g transform="translate(0 ${cannonLayout.barrelCenterY})">
             <path class="cannon-barrel-body" d="M -5 -10 L ${barrelLength - 17} -13 L ${barrelLength} -10 V 10 L ${barrelLength - 17} 13 L -5 10 Z"></path>
@@ -173,20 +175,12 @@
               <path d="M 2 1.5 H 15 M 21 5.5 H 34"
                 fill="none" stroke="#e98770" stroke-width=".7" opacity=".65"></path>
             </pattern>
-            <radialGradient id="cannonball-metal-${playerIndex}" cx="30%" cy="28%" r="70%">
-              <stop offset="0" stop-color="#d8c99e"></stop>
-              <stop offset=".24" stop-color="#88877c"></stop>
-              <stop offset=".72" stop-color="#3d3c37"></stop>
-              <stop offset="1" stop-color="#171714"></stop>
-            </radialGradient>
           </defs>
           <title>${escapeHtml(playerName)}'s tower</title>
           ${grid}
           ${renderBuildGhost(buildState)}
           <line class="tower-ground" x1="${GRID_LEFT}" y1="${GROUND_Y + 1}" x2="${GRID_WIDTH}" y2="${GROUND_Y + 1}"></line>
           ${cannon}${members}${connectionPoints}
-          <circle class="cannonball" data-projectile-player="${playerIndex}" cx="0" cy="0"
-            r="${cannonLayout.projectileRadius}" fill="url(#cannonball-metal-${playerIndex})" style="display:none"></circle>
         </svg>
       </div>
     `;
@@ -395,6 +389,21 @@
             <span class="center-rule"></span>
           </div>
           ${renderPlayer(state.players[1], 1, state)}
+          ${state.phase === "simulation" ? `
+            <svg class="arena-projectile-overlay" viewBox="0 0 1 1"
+              preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <defs>
+                <radialGradient id="arena-cannonball-metal" cx="30%" cy="28%" r="70%">
+                  <stop offset="0" stop-color="#d8c99e"></stop>
+                  <stop offset=".24" stop-color="#88877c"></stop>
+                  <stop offset=".72" stop-color="#3d3c37"></stop>
+                  <stop offset="1" stop-color="#171714"></stop>
+                </radialGradient>
+              </defs>
+              <circle class="cannonball" cx="0" cy="0" r="${cannonLayout.projectileRadius}"
+                fill="url(#arena-cannonball-metal)" style="display:none"></circle>
+            </svg>
+          ` : ""}
         </section>
         <div class="phase-layout">
           ${renderPhasePanel(state)}

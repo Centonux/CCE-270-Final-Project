@@ -2,6 +2,7 @@
   const app = document.getElementById("app");
   const game = global.TowerSiege;
   const physics = global.MadBardsPhysics;
+  const cannonLayout = global.MadBardsCannonLayout;
   const SCALE = 36;
   const PREVIEW_THICKNESS = 0.32;
   const ORIGIN_X = 360;
@@ -120,7 +121,18 @@
     lengthLabel.textContent = `${length.toFixed(2)} ft`;
   }
 
-  function updatePhysicsFrame(playerIndex, frame) {
+  function svgPointToClient(svg, point) {
+    const matrix = svg.getScreenCTM();
+    if (!matrix) {
+      throw new Error("Cannot map the cannonball into the arena.");
+    }
+    const svgPoint = svg.createSVGPoint();
+    svgPoint.x = point.x;
+    svgPoint.y = point.y;
+    return svgPoint.matrixTransform(matrix);
+  }
+
+  function updatePhysicsFrame(playerIndex, shooterIndex, angleDegrees, frame) {
     const svg = app.querySelector(`.tower-structure[data-player-index="${playerIndex}"]`);
     if (!svg) {
       return;
@@ -145,16 +157,48 @@
         element.setAttribute("cy", GROUND_Y - joint.point.y * SCALE);
       }
     }
-    const ball = svg.querySelector(".cannonball");
-    if (ball) {
-      if (frame.projectile) {
-        ball.style.display = "";
-        ball.setAttribute("cx", frame.projectile.x);
-        ball.setAttribute("cy", frame.projectile.y);
-      } else {
-        ball.style.display = "none";
-      }
+    const overlay = app.querySelector(".arena-projectile-overlay");
+    const ball = overlay && overlay.querySelector(".cannonball");
+    if (!ball) {
+      return;
     }
+    if (!frame.projectile) {
+      ball.style.display = "none";
+      return;
+    }
+
+    const arena = app.querySelector(".arena");
+    const shooterSvg = app.querySelector(
+      `.tower-structure[data-player-index="${shooterIndex}"]`,
+    );
+    if (!arena || !shooterSvg) {
+      throw new Error("Cannot find both arenas to render the cannonball flight.");
+    }
+    const pose = cannonLayout.getPose(shooterIndex, angleDegrees);
+    const cannonStart = svgPointToClient(shooterSvg, pose.launch);
+    const targetAimX = ORIGIN_X - pose.direction * 40;
+    const targetAim = svgPointToClient(svg, { x: targetAimX, y: pose.projectile.y });
+    const projectileRange = targetAimX - pose.projectile.x;
+    if (projectileRange === 0) {
+      throw new Error("The cannonball's target range cannot be zero.");
+    }
+    const progress = (frame.projectile.x - pose.projectile.x) / projectileRange;
+    const projectileScreenX = cannonStart.x
+      + (targetAim.x - cannonStart.x) * progress;
+    const projectileScreenY = svgPointToClient(svg, frame.projectile).y;
+    const arenaBounds = arena.getBoundingClientRect();
+    const transform = svg.getScreenCTM();
+    if (!transform) {
+      throw new Error("Cannot size the cannonball in the target arena.");
+    }
+    overlay.setAttribute("viewBox", `0 0 ${arenaBounds.width} ${arenaBounds.height}`);
+    ball.setAttribute("cx", projectileScreenX - arenaBounds.left);
+    ball.setAttribute("cy", projectileScreenY - arenaBounds.top);
+    ball.setAttribute(
+      "r",
+      Math.max(4.5, Math.hypot(transform.a, transform.b) * cannonLayout.projectileRadius * 1.5),
+    );
+    ball.style.display = "";
   }
 
   function startCannonShot() {
@@ -172,7 +216,7 @@
       shooterIndex,
       angle,
       power,
-      (frame) => updatePhysicsFrame(defenderIndex, frame),
+      (frame) => updatePhysicsFrame(defenderIndex, shooterIndex, angle, frame),
       (result) => {
         simulation = null;
         dispatch({

@@ -768,7 +768,18 @@ p {
 
 .cannonball {
   stroke: #211f1a;
-  stroke-width: 0.8;
+  stroke-width: 1.2;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.arena-projectile-overlay {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .medieval-cannon {
@@ -776,47 +787,61 @@ p {
 }
 
 .cannon-wheel-rim {
-  fill: #202326;
-  stroke: #858b90;
-  stroke-width: 2.5;
+  fill: #4a3321;
+  stroke: #27201a;
+  stroke-width: 3;
 }
 
 .cannon-wheel-face {
-  fill: #352d26;
-  stroke: #151719;
+  fill: #8c5c2e;
+  stroke: #3e2918;
   stroke-width: 1.5;
 }
 
 .cannon-wheel-spokes {
   fill: none;
-  stroke: #8c9398;
+  stroke: #d0a064;
   stroke-width: 2;
   stroke-linecap: round;
 }
 
 .cannon-wheel-hub {
-  fill: #a9afb3;
-  stroke: #34383b;
+  fill: #72777a;
+  stroke: #2a2d2f;
   stroke-width: 1.5;
 }
 
 .cannon-carriage-body {
-  fill: #302a25;
-  stroke: #141516;
+  fill: #754522;
+  stroke: #39251a;
   stroke-width: 2.5;
   stroke-linejoin: round;
 }
 
 .cannon-carriage-inlay {
-  fill: #433930;
-  stroke: #1c1d1f;
+  fill: #9d6332;
+  stroke: #54351e;
   stroke-width: 1;
 }
 
 .cannon-carriage-trim {
   fill: none;
-  stroke: #7a7f81;
+  stroke: #d1a35e;
   stroke-width: 2;
+}
+
+.cannon-pivot-mount {
+  fill: #80522d;
+  stroke: #432a18;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.cannon-mount-highlight {
+  fill: none;
+  stroke: #c18b4d;
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
 
 .cannon-barrel-body {

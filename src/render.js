@@ -1,5 +1,6 @@
 (function (global) {
   const game = global.TowerSiege;
+  const cannonLayout = global.MadBardsCannonLayout;
   const SCALE = 36;
   const PREVIEW_THICKNESS = 0.32;
   const ORIGIN_X = 360;
@@ -74,9 +75,50 @@
     `;
   }
 
-  function renderTower(tower, joints, playerName, playerIndex, buildState = null) {
+  function renderCannon(shooterIndex, angleDegrees, isFiring) {
+    const pose = cannonLayout.getPose(shooterIndex, angleDegrees);
+    const barrelLength = cannonLayout.barrelLength;
+    return `
+      <g class="medieval-cannon${isFiring ? " is-firing" : ""}" data-cannon-owner="${shooterIndex}"
+        transform="translate(${pose.pivot.x} ${pose.pivot.y}) scale(${pose.direction} 1)">
+        <title>Medieval cannon aimed at the opposing tower</title>
+        <g class="cannon-wheel" transform="translate(-17 0)">
+          <circle class="cannon-wheel-rim" r="18"></circle>
+          <circle class="cannon-wheel-face" r="14"></circle>
+          <path class="cannon-wheel-spokes" d="M 0 -11 V 11 M -11 0 H 11 M -7.8 -7.8 L 7.8 7.8 M -7.8 7.8 L 7.8 -7.8"></path>
+          <circle class="cannon-wheel-hub" r="3.5"></circle>
+        </g>
+        <g class="cannon-wheel" transform="translate(20 0)">
+          <circle class="cannon-wheel-rim" r="18"></circle>
+          <circle class="cannon-wheel-face" r="14"></circle>
+          <path class="cannon-wheel-spokes" d="M 0 -11 V 11 M -11 0 H 11 M -7.8 -7.8 L 7.8 7.8 M -7.8 7.8 L 7.8 -7.8"></path>
+          <circle class="cannon-wheel-hub" r="3.5"></circle>
+        </g>
+        <path class="cannon-carriage-body" d="M -32 -8 L 25 -8 L 34 12 L -35 12 Z"></path>
+        <path class="cannon-carriage-inlay" d="M -23 -5 L 20 -5 L 25 6 L -27 6 Z"></path>
+        <path class="cannon-carriage-trim" d="M -31 10 H 33"></path>
+        <g class="cannon-barrel-aim" transform="rotate(${-angleDegrees})">
+          <g transform="translate(0 ${cannonLayout.barrelCenterY})">
+            <path class="cannon-barrel-body" d="M -5 -10 L ${barrelLength - 17} -13 L ${barrelLength} -10 V 10 L ${barrelLength - 17} 13 L -5 10 Z"></path>
+            <path class="cannon-barrel-inlay" d="M 0 -6 L ${barrelLength - 21} -9 L ${barrelLength - 7} -7 V 7 L ${barrelLength - 21} 9 L 0 6 Z"></path>
+            <path class="cannon-barrel-highlight" d="M 2 -7 L ${barrelLength - 23} -10"></path>
+            <rect class="cannon-barrel-band" x="14" y="-13" width="6" height="26" rx="1.5"></rect>
+            <rect class="cannon-barrel-band" x="${barrelLength - 20}" y="-14" width="7" height="28" rx="1.5"></rect>
+            <ellipse class="cannon-muzzle-rim" cx="${barrelLength}" cy="0" rx="6.5" ry="11.5"></ellipse>
+            <ellipse class="cannon-muzzle-bore" cx="${barrelLength}" cy="0" rx="3.8" ry="7.5"></ellipse>
+            <path class="cannon-muzzle-flash" d="M ${barrelLength} 0 L ${barrelLength + 16} -8 L ${barrelLength + 10} 0 L ${barrelLength + 16} 8 Z"></path>
+          </g>
+        </g>
+      </g>
+    `;
+  }
+
+  function renderTower(tower, joints, playerName, playerIndex, buildState = null, cannonState = null) {
     const buildable = Boolean(buildState);
     const grid = buildable ? renderBuildGrid() : "";
+    const cannon = cannonState && playerIndex !== cannonState.shooterIndex
+      ? renderCannon(cannonState.shooterIndex, cannonState.angle, cannonState.isFiring)
+      : "";
     const members = tower
       .map((member) => {
         const selected = buildable && buildState.editorTool === "select"
@@ -131,13 +173,20 @@
               <path d="M 2 1.5 H 15 M 21 5.5 H 34"
                 fill="none" stroke="#e98770" stroke-width=".7" opacity=".65"></path>
             </pattern>
+            <radialGradient id="cannonball-metal-${playerIndex}" cx="30%" cy="28%" r="70%">
+              <stop offset="0" stop-color="#d8c99e"></stop>
+              <stop offset=".24" stop-color="#88877c"></stop>
+              <stop offset=".72" stop-color="#3d3c37"></stop>
+              <stop offset="1" stop-color="#171714"></stop>
+            </radialGradient>
           </defs>
           <title>${escapeHtml(playerName)}'s tower</title>
           ${grid}
           ${renderBuildGhost(buildState)}
           <line class="tower-ground" x1="${GRID_LEFT}" y1="${GROUND_Y + 1}" x2="${GRID_WIDTH}" y2="${GROUND_Y + 1}"></line>
-          ${members}${connectionPoints}
-          <circle class="cannonball" data-projectile-player="${playerIndex}" cx="0" cy="0" r="6" style="display:none"></circle>
+          ${cannon}${members}${connectionPoints}
+          <circle class="cannonball" data-projectile-player="${playerIndex}" cx="0" cy="0"
+            r="${cannonLayout.projectileRadius}" fill="url(#cannonball-metal-${playerIndex})" style="display:none"></circle>
         </svg>
       </div>
     `;
@@ -222,6 +271,13 @@
         pendingMemberStart: state.pendingMemberStart,
       }
       : null;
+    const cannonState = state.phase === "fire" || state.phase === "simulation"
+      ? {
+        shooterIndex: state.activePlayerIndex,
+        angle: state.cannonAngle,
+        isFiring: state.phase === "simulation",
+      }
+      : null;
     const members = player.tower.length;
     return `
       <article class="player-panel${active ? " is-active" : ""}">
@@ -233,7 +289,7 @@
           ${active ? '<span class="active-pill"><i></i> UP NOW</span>' : '<span class="waiting-label">ON DECK</span>'}
         </div>
         <div class="tower-wrap">
-          ${renderTower(player.tower, player.joints, player.name, index, buildState)}
+          ${renderTower(player.tower, player.joints, player.name, index, buildState, cannonState)}
           <span class="tower-caption">${members} MEMBERS</span>
         </div>
         <div class="build-area-label"><span></span> BUILD AREA <span></span></div>

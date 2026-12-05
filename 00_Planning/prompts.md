@@ -377,3 +377,10 @@
 - **Prompt:** Move the fire button to the right
 - **Changed:** Placed the Fire button to the right of the angle and power controls on wide screens; on narrow screens it appears below them, aligned right.
 - **Worked:** Yes. Browser checks at 1280-pixel and 375-pixel widths confirmed the button position and no horizontal overflow.
+
+## Entry 65
+
+- **Entered by:** zbaid17
+- **Prompt:** Now build stage 4, the cannons and projectiles. Make sure to make it very medieval
+- **Changed:** Added a wheeled timber-and-bronze cannon with live angle aiming, a brief muzzle flash, and a metallic projectile launched from the cannon muzzle. Set Matter.js gravity to 32.2 ft/s² converted to the 36-SVG-units-per-foot world, and updated Stage 4's specification.
+- **Worked:** Yes. The `45`-degree/`50`-percent acceptance shot visibly moved the defender's tower, resolved, and advanced the phase. Browser tests also fired from both player sides, confirmed live barrel aiming and muzzle-launched projectiles, and found no trajectory preview. At 375-pixel and 1280-pixel viewports there was no horizontal overflow; an isolated Matter.js test confirmed the gravity conversion.

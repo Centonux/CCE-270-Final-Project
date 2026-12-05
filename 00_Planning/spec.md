@@ -32,6 +32,8 @@ The initial build-area bounds are x = -10 to 10 feet and y = -0.11 to 20 feet. T
 ## Firing
 - Adjust cannon angle and power.
 - Fire one cannonball per fire phase.
+- Show an ornate medieval cannon with a timber carriage and banded bronze barrel on the target's arena; aim its barrel with the angle control and launch a metal cannonball from its muzzle.
+- Add a brief muzzle flash when firing. Keep the cannon fixed in place and do not show a predicted projectile path.
 - No trajectory preview is provided.
 
 **Proposed initial controls (confirm during design review):**
@@ -42,7 +44,7 @@ The initial build-area bounds are x = -10 to 10 feet and y = -0.11 to 20 feet. T
 
 # Calculations
 ## Physics
-Use the locally bundled Matter.js 0.20.0 2D rigid-body engine. Simulate member rotation, standard Earth gravity (32.2 grid units/s²), collisions, friction, pinned structural joints, cannonball motion, and impact. Use fixed 1/60-second physics steps with an elapsed-time accumulator, independent of browser render rate. Convert member positions and dimensions consistently to the SVG world. Represent every member as an identical oriented rectangular body with material-specific mass and durability. Pinned joints keep their anchor points together while allowing relative rotation. Connections can fail under impact, after which members move and collide independently. Resolve the shot and allow the tower to settle before advancing turns. Identical initial conditions and inputs should produce the same result.
+Use the locally bundled Matter.js 0.20.0 2D rigid-body engine. Simulate member rotation, standard Earth gravity (32.2 feet/s², converted to the 36-SVG-units-per-foot world), collisions, friction, pinned structural joints, cannonball motion, and impact. Use fixed 1/60-second physics steps with an elapsed-time accumulator, independent of browser render rate. Convert member positions and dimensions consistently to the SVG world. Represent every member as an identical oriented rectangular body with material-specific mass and durability. Pinned joints keep their anchor points together while allowing relative rotation. Connections can fail under impact, after which members move and collide independently. Resolve the shot and allow the tower to settle before advancing turns. Identical initial conditions and inputs should produce the same result.
 
 Do not implement a shake table, sinusoidal ground motion, alternate gravity modes, moment-frame joints or controls, or floor masses.
 
@@ -124,7 +126,7 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 1. **App foundation and match flow** — Set up the responsive browser app, separate match state from rendering and controls, and create the main menu, arena, and game-over screen layouts. Implement player names and defaults, identical starter towers, both players building before either fires, both players firing before the next round, active-player indicators, and clean start, restart, rematch, and main-menu transitions. Confirm the app loads locally without network access and gate actions that are unavailable in the current phase.
 2. **Tower building** — Add the build grid and areas, one universal member tool, material selection, snapping, and placement validation for bounds and overlap. Allow unsupported members and create joints only for actual contacts. Keep affordability and budget charging out of this stage; placements use the budget system added in Stage 3.
 3. **Coins and economy** — Implement persistent in-match coin balances, material costs, coin displays, affordability feedback, the one-time height reward, and the tower-defeat reward. Charge only after placement validation succeeds; failed or unaffordable placements do not change a balance.
-4. **Cannon controls and projectile simulation** — Add angle and power controls, one-shot-per-fire-phase behavior, projectile flight, and the bundled Matter.js engine for universal rigid members, pinned joints, collisions, and fixed-step settling. Use standard Earth gravity only. Do not add a shake table or show a trajectory preview.
+4. **Cannon controls and projectile simulation** — Add the fixed medieval cannon, angle and power controls, one-shot-per-fire-phase behavior, muzzle-launched projectile flight, and the bundled Matter.js engine for universal rigid members, pinned joints, collisions, and fixed-step settling. Use standard Earth gravity only. Do not add a shake table or show a trajectory preview.
 5. **Structural damage and match results** — Add material-specific durability and damage, member removal and tower settling, the defeat threshold and settle timer, turn advancement after a shot, and winner/draw results.
 6. **Integration, tuning, and acceptance testing** — Integrate the features, tune starter towers and physics values, complete desktop/mobile and keyboard/touch interactions, and verify the acceptance criteria, test cases, property checks, and edge cases in this spec, including offline play.
 
@@ -138,6 +140,7 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 - The Select tool supports snapped member movement and deletion; Escape cancels pending endpoints or deactivates the current tool.
 - Pinned joints permit relative rotation and connect members at detected contacts, including the starter tower's diagonal pieces; unsupported members have no joints and fall during simulation.
 - Each fire phase permits one shot and provides no trajectory preview.
+- Show a fixed medieval cannon with a wheeled timber carriage and banded metal barrel in the defender's arena; rotate its barrel with the angle control, flash at the muzzle when firing, and launch the metallic cannonball from the muzzle.
 - The Matter.js simulation uses fixed 1/60-second steps, standard gravity, collisions, and cannon impacts, then settles the tower before turn advancement.
 - The match announces a winner when one tower is defeated and a draw if both are defeated by the same shot.
 - There is no shake table, sinusoidal ground motion, alternate gravity mode, moment-frame behavior, or floor-mass placement.
@@ -151,7 +154,7 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 - 1,000 starting coins per player; costs of 100/180/260 for wood/brick/iron; 200 coins once at 10 feet; 300 coins for defeating the opponent.
 - Build phases last 60 seconds, with **Done Building** available to end early.
 - Fire phase has no timer.
-- Cannon position is movable; angle and power are adjustable.
+- Cannon position is fixed; angle and power are adjustable.
 - Tower defeat uses the half-height threshold and two-second settle period described above.
 - Final visual style and asset requirements.
 
@@ -187,7 +190,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 7. **Simulate a cannon impact**
    - Exact inputs: Complete a build phase, set angle to `45` degrees and power to `50` percent, and fire once.
-   - Expected output: The cannonball and tower use Matter.js bodies/constraints under standard gravity; a collision visibly transfers impulse to the tower; the simulation advances at fixed 1/60-second steps, does not show a predicted trajectory, and advances the turn only after the shot and tower settle.
+   - Expected output: A fixed medieval cannon aims at the defender's tower, flashes briefly, and launches one metallic cannonball from its muzzle. The cannonball and tower use Matter.js bodies/constraints under standard Earth gravity; a collision visibly transfers impulse to the tower; the simulation advances at fixed 1/60-second steps, shows no predicted trajectory, and advances the turn only after the shot and tower settle.
 
 8. **Load title artwork offline**
    - Exact inputs: Open `index.html` without network access at desktop width and at `375` pixels wide; start a match and inspect the title lockup.

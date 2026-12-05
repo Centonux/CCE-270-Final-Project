@@ -767,9 +767,119 @@ p {
 }
 
 .cannonball {
-  fill: #3d3932;
   stroke: #211f1a;
+  stroke-width: 0.8;
+}
+
+.medieval-cannon {
+  pointer-events: none;
+}
+
+.cannon-wheel-rim {
+  fill: #30271d;
+  stroke: #c0934f;
+  stroke-width: 2.5;
+}
+
+.cannon-wheel-face {
+  fill: #79502d;
+  stroke: #412c1b;
   stroke-width: 1.5;
+}
+
+.cannon-wheel-spokes {
+  fill: none;
+  stroke: #bd8c4c;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.cannon-wheel-hub {
+  fill: #d3aa65;
+  stroke: #51391f;
+  stroke-width: 1.5;
+}
+
+.cannon-carriage-body {
+  fill: #754522;
+  stroke: #39251a;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.cannon-carriage-inlay {
+  fill: #9d6332;
+  stroke: #54351e;
+  stroke-width: 1;
+}
+
+.cannon-carriage-trim {
+  fill: none;
+  stroke: #d1a35e;
+  stroke-width: 2;
+}
+
+.cannon-barrel-body {
+  fill: #57432e;
+  stroke: #30271e;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.cannon-barrel-inlay {
+  fill: #80613d;
+  stroke: #443322;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.cannon-barrel-highlight {
+  fill: none;
+  stroke: #c9a36a;
+  stroke-width: 1.5;
+  opacity: 0.8;
+}
+
+.cannon-barrel-band {
+  fill: #b98b49;
+  stroke: #593e24;
+  stroke-width: 1.5;
+}
+
+.cannon-muzzle-rim {
+  fill: #38291d;
+  stroke: #d1a45e;
+  stroke-width: 2;
+}
+
+.cannon-muzzle-bore {
+  fill: #121211;
+  stroke: #6b4d2d;
+  stroke-width: 1;
+}
+
+.cannon-muzzle-flash {
+  fill: #ffc257;
+  stroke: #a64e23;
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.medieval-cannon.is-firing .cannon-muzzle-flash {
+  animation: cannon-muzzle-flash 220ms ease-out both;
+}
+
+@keyframes cannon-muzzle-flash {
+  0% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
 }
 
 .material-wood rect {

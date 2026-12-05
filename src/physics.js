@@ -54,7 +54,7 @@
       constraintIterations: 6,
     });
     engine.gravity.x = 0;
-    engine.gravity.y = 9.81;
+    engine.gravity.y = 32.2;
     engine.gravity.scale = SCALE / 1_000_000;
 
     const members = player.tower;
@@ -123,10 +123,11 @@
     }
 
     const projectileDirection = shooterIndex === 0 ? 1 : -1;
+    const cannonPose = global.MadBardsCannonLayout.getPose(shooterIndex, angleDegrees);
     const projectile = Matter.Bodies.circle(
-      projectileDirection > 0 ? 4 : BUILD_AREA_WIDTH - 4,
-      GROUND_Y - 30,
-      6,
+      cannonPose.projectile.x,
+      cannonPose.projectile.y,
+      global.MadBardsCannonLayout.projectileRadius,
       {
         density: 0.0014,
         friction: 0.25,

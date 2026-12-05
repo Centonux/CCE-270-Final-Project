@@ -214,6 +214,14 @@
     if (output) {
       output.textContent = control.dataset.control === "angle" ? `${value}°` : `${value}%`;
     }
+    if (control.dataset.control === "angle") {
+      const cannon = app.querySelector(
+        `.medieval-cannon[data-cannon-owner="${state.activePlayerIndex}"] .cannon-barrel-aim`,
+      );
+      if (cannon) {
+        cannon.setAttribute("transform", `rotate(${-value})`);
+      }
+    }
   });
 
   app.addEventListener("pointerdown", (event) => {

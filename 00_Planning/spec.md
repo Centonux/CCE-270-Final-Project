@@ -32,7 +32,7 @@ The initial build-area bounds are x = -10 to 10 feet and y = -0.11 to 20 feet. T
 ## Firing
 - Adjust cannon angle and power.
 - Fire one cannonball per fire phase.
-- Show an ornate medieval cannon on the active player's side, aimed toward the opponent's tower. Give it a black iron barrel with iron bands, a timber carriage with its rotating barrel mount above the wheels, and wood-colored wheels; the angle control aims the barrel.
+- Show an ornate medieval cannon on the active player's side, aimed toward the opponent's tower. Give it a black iron barrel with iron bands, a timber carriage with raised side cheeks that overlap part of the barrel around its pivot, and wood-colored wheels; the angle control aims the barrel.
 - Add a brief muzzle flash when firing. Keep the cannon fixed in place and do not show a predicted projectile path.
 - During the shot, visibly render the metallic cannonball traveling from the cannon's muzzle across the arena to the opponent's tower.
 - No trajectory preview is provided.
@@ -141,7 +141,7 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 - The Select tool supports snapped member movement and deletion; Escape cancels pending endpoints or deactivates the current tool.
 - Pinned joints permit relative rotation and connect members at detected contacts, including the starter tower's diagonal pieces; unsupported members have no joints and fall during simulation.
 - Each fire phase permits one shot and provides no trajectory preview.
-- Show a fixed black iron cannon with an elevated wooden pivot mount and wooden wheels in the active player's arena; aim it toward the defender's tower, flash at the muzzle when firing, and visibly move the metallic cannonball from the muzzle across the arena to the defender.
+- Show a fixed black iron cannon with wooden side cheeks partly overlapping the barrel at its elevated pivot, plus wooden wheels, in the active player's arena; aim it toward the defender's tower, flash at the muzzle when firing, and visibly move the metallic cannonball from the muzzle across the arena to the defender.
 - The Matter.js simulation uses fixed 1/60-second steps, standard gravity, collisions, and cannon impacts, then settles the tower before turn advancement.
 - The match announces a winner when one tower is defeated and a draw if both are defeated by the same shot.
 - There is no shake table, sinusoidal ground motion, alternate gravity mode, moment-frame behavior, or floor-mass placement.
@@ -191,7 +191,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 7. **Simulate a cannon impact**
    - Exact inputs: Complete a build phase, set angle to `45` degrees and power to `50` percent, and fire once.
-   - Expected output: A fixed black iron cannon with an elevated wooden pivot and wood-colored wheels appears on the active player's side. It aims at the defender's tower, flashes briefly, and the metallic cannonball is visibly animated from the muzzle across the arena to the tower. The cannonball and tower use Matter.js bodies/constraints under standard Earth gravity; a collision visibly transfers impulse to the tower; the simulation advances at fixed 1/60-second steps, shows no predicted trajectory, and advances the turn only after the shot and tower settle.
+   - Expected output: A fixed black iron cannon with raised wooden cheeks covering part of the barrel at its pivot and wood-colored wheels appears on the active player's side. It aims at the defender's tower, flashes briefly, and the metallic cannonball is visibly animated from the muzzle across the arena to the tower. The cannonball and tower use Matter.js bodies/constraints under standard Earth gravity; a collision visibly transfers impulse to the tower; the simulation advances at fixed 1/60-second steps, shows no predicted trajectory, and advances the turn only after the shot and tower settle.
 
 8. **Load title artwork offline**
    - Exact inputs: Open `index.html` without network access at desktop width and at `375` pixels wide; start a match and inspect the title lockup.

@@ -844,6 +844,26 @@ p {
   stroke-linecap: round;
 }
 
+.cannon-barrel-cheek {
+  fill: #996637;
+  stroke: #53391f;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.cannon-cheek-grain {
+  fill: none;
+  stroke: #c18b4d;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.cannon-cheek-bolt {
+  fill: #394146;
+  stroke: #101214;
+  stroke-width: 0.8;
+}
+
 .cannon-barrel-body {
   fill: #202326;
   stroke: #090a0b;

@@ -398,3 +398,10 @@
 - **Prompt:** Make it so you can actually see the cannonball in its trajectory from the cannon to the other tower. Add a sort of wood mount for the cannon, so the axis it rotates on is above the wheels. Make the wheels wood-colored
 - **Changed:** Added a live cross-arena cannonball display, an elevated timber pivot mount, and wood-colored wheels; updated the Stage 4 visual and firing requirements.
 - **Worked:** Yes. Browser tests confirmed the ball starts at the active cannon's muzzle and moves toward the opponent's tower for both firing directions, remains visible on mobile, and shows no predicted path. The raised pivot is above the wooden wheels, and the 375-pixel viewport has no horizontal overflow.
+
+## Entry 68
+
+- **Entered by:** zbaid17
+- **Prompt:** Make the timber sections of the cannon cover a bit of the sides so it looks more build-in
+- **Changed:** Added raised timber cheeks that overlap the barrel around its pivot to seat it into the carriage; updated the Stage 4 visual requirements.
+- **Worked:** Yes. Browser checks confirmed both wooden cheeks overlap the iron barrel in the firing view; the cannonball remains visible in flight, the shot resolves and advances, and mobile has no horizontal overflow.

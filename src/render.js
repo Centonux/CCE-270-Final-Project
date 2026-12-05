@@ -111,6 +111,11 @@
             <path class="cannon-muzzle-flash" d="M ${barrelLength} 0 L ${barrelLength + 16} -8 L ${barrelLength + 10} 0 L ${barrelLength + 16} 8 Z"></path>
           </g>
         </g>
+        <path class="cannon-barrel-cheek" d="M -21 16 L -18 -4 L -12 -12 L -5 -9 L -2 -3 L -8 0 L -11 14 Z"></path>
+        <path class="cannon-barrel-cheek" d="M 2 -3 L 7 -10 L 14 -11 L 20 -5 L 22 15 L 11 15 L 9 2 Z"></path>
+        <path class="cannon-cheek-grain" d="M -17 8 L -15 -2 M 16 8 L 14 -2"></path>
+        <circle class="cannon-cheek-bolt" cx="-14" cy="10" r="2"></circle>
+        <circle class="cannon-cheek-bolt" cx="16" cy="10" r="2"></circle>
       </g>
     `;
   }

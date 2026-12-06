@@ -1,7 +1,7 @@
 # Purpose
 Create a 2D browser game for two local hotseat players. Players build towers from wood, brick, and iron, then fire a cannon at the opponent's build area, player-built tower, and troubadour. Each player must keep their troubadour alive; a tower collapsing by itself does not end the match.
 
-Each round has a build stage followed by a fire stage. Player 1 builds, then Player 2 builds; after both finish building, Player 1 fires, then Player 2 fires. Each shot can damage the opponent's player-built tower and reduce their troubadour's health with a direct hit or falling structural debris. The next round begins with Player 1 building after both shots resolve. Players repeat this sequence until a troubadour reaches 0 HP; the opponent wins and receives the victory reward. If both troubadours reach 0 HP in the same resolution, declare a draw. Both players begin with empty towers and build areas.
+Each round has a build stage followed by a fire stage. Player 1 builds, then Player 2 builds; after both finish building, Player 1 fires, then Player 2 fires. Each shot can damage the opponent's player-built tower and reduce their troubadour's health with a direct hit or falling structural debris. The next round begins with Player 1 building after both shots resolve; at the start of each such new build stage, both players receive 500 coins. Players repeat this sequence until a troubadour reaches 0 HP; the opponent wins and receives the victory reward. If both troubadours reach 0 HP in the same resolution, declare a draw. Both players begin with empty towers and build areas.
 
 # Inputs
 ## Match setup
@@ -22,7 +22,7 @@ In Select mode, drag a member to reposition it. Delete/Backspace removes the sel
 The initial build-area bounds are x = -10 to 10 feet and y = -0.11 to 20 feet. The visible major grid cells are 2 feet square, and the maximum build height is 20 feet above ground. Validate each member's full footprint against the bounds, not only its endpoints or center point.
 
 ## Starting coins and rewards
-- Each player starts the match with 1,500 coins. Their coin balance persists across rounds, and unused coins carry forward; restarting or rematching resets the balance.
+- Each player starts the match with 1,500 coins. At the start of each new build stage after the first round, both players receive 500 coins once, immediately after Player 2 ends firing and before Player 1 builds. Do not award this stipend on the initial build stage or between Player 1's and Player 2's build turns. Coin balances persist across rounds, and unused coins carry forward; restarting or rematching resets the balance.
 - Wood: 40 coins per foot.
 - Brick: 70 coins per foot.
 - Iron: 100 coins per foot.
@@ -147,7 +147,7 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 - Two local players can start a match and take turns building and firing.
 - Every placed piece is the same kind of solid member, with its angle and length defined by the user's endpoints; only wood, brick, and iron are available as materials. Wood and iron can be placed at any angle; brick must be vertical.
 - Placement rejects overlaps, out-of-bounds members, and unaffordable purchases without changing the tower or wallet; unsupported members are allowed and fall under gravity during simulation.
-- Both players start with 1,500 coins; material rates are 40 coins/ft for wood, 70 coins/ft for brick, and 100 coins/ft for iron. Scale the charge to placed length and show balances in the scoreboard above the arena.
+- Both players start with 1,500 coins and receive 500 coins at each new build stage after the first round; material rates are 40 coins/ft for wood, 70 coins/ft for brick, and 100 coins/ft for iron. Scale the charge to placed length and show balances in the scoreboard above the arena.
 - Reaching 10 feet during a build phase with a ground-connected, joint-connected component of at least two members awards 200 coins once per player per match; disconnected or unsupported high members do not qualify. Killing the opponent's troubadour awards 300 coins and shows the victory reward and both final coin balances.
 - The Select tool supports snapped member movement and deletion; Escape cancels pending endpoints or deactivates the current tool.
 - Pinned joints permit relative rotation and connect members at detected contacts; unsupported members have no joints and fall during simulation.
@@ -167,7 +167,7 @@ Build and integrate the MVP in these six stages. Each stage should be playable o
 
 ## Proposed defaults to confirm
 - Starting coin balance, material rates, and grid/build-area dimensions.
-- 1,500 starting coins per player; rates of 40/70/100 coins per foot for wood/brick/iron; 200 coins once at 10 feet; 300 coins for defeating the opponent's troubadour.
+- 1,500 starting coins per player; 500 coins per player at each new build stage after the first round; rates of 40/70/100 coins per foot for wood/brick/iron; 200 coins once at 10 feet; 300 coins for defeating the opponent's troubadour.
 - Build phases last 60 seconds, with **Done Building** available to end early.
 - Fire phase has no timer.
 - Cannon position is fixed; angle and power are adjustable.
@@ -198,7 +198,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 5. **Fire once and advance the turn**
    - Exact inputs: Complete both build phases, set angle to `45` degrees and power to `50` percent, fire twice as Player 1, waiting for each shot to settle, then end firing; repeat for Player 2.
-   - Expected output: Each shot costs 150 coins and deducts its cost exactly once. The shooter can fire again after settling or end firing; after Player 1 ends, Player 2 fires, and after Player 2 ends, Player 1 begins the next build round. No trajectory preview is displayed, and firing controls are unavailable during simulation.
+   - Expected output: Each shot costs 150 coins and deducts its cost exactly once. The shooter can fire again after settling or end firing; after Player 1 ends, Player 2 fires, and after Player 2 ends, Player 1 begins the next build round and both players receive 500 coins once. No stipend is awarded between the two players' build turns. No trajectory preview is displayed, and firing controls are unavailable during simulation.
 
 6. **Edit and place members**
    - Exact inputs: In Player 1's build phase, place a member with endpoints `(2, 0)` and `(2, 2)` feet; switch to Select, drag it to center `(2.5, 1)` feet, and press Delete. Then place a diagonal member with endpoints `(2, 0)` and `(2.5, 0.5)` feet; press Escape after setting only its first endpoint.
@@ -254,7 +254,7 @@ Test values use the proposed defaults in this specification. Tuning values such 
 
 19. **Track bard health through hits**
    - Exact inputs: Start with both bards at 5 HP. Resolve one shot in which the cannonball remains in contact or separates and re-contacts Player 2's bard, then resolve three further separate direct-hit shots and a fifth hit in another shot. Also verify a shot that hits only a player-built tower and a simulation where the bard only falls and lands.
-   - Expected output: A source body removes at most 1 HP in its shot, even if contact persists or it re-contacts. Each of the four separate direct-hit shots removes exactly 1 HP and updates the visible, accessible health bar; Player 2 stays alive with 1 HP after four hits, so the match remains active. The fifth hit sets HP to 0; after the simulation settles, the match ends with Player 1 as winner, Player 1 receives 300 coins, and the result screen shows both final balances. Player 1 pays 104 coins per 20-degree, 27-percent shot and finishes with 1,280 coins; Player 2 finishes with 1,500 coins. A tower-only hit and a fall/landing do not reduce bard health.
+   - Expected output: A source body removes at most 1 HP in its shot, even if contact persists or it re-contacts. Each of the four separate direct-hit shots removes exactly 1 HP and updates the visible, accessible health bar; Player 2 stays alive with 1 HP after four hits, so the match remains active. The fifth hit sets HP to 0; after the simulation settles, the match ends with Player 1 as winner, Player 1 receives 300 coins, and the result screen shows both final balances. Player 1 pays 104 coins per 20-degree, 27-percent shot, receives four 500-coin stipends before shots two through five, and finishes with 3,280 coins; Player 2 finishes with 3,500 coins. A tower-only hit and a fall/landing do not reduce bard health.
 
 20. **Damage a bard with a falling member**
    - Exact inputs: In a physics test harness, give Player 2 one unsupported wood member centered at `(-2.2, 2.2)` feet, `0.6` feet long, `0.22` feet thick, horizontal, with no joints; resolve a Player 1 shot at `45` degrees and `50` percent power.
@@ -308,6 +308,10 @@ Test values use the proposed defaults in this specification. Tuning values such 
    - Exact inputs: Start a match, resolve two distinct qualifying hits on one bard, advance to the next round, then restart or rematch.
    - Expected output: The bard's meter reads 3/5 HP after the hits and remains at 3/5 across the round transition. Restarting or rematching restores both meters to 5/5 HP.
 
+33. **Award income for each new build phase**
+   - Exact inputs: Start a match; check balances after the initial build begins and after Player 1 completes building; complete both firing turns, then repeat through the next round and restart.
+   - Expected output: Both players start with 1,500 coins and receive no income between the initial build and Player 2's build or while firing. After Player 2 ends firing, the next build phase begins and both balances increase by exactly 500 coins with a visible status message. Each later build phase grants another 500 coins once to both players. Restart restores both balances to 1,500 coins.
+
 ## Property checks
 
 - Placement invariants hold after every action: each member's footprint is inside its player's build area; member bodies do not overlap except at valid connections; members may be disconnected, with joints created only at detected contacts; and a successful purchase charges exactly its material cost.
@@ -316,9 +320,9 @@ Test values use the proposed defaults in this specification. Tuning values such 
 - Every structural joint references existing members and provides a connection type and anchor point for the physics engine.
 - Pinned joints constrain translation at their anchors while allowing connected members to rotate relative to one another; no moment-frame behavior is present.
 - Fixed-step physics produces the same result for identical player-built towers and cannon inputs regardless of browser render rate.
-- Coin balances never fall below 0; a successful placement deducts exactly the selected material cost; invalid or unaffordable placements change the balance by 0. Rewards may increase a balance above 1,500 coins.
+- Coin balances never fall below 0; a successful placement deducts exactly the selected material cost; invalid or unaffordable placements change the balance by 0. Stipends and rewards may increase a balance above 1,500 coins.
 - Material price is proportional to member length: a 0.5-, 2-, and 4-foot wood member costs 20, 80, and 160 coins; fractional coin totals round up to the next whole coin.
-- Unspent coins carry into every later round. Each player receives 1,500 coins only at match start; restart and rematch reset both balances and reward flags.
+- Unspent coins carry into every later round. Each player starts with 1,500 coins and receives 500 coins when each new build stage begins after the first round; no stipend is awarded on initial match start or between the players' build turns. Restart and rematch reset balances to 1,500 coins and reset reward flags.
 - The 10-foot height reward is issued at most once per player per match and only for a joint-connected component with at least two members and a ground-contacting member; the 300-coin troubadour-defeat reward is issued only to the winner.
 - Turn invariants hold: both players build in order before either fires; each player may fire multiple sequential shots before ending their phase; after Player 2 ends firing, Player 1's next build phase begins.
 - Troubadour movement is enabled only during the owning player's build phase, has no cost, stays within the build-area bounds, persists across turns, and resets on restart/rematch; each shot's sensor uses the defender's saved position.

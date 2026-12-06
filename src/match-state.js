@@ -4,6 +4,7 @@
   const cannonBaseShotCost = 50;
   const cannonPowerCostPerPercent = 2;
   const startingCoins = 1500;
+  const buildPhaseIncomeCoins = 500;
   const troubadourMaxHealth = 5;
   const heightRewardThreshold = 10;
   const heightRewardCoins = 200;
@@ -47,6 +48,13 @@
 
   function getMemberCost(material, length) {
     return Math.ceil(materialCostsPerFoot[material] * length - 1e-9);
+  }
+
+  function addBuildPhaseIncome(players) {
+    return players.map((player) => ({
+      ...player,
+      coins: player.coins + buildPhaseIncomeCoins,
+    }));
   }
 
   function normalizeName(value, defaultName) {
@@ -543,6 +551,7 @@
         const roundComplete = state.activePlayerIndex === 1;
         return {
           ...state,
+          players: roundComplete ? addBuildPhaseIncome(state.players) : state.players,
           activePlayerIndex: roundComplete ? 0 : 1,
           phase: roundComplete ? "build" : "fire",
           turn: state.turn + (roundComplete ? 1 : 0),
@@ -550,7 +559,9 @@
           editorTool: roundComplete ? "member" : null,
           selectedMemberId: null,
           pendingMemberStart: null,
-          buildMessage: "",
+          buildMessage: roundComplete
+            ? `New build phase: both players receive ${buildPhaseIncomeCoins} coins.`
+            : "",
           buildError: false,
         };
       }
@@ -987,6 +998,7 @@
 
   global.TowerSiege = global.TowerSiege || {};
   Object.assign(global.TowerSiege, {
+    buildPhaseIncomeCoins,
     cannonShotCost,
     buildGridSize,
     buildAreaBounds: buildArea,

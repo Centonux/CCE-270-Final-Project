@@ -641,3 +641,19 @@ Timestamps use Mountain Time, with the UTC offset shown.
 - **Prompt:** Clarification response: apply both economy changes, start each player with 1,500 coins, use material rates of 40/70/100 coins per foot, and set each bard's health to 5 HP.
 - **Changed:** Implemented the selected economy values and persistent 5-HP bard health, with accessible in-match meters.
 - **Worked:** Yes. Browser checks confirmed 1,500 starting balances, 40/70/100-coin material rates, five-hit survival/defeat behavior, and health reset on rematch.
+
+## Entry 91
+
+- **Date/time:** 2026-12-05 19:38:01.777 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Make them get more money with each new build phase
+- **Changed:** Added a 500-coin stipend for both players at the start of each new build phase after the first round, with a visible status message; updated the specification and validation cases.
+- **Worked:** Yes. Browser checks confirmed the stipend is applied once after Player 2 ends firing, accumulates across rounds, and does not apply between the two players' build turns or during firing.
+
+## Entry 92
+
+- **Date/time:** Log-record time (clarification receipt time not retained): 2026-12-05 19:41:22 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** 500
+- **Changed:** Used 500 coins as the per-player build-phase stipend.
+- **Worked:** Yes. Reducer checks confirmed both players receive exactly 500 coins at each new build phase and restart resets balances to 1,500 coins.

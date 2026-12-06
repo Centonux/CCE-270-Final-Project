@@ -657,3 +657,11 @@ Timestamps use Mountain Time, with the UTC offset shown.
 - **Prompt:** 500
 - **Changed:** Used 500 coins as the per-player build-phase stipend.
 - **Worked:** Yes. Reducer checks confirmed both players receive exactly 500 coins at each new build phase and restart resets balances to 1,500 coins.
+
+## Entry 93
+
+- **Date/time:** 2026-12-05 20:07:48.729 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Add an animation of them flinching or acting hurt when they get hit
+- **Changed:** Added a brief flinch animation to the bard artwork when HP decreases, with reduced-motion support; updated the specification and validation cases.
+- **Worked:** Yes. Browser checks confirmed a direct hit starts the flinch animation while reducing HP once, and reduced-motion mode suppresses the animation.

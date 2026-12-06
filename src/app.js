@@ -278,10 +278,22 @@
     const healthMeter = svg.closest(".player-panel")
       ?.querySelector("[data-bard-health]");
     if (healthMeter && Number.isInteger(frame.troubadourHealth)) {
+      const previousHealth = Number(healthMeter.getAttribute("aria-valuenow"));
       const health = Math.max(
         0,
         Math.min(game.troubadourMaxHealth, frame.troubadourHealth),
       );
+      if (health < previousHealth && troubadour) {
+        const artwork = troubadour.querySelector("image");
+        if (
+          artwork
+          && !(global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        ) {
+          artwork.classList.remove("is-flinching");
+          void artwork.getBoundingClientRect();
+          artwork.classList.add("is-flinching");
+        }
+      }
       const fill = healthMeter.querySelector("[data-bard-health-fill]");
       const value = healthMeter.querySelector("[data-bard-health-value]");
       healthMeter.setAttribute("aria-valuenow", String(health));

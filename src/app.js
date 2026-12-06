@@ -275,6 +275,29 @@
         title.textContent = `${name}'s troubadour, ${status}`;
       }
     }
+    const healthMeter = svg.closest(".player-panel")
+      ?.querySelector("[data-bard-health]");
+    if (healthMeter && Number.isInteger(frame.troubadourHealth)) {
+      const health = Math.max(
+        0,
+        Math.min(game.troubadourMaxHealth, frame.troubadourHealth),
+      );
+      const fill = healthMeter.querySelector("[data-bard-health-fill]");
+      const value = healthMeter.querySelector("[data-bard-health-value]");
+      healthMeter.setAttribute("aria-valuenow", String(health));
+      healthMeter.setAttribute(
+        "aria-valuetext",
+        `${health} of ${game.troubadourMaxHealth} HP${health === 0 ? ", fallen" : ""}`,
+      );
+      healthMeter.classList.toggle("is-critical", health > 0 && health <= 2);
+      healthMeter.classList.toggle("is-dead", health === 0);
+      if (fill) {
+        fill.style.width = `${health / game.troubadourMaxHealth * 100}%`;
+      }
+      if (value) {
+        value.textContent = `${health}/${game.troubadourMaxHealth} HP`;
+      }
+    }
     const activeMembers = new Map(frame.members.map((member) => [member.id, member]));
     for (const element of svg.querySelectorAll(".structural-member")) {
       const member = activeMembers.get(element.dataset.memberId);
@@ -412,6 +435,7 @@
           towerCollapsed: result.towerCollapsed,
           troubadourPosition: result.troubadourPosition,
           troubadourAngle: result.troubadourAngle,
+          troubadourHealth: result.troubadourHealth,
           troubadourKilled: result.troubadourKilled,
           killedPlayerIndices: result.killedPlayerIndices,
           brokenJoints: result.brokenJoints,

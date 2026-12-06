@@ -617,6 +617,56 @@ p {
   gap: 9px;
 }
 
+.bard-health {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 25px;
+  color: #4a3b28;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.bard-health-label {
+  flex: 0 0 auto;
+  letter-spacing: 0.06em;
+}
+
+.bard-health-track {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 36px;
+  max-width: 110px;
+  height: 9px;
+  overflow: hidden;
+  border: 1px solid #76562e;
+  border-radius: 6px;
+  background: #d7c6a4;
+}
+
+.bard-health-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #4d7847;
+  transition: width 120ms linear, background-color 120ms linear;
+}
+
+.bard-health.is-critical .bard-health-fill {
+  background: #c27a2d;
+}
+
+.bard-health.is-dead .bard-health-fill {
+  background: #9c3d35;
+}
+
+.bard-health-value {
+  flex: 0 0 auto;
+  min-width: 42px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .player-troubadour-status {
   display: flex;
   align-items: center;

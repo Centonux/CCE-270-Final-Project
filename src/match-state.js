@@ -1,9 +1,10 @@
 (function (global) {
   const buildGridSize = 0.5;
-  const materialCostsPerFoot = Object.freeze({ wood: 50, brick: 90, iron: 130 });
+  const materialCostsPerFoot = Object.freeze({ wood: 40, brick: 70, iron: 100 });
   const cannonBaseShotCost = 50;
   const cannonPowerCostPerPercent = 2;
-  const startingCoins = 1000;
+  const startingCoins = 1500;
+  const troubadourMaxHealth = 5;
   const heightRewardThreshold = 10;
   const heightRewardCoins = 200;
   const troubadourVictoryRewardCoins = 300;
@@ -431,6 +432,7 @@
           coins: startingCoins,
           heightRewardClaimed: false,
           troubadourAlive: true,
+          troubadourHealth: troubadourMaxHealth,
           troubadourPosition: global.MadBardsTroubadourLayout.getStartingPosition(0),
           troubadourAngle: 0,
           tower: [],
@@ -442,6 +444,7 @@
           coins: startingCoins,
           heightRewardClaimed: false,
           troubadourAlive: true,
+          troubadourHealth: troubadourMaxHealth,
           troubadourPosition: global.MadBardsTroubadourLayout.getStartingPosition(1),
           troubadourAngle: 0,
           tower: [],
@@ -850,6 +853,12 @@
         if (action.troubadourKilled === true) {
           killedPlayers.add(defenderIndex);
         }
+        const defenderHealth = Number.isInteger(action.troubadourHealth)
+          ? Math.max(0, Math.min(troubadourMaxHealth, action.troubadourHealth))
+          : state.players[defenderIndex].troubadourHealth;
+        if (defenderHealth <= 0) {
+          killedPlayers.add(defenderIndex);
+        }
         const players = state.players.map((player, index) => {
           let updatedPlayer = player;
           if (index === defenderIndex) {
@@ -870,12 +879,17 @@
                 ...(player.debris || []),
                 ...(Array.isArray(action.debris) ? action.debris : []),
               ],
+              troubadourHealth: defenderHealth,
               troubadourPosition,
               troubadourAngle,
             };
           }
           if (killedPlayers.has(index)) {
-            updatedPlayer = { ...updatedPlayer, troubadourAlive: false };
+            updatedPlayer = {
+              ...updatedPlayer,
+              troubadourAlive: false,
+              troubadourHealth: 0,
+            };
           }
           return updatedPlayer;
         });
@@ -985,6 +999,7 @@
     previewPlacement,
     reduceMatchState,
     startingCoins,
+    troubadourMaxHealth,
     troubadourVictoryRewardCoins,
   });
 })(window);

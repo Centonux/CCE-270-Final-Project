@@ -11,6 +11,7 @@
   const STRUCTURE_COLLISION_CATEGORY = 0x0001;
   const DEBRIS_COLLISION_CATEGORY = 0x0002;
   const TROUBADOUR_COLLISION_CATEGORY = 0x0004;
+  const TROUBADOUR_MAX_HEALTH = global.TowerSiege.troubadourMaxHealth;
   const troubadourLayout = global.MadBardsTroubadourLayout;
 
   function toScreen(point) {
@@ -248,7 +249,11 @@
     let shotElapsed = 0;
     let stableElapsed = 0;
     let collapsedElapsed = 0;
-    let troubadourKilled = false;
+    let troubadourHealth = Number.isInteger(player.troubadourHealth)
+      ? Math.max(0, Math.min(TROUBADOUR_MAX_HEALTH, player.troubadourHealth))
+      : TROUBADOUR_MAX_HEALTH;
+    let troubadourKilled = troubadourHealth === 0;
+    const damagedTroubadourBodies = new Set();
     let accumulator = 0;
     let previousTime = null;
     let completed = false;
@@ -409,19 +414,24 @@
         return;
       }
       const otherBody = pair.bodyA === troubadour ? pair.bodyB : pair.bodyA;
-      if (otherBody === projectile || (otherBody.plugin && otherBody.plugin.debrisId)) {
-        troubadourKilled = true;
-        return;
-      }
-      if (
+      const isCannonballOrSplinter = otherBody === projectile
+        || (otherBody.plugin && otherBody.plugin.debrisId);
+      const isMovingMember = (
         otherBody.plugin
         && otherBody.plugin.memberId
         && (
           Matter.Vector.magnitude(otherBody.velocity) >= 0.24
           || Math.abs(otherBody.angularVelocity) >= 0.012
         )
+      );
+      if (
+        !troubadourKilled
+        && !damagedTroubadourBodies.has(otherBody.id)
+        && (isCannonballOrSplinter || isMovingMember)
       ) {
-        troubadourKilled = true;
+        damagedTroubadourBodies.add(otherBody.id);
+        troubadourHealth = Math.max(0, troubadourHealth - 1);
+        troubadourKilled = troubadourHealth === 0;
       }
     }
 
@@ -499,6 +509,7 @@
         projectile: projectileRemoved ? null : { x: projectile.position.x, y: projectile.position.y },
         troubadourPosition: fromWorld(troubadourFeet, screenOffset),
         troubadourAngle: -troubadour.angle,
+        troubadourHealth,
         troubadourKilled,
       };
     }
@@ -528,6 +539,7 @@
         towerCollapsed,
         troubadourPosition: finalFrame.troubadourPosition,
         troubadourAngle: finalFrame.troubadourAngle,
+        troubadourHealth: finalFrame.troubadourHealth,
         troubadourKilled,
         killedPlayerIndices: troubadourKilled ? [defenderIndex] : [],
       });

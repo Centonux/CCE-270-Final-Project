@@ -625,3 +625,19 @@ Timestamps use Mountain Time, with the UTC offset shown.
 - **Prompt:** Check if there have been any changes by other contributors, and pull those changes
 - **Changed:** Fetched `origin` and confirmed local `main` matches `origin/main`; no incoming changes were available to pull. Added this prompt-log entry.
 - **Worked:** Yes. The worktree was clean before logging, and there were no commits from other contributors pending.
+
+## Entry 89
+
+- **Date/time:** 2026-12-05 19:17:33.990 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** They always die each time. Give them more coins to build or make the materials cheaper, and maybe add a health bar so the bards cam last a bit longer.
+- **Changed:** Updated the specification and game with 1,500 starting coins, lower material rates, 5 HP per bard, and visible accessible health meters. Limited each physical collision source to one HP loss per shot to prevent one projectile from rapidly draining health through repeated contacts.
+- **Worked:** Yes. Browser checks verified the new balances and prices, one HP lost per direct-hit shot across five shots, health persistence, defeat at 0 HP, the victory payout, rematch reset, and no health loss from a fall/landing alone.
+
+## Entry 90
+
+- **Date/time:** Log-record time (clarification receipt time not retained): 2026-12-05 19:34:11 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Clarification response: apply both economy changes, start each player with 1,500 coins, use material rates of 40/70/100 coins per foot, and set each bard's health to 5 HP.
+- **Changed:** Implemented the selected economy values and persistent 5-HP bard health, with accessible in-match meters.
+- **Worked:** Yes. Browser checks confirmed 1,500 starting balances, 40/70/100-coin material rates, five-hit survival/defeat behavior, and health reset on rematch.

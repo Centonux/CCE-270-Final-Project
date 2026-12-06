@@ -332,7 +332,26 @@
   function renderPlayer(player, index, state) {
     const active = index === state.activePlayerIndex;
     const troubadourAlive = player.troubadourAlive !== false;
+    const troubadourHealth = Number.isInteger(player.troubadourHealth)
+      ? Math.max(0, Math.min(game.troubadourMaxHealth, player.troubadourHealth))
+      : game.troubadourMaxHealth;
     const troubadourColor = index === 0 ? "purple" : "green";
+    const healthMeter = `
+        <div class="bard-health${troubadourHealth === 0 ? " is-dead" : ""}"
+          data-bard-health
+          role="meter"
+          aria-label="${escapeHtml(player.name)}'s bard health"
+          aria-valuemin="0"
+          aria-valuemax="${game.troubadourMaxHealth}"
+          aria-valuenow="${troubadourHealth}"
+          aria-valuetext="${troubadourHealth} of ${game.troubadourMaxHealth} HP${troubadourHealth === 0 ? ", fallen" : ""}">
+          <span class="bard-health-label">BARD HP</span>
+          <span class="bard-health-track" aria-hidden="true">
+            <span class="bard-health-fill" data-bard-health-fill style="width: ${troubadourHealth / game.troubadourMaxHealth * 100}%"></span>
+          </span>
+          <span class="bard-health-value" data-bard-health-value>${troubadourHealth}/${game.troubadourMaxHealth} HP</span>
+        </div>
+      `;
     const troubadourStatus = troubadourAlive ? "" : `
         <div class="player-troubadour-status is-dead"
           aria-label="${escapeHtml(player.name)}'s troubadour fallen">
@@ -365,6 +384,7 @@
           </div>
           ${active ? '<span class="active-pill"><i></i> UP NOW</span>' : '<span class="waiting-label">ON DECK</span>'}
         </div>
+        ${healthMeter}
         ${troubadourStatus}
         <div class="tower-wrap">
           ${renderTower(

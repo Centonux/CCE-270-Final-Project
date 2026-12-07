@@ -495,6 +495,38 @@
     `;
   }
 
+  //add up the remaining entries in order before showing the newest ones first
+  function withRunningBalances(history) {
+    let balance = 0;
+    return history.map((entry) => ({ ...entry, balance: balance += entry.amount })).reverse();
+  }
+
+  //show recent transactions first without reversing the actual stored history
+  function renderCoinHistories(players) {
+    return `
+      <section class="coin-history-section" aria-label="Coin transaction history">
+        <h2>Coin transaction history</h2>
+        <div class="coin-history-grid">
+          ${players.map((player) => `
+            <div class="coin-history-card">
+              <h3>${escapeHtml(player.name)} — ${formatCoins(player.coins)}</h3>
+              <ul class="coin-history-list" tabindex="0" aria-label="${escapeHtml(player.name)} transactions">
+                ${withRunningBalances(player.coinHistory).map(({ amount, reason, balance }) => `
+                  <li>
+                    <span>${escapeHtml(reason)}</span>
+                    <strong class="${amount > 0 ? "coin-credit" : "coin-debit"}">${amount > 0 ? "+" : "−"}${formatCoins(Math.abs(amount))}</strong>
+                    <small class="coin-running-balance">Balance: ${formatCoins(balance)}</small>
+                  </li>
+                `).join("")}
+              </ul>
+              <p class="coin-history-total">Available coins: <strong>${formatCoins(player.coins)}</strong></p>
+            </div>
+          `).join("")}
+        </div>
+      </section>
+    `;
+  }
+
   function renderMatch(state) {
     return `
       <main class="match-screen phase-${state.phase}">
@@ -536,6 +568,7 @@
         <div class="phase-layout">
           ${renderPhasePanel(state)}
         </div>
+        ${renderCoinHistories(state.players)}
       </main>
     `;
   }
@@ -593,6 +626,7 @@
               </p>
             `).join("")}
           </div>
+          ${renderCoinHistories(state.players)}
           <div class="result-actions">
             <button class="button button-primary" type="button" data-action="rematch">Rematch <span class="button-arrow" aria-hidden="true">→</span></button>
             <button class="button button-quiet" type="button" data-action="main-menu">Main menu</button>

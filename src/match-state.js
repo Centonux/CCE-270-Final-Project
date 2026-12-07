@@ -50,11 +50,17 @@
     return Math.ceil(materialCostsPerFoot[material] * length - 1e-9);
   }
 
-  function addBuildPhaseIncome(players) {
-    return players.map((player) => ({
+  //keep the balance and its history in sync without changing the old player object
+  function recordCoinTransaction(player, amount, reason, memberId) {
+    return {
       ...player,
-      coins: player.coins + buildPhaseIncomeCoins,
-    }));
+      coins: player.coins + amount,
+      coinHistory: [...player.coinHistory, { amount, reason, ...(memberId ? { memberId } : {}) }],
+    };
+  }
+
+  function addBuildPhaseIncome(players) {
+    return players.map((player) => recordCoinTransaction(player, buildPhaseIncomeCoins, "Round reward"));
   }
 
   function normalizeName(value, defaultName) {
@@ -129,8 +135,7 @@
 
     return {
       player: {
-        ...player,
-        coins: player.coins + heightRewardCoins,
+        ...recordCoinTransaction(player, heightRewardCoins, "Tower height reward"),
         heightRewardClaimed: true,
       },
       awarded: heightRewardCoins,
@@ -438,6 +443,7 @@
         {
           name: normalizeName(playerNames[0], "Player 1"),
           coins: startingCoins,
+          coinHistory: [{ amount: startingCoins, reason: "Starting balance" }],
           heightRewardClaimed: false,
           troubadourAlive: true,
           troubadourHealth: troubadourMaxHealth,
@@ -450,6 +456,7 @@
         {
           name: normalizeName(playerNames[1], "Player 2"),
           coins: startingCoins,
+          coinHistory: [{ amount: startingCoins, reason: "Starting balance" }],
           heightRewardClaimed: false,
           troubadourAlive: true,
           troubadourHealth: troubadourMaxHealth,
@@ -706,8 +713,7 @@
           point: connection.point,
         }));
         const heightRewardedPlayer = awardHeightReward({
-          ...player,
-          coins: player.coins - cost,
+          ...recordCoinTransaction(player, -cost, `${state.selectedMaterial} member purchased`, memberId),
           tower: [...player.tower, member],
           joints: [...player.joints, ...joints],
         });
@@ -791,16 +797,26 @@
         }
         const player = state.players[state.activePlayerIndex];
         const removedId = state.selectedMemberId;
+        if (!player.tower.some((member) => member.id === removedId)) {
+          return state;
+        }
+        //find the exact purchase so identical priced pieces dont get mixed up
+        const purchase = player.coinHistory.find((entry) => entry.memberId === removedId);
+        const refund = purchase ? -purchase.amount : 0;
         const tower = player.tower.filter((member) => member.id !== removedId);
         const joints = player.joints.filter((joint) => !joint.memberIds.includes(removedId));
         const players = state.players.map((currentPlayer, index) => index === state.activePlayerIndex
-          ? { ...currentPlayer, tower, joints }
+          ? {
+              ...currentPlayer, tower, joints,
+              coins: currentPlayer.coins + refund,
+              coinHistory: currentPlayer.coinHistory.filter((entry) => entry.memberId !== removedId),
+            }
           : currentPlayer);
         return {
           ...state,
           players,
           selectedMemberId: null,
-          buildMessage: "Member removed.",
+          buildMessage: refund ? `Member removed. Refunded ${refund} coins.` : "Member removed.",
           buildError: false,
         };
       }
@@ -831,7 +847,7 @@
         }
         const players = state.players.map((player, index) => (
           index === state.activePlayerIndex
-            ? { ...player, coins: player.coins - cost }
+            ? recordCoinTransaction(player, -cost, "Cannon fired")
             : player
         ));
         return {
@@ -916,7 +932,7 @@
           const resultPlayers = winnerIndex === null
             ? players
             : players.map((player, index) => index === winnerIndex
-              ? { ...player, coins: player.coins + troubadourVictoryRewardCoins }
+              ? recordCoinTransaction(player, troubadourVictoryRewardCoins, "Victory reward")
               : player);
           return {
             ...state,
@@ -975,7 +991,7 @@
         const resultPlayers = winnerIndex === null
           ? state.players
           : state.players.map((player, index) => index === winnerIndex
-            ? { ...player, coins: player.coins + troubadourVictoryRewardCoins }
+            ? recordCoinTransaction(player, troubadourVictoryRewardCoins, "Victory reward")
             : player);
         return {
           ...state,

@@ -11,7 +11,6 @@
   const STRUCTURE_COLLISION_CATEGORY = 0x0001;
   const DEBRIS_COLLISION_CATEGORY = 0x0002;
   const TROUBADOUR_COLLISION_CATEGORY = 0x0004;
-  const PROJECTILE_COLLISION_CATEGORY = 0x0008;
   const TROUBADOUR_MAX_HEALTH = global.TowerSiege.troubadourMaxHealth;
   const troubadourLayout = global.MadBardsTroubadourLayout;
 
@@ -61,24 +60,7 @@
     return highest;
   }
 
-  function createShot(
-    player,
-    shooterIndex,
-    angleDegrees,
-    power,
-    massMultiplier = 1,
-    onFrame,
-    onComplete,
-    targetOffset,
-  ) {
-    // Keep the original public signature working for existing callers while
-    // allowing the optional mass multiplier used by large shots.
-    if (typeof massMultiplier === "function") {
-      targetOffset = onComplete;
-      onComplete = onFrame;
-      onFrame = massMultiplier;
-      massMultiplier = 1;
-    }
+  function createShot(player, shooterIndex, angleDegrees, power, onFrame, onComplete, targetOffset) {
     const Matter = global.Matter;
     if (!Matter) {
       throw new Error("Matter.js is required to simulate a cannon shot.");
@@ -124,9 +106,7 @@
           collisionFilter: {
             group: initialGroup,
             category: STRUCTURE_COLLISION_CATEGORY,
-            mask: STRUCTURE_COLLISION_CATEGORY
-              | TROUBADOUR_COLLISION_CATEGORY
-              | PROJECTILE_COLLISION_CATEGORY,
+            mask: STRUCTURE_COLLISION_CATEGORY | TROUBADOUR_COLLISION_CATEGORY,
           },
           label: `member:${member.id}`,
         },
@@ -186,9 +166,7 @@
         restitution: 0.02,
         collisionFilter: {
           category: TROUBADOUR_COLLISION_CATEGORY,
-          mask: STRUCTURE_COLLISION_CATEGORY
-            | DEBRIS_COLLISION_CATEGORY
-            | PROJECTILE_COLLISION_CATEGORY,
+          mask: STRUCTURE_COLLISION_CATEGORY | DEBRIS_COLLISION_CATEGORY,
         },
         label: "troubadour",
       },
@@ -230,16 +208,10 @@
       cannonPose.launch.y,
       global.MadBardsCannonLayout.projectileRadius,
       {
-        density: 0.0014 * massMultiplier,
+        density: 0.0014,
         friction: 0.25,
         frictionAir: 0,
         restitution: 0.16,
-        collisionFilter: {
-          category: PROJECTILE_COLLISION_CATEGORY,
-          mask: STRUCTURE_COLLISION_CATEGORY
-            | DEBRIS_COLLISION_CATEGORY
-            | TROUBADOUR_COLLISION_CATEGORY,
-        },
         label: "cannonball",
       },
     );
@@ -407,9 +379,7 @@
           restitution: 0.06,
           collisionFilter: {
             category: DEBRIS_COLLISION_CATEGORY,
-            mask: STRUCTURE_COLLISION_CATEGORY
-              | TROUBADOUR_COLLISION_CATEGORY
-              | PROJECTILE_COLLISION_CATEGORY,
+            mask: STRUCTURE_COLLISION_CATEGORY | TROUBADOUR_COLLISION_CATEGORY,
           },
           label: `splinter:${id}`,
         });

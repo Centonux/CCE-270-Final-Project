@@ -194,6 +194,20 @@
       },
     );
     compositeItems.push(troubadour);
+    const visualTroubadourCenterOffset = (troubadourPose.image.height
+      - troubadourPose.sensor.height) / 2;
+    const projectileTarget = Matter.Bodies.rectangle(
+      troubadourCenter.x - Math.sin(troubadourAngle) * visualTroubadourCenterOffset,
+      troubadourCenter.y - Math.cos(troubadourAngle) * visualTroubadourCenterOffset,
+      troubadourPose.image.width,
+      troubadourPose.image.height,
+      {
+        angle: -troubadourAngle,
+        isStatic: true,
+        isSensor: true,
+        label: "troubadour-projectile-target",
+      },
+    );
 
     const activeConnections = [];
     for (const joint of player.joints) {
@@ -469,6 +483,24 @@
       }
     }
 
+    function checkProjectileVisualCollision() {
+      if (projectileRemoved || troubadourKilled || damagedTroubadourBodies.has(projectile.id)) {
+        return;
+      }
+      const offset = (troubadourPose.image.height - troubadourPose.sensor.height) / 2;
+      Matter.Body.setPosition(projectileTarget, {
+        x: troubadour.position.x - Math.sin(troubadour.angle) * offset,
+        y: troubadour.position.y - Math.cos(troubadour.angle) * offset,
+      });
+      Matter.Body.setAngle(projectileTarget, troubadour.angle);
+      const collision = Matter.Collision.collides(projectile, projectileTarget);
+      if (collision && collision.collided) {
+        damagedTroubadourBodies.add(projectile.id);
+        troubadourHealth = Math.max(0, troubadourHealth - 1);
+        troubadourKilled = troubadourHealth === 0;
+      }
+    }
+
     Matter.Events.on(engine, "collisionStart", (event) => {
       for (const pair of event.pairs) {
         checkTroubadourCollision(pair);
@@ -599,6 +631,7 @@
           );
         }
         Matter.Engine.update(engine, STEP_MS);
+        checkProjectileVisualCollision();
         accumulator -= STEP_MS;
         shotElapsed += STEP_MS / 1000;
 

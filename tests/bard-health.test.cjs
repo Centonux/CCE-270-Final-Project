@@ -111,21 +111,21 @@ const qualifyingIron = {
   tower: [member(1, { x: -2.2, y: 10 }, 'iron')],
   joints: [],
 };
-assert.equal(simulate(qualifyingIron).troubadourHealth, 4);
+assert.equal(simulate(qualifyingIron).troubadourHealth, 3);
 
 const lowIron = {
   ...basePlayer,
   tower: [member(1, { x: -2.2, y: 9 }, 'iron')],
   joints: [],
 };
-assert.equal(simulate(lowIron).troubadourHealth, 5);
+assert.equal(simulate(lowIron).troubadourHealth, 4);
 
 const highWood = {
   ...basePlayer,
   tower: [member(1, { x: -2.2, y: 10 }, 'wood')],
   joints: [],
 };
-assert.equal(simulate(highWood).troubadourHealth, 5);
+assert.equal(simulate(highWood).troubadourHealth, 4);
 
 const connectedIron = {
   ...highBard,
@@ -135,6 +135,6 @@ const connectedIron = {
   ],
   joints: [{ id: 'joint-1', memberIds: [1, 2], point: { x: -2.2, y: 6 }, type: 'pinned' }],
 };
-assert.equal(simulate(connectedIron, 10, 0, 2).troubadourHealth, 5);
+assert.equal(simulate(connectedIron, 10, 0, 2).troubadourHealth, 4);
 
 console.log('Bard health tests passed.');

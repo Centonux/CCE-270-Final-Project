@@ -85,3 +85,12 @@ Recorded from the actual conversation; timestamps are log-record times, not infe
 - ran `node --test tests/coin-history.test.cjs`
 - automated test result: 1 passed, 0 failed, 0 skipped
 - additional full gameplay validation is still needed
+
+## Prompt log organization
+
+- **Log-record time (UTC; original receipt time unavailable):** 2026-12-07T18:35:49.573Z
+- **Entered by:** Sebastian
+- **Prompt (verbatim):** pause the read me for a sec. we will go back to it waiting to hear back from my teammates. but zach messaged this. I just saw that the instructions say here should be  a separate prompt-logs/ for each team member. Could you have the agent separate our [prompts.md](http://prompts.md "http://prompts.md/") into a separate log for each of us?   you know what he means? and can we maek this happen
+- **Summary:** Separated the combined log by recorded author, retained the original archive, checked Sebastian's existing entries to avoid duplication, and updated the agent instructions for future individual logs.
+- **Files changed:** prompt-logs/zachariah.md; prompt-logs/nathan.md; prompt-logs/sebastian.md; 00_Planning/AGENTS.md.
+- **Worked:** All 91 existing entry blocks accounted for; 80 Zachariah blocks, 3 Nathan blocks, 8 Sebastian blocks already present in his own log. Original wording preserved. Historical grouped entries and author spelling variation require team confirmation. No gameplay code changed.

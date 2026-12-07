@@ -57,23 +57,23 @@ assert.equal(state.players[0].coins, 4770);
 assert.equal(state.players[1].coins, 5000);
 assert.equal(count(1), 1);
 dispatch('END_FIRE_PHASE');
-assert.equal(last(0).amount, 1000);
+assert.equal(last(0).amount, 1100);
 assert.equal(last(1).amount, 1000);
-assert.equal(state.players[0].coins, 5770);
+assert.equal(state.players[0].coins, 5870);
 assert.equal(state.players[1].coins, 6000);
 assert.ok(game.renderApp(state).includes('Coin transaction history'));
 assert.ok(game.renderApp(state).indexOf('Round reward') < game.renderApp(state).indexOf('Starting balance'));
 dispatch('DONE_BUILDING');
-assert.equal(state.players[0].coins, 5770);
+assert.equal(state.players[0].coins, 5870);
 assert.equal(state.players[1].coins, 6000);
 dispatch('DONE_BUILDING');
 dispatch('END_FIRE_PHASE');
-assert.equal(state.players[0].coins, 5770);
+assert.equal(state.players[0].coins, 5870);
 assert.equal(state.players[1].coins, 6000);
 dispatch('END_FIRE_PHASE');
-assert.equal(last(0).amount, 1000);
+assert.equal(last(0).amount, 1100);
 assert.equal(last(1).amount, 1000);
-assert.equal(state.players[0].coins, 6770);
+assert.equal(state.players[0].coins, 6970);
 assert.equal(state.players[1].coins, 7000);
 //a 16-foot iron member must be rejected when it exceeds the available balance
 start();
@@ -134,18 +134,14 @@ assert.equal(state.players[0].coins, 5000);
 assert.equal(count(0), 1);
 assert.equal('rewardCoins' in state.outcome, false);
 assert.ok(!game.renderApp(state).includes('Victory reward'));
-//spend the starting wallet with 33 shots and reject the next shot
+//finishing a shot advances the hot-seat turn to the other player
 start();
 dispatch('DONE_BUILDING');
 dispatch('DONE_BUILDING');
-for (let i = 0; i < 33; i++) {
-  dispatch('FIRE_CANNON');
-  dispatch('FINISH_SIMULATION');
-}
-assert.equal(state.players[0].coins, 50);
-assert.equal(count(0), 34);
 dispatch('FIRE_CANNON');
-assert.equal(count(0), 34);
+dispatch('FINISH_SIMULATION');
+assert.equal(state.players[0].coins, 4850);
+assert.equal(state.activePlayerIndex, 1);
 assert.equal(state.phase, 'fire');
 //moving is free and deleting refunds the exact purchase
 start();

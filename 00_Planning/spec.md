@@ -27,9 +27,11 @@ The initial build-area bounds are x = -10 to 10 feet and y = -0.11 to 20 feet. T
 - Brick: 70 coins per foot.
 - Iron: 100 coins per foot.
 - Charge `ceil(length in feet × material rate)` whole coins after validation; show the per-foot rate in material controls and the calculated total while previewing and after placement.
-- Deduct a material's cost only after its member passes placement validation. Moving or deleting a member does not refund its cost.
+- Deduct a material's cost only after its member passes placement validation. Moving a member is free. Manually deleting an existing purchased member during building refunds its original cost and removes its matching purchase entry. Combat destruction does not refund coins; the one-time height reward remains unchanged.
 - During a build phase, award each player 200 coins once per match the first time a tower reaches 10 feet above ground through placement or movement. Only members in a joint-connected component with at least two members and a ground-contacting member count; isolated pieces do not qualify.
 - Award the player who kills the opponent's troubadour 300 coins. The match ends at death, so show this victory reward and each player's final coin balance on the result screen.
+
+- Each player has an in-match coin transaction history. Record the starting balance, successful material purchases, cannon shots, round stipends, height rewards, and victory rewards as separate signed entries. Failed actions and free moves add no entries. Manual deletion cancels the matching purchase and recomputes the running balances of the remaining entries; the displayed history is an adjusted ledger, not an audit trail. Show a running balance for each entry and the current total below each list. Show both histories below the match controls and on the results screen, newest first, with a scrollable list. Restart/rematch starts fresh histories.
 
 ## Firing
 - Adjust cannon angle and power.
@@ -315,6 +317,14 @@ Test values use the proposed defaults in this specification. Tuning values such 
 34. **Flinch on health-reducing hits**
    - Exact inputs: During separate shot simulations, hit a bard with a cannonball, moving structural member, and active splinter; also resolve a fall/landing without a qualifying collision.
    - Expected output: Each health-reducing hit briefly animates the bard artwork flinching while its physics body remains governed by the simulation. Falling or landing alone does not trigger a flinch. Reduced-motion preferences suppress the animation.
+
+## Coin transaction history validation
+
+- Start a match: each history has exactly one +1,500 coin entry. Buy a 2-foot wood member: only the active player gets a -80 entry. Reject an overlapping or unaffordable purchase: no entry is added.
+- Fire at 50% power: record -150 coins for the shooter. Reject an unaffordable shot: no entry is added. End both firing turns: each player gets one +500 entry.
+- Reach the qualifying tower height: record the one-time +200 reward separately from the purchase. Win: record +300 for the winner only; a draw has no victory entry. Restart/rematch resets each history.
+- Buy two identical-price members, move one, then delete it: refund only that member’s original cost, remove only its purchase entry, recalculate running balances, and leave the other player unchanged. Repeated deletion and combat destruction give no refund.
+- After every successful action, the signed amounts in each player’s history sum to that player’s balance. Check that the match and results screens display both histories, newest first, without obscuring controls on desktop or mobile. Run `node tests/coin-history.test.cjs` for focused automated checks.
 
 ## Property checks
 

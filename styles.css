@@ -1945,3 +1945,47 @@ p {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* coin history stays below the controls so it doesnt shift the firing arena */
+.coin-history-section {
+  margin: 16px auto;
+  padding: 12px;
+  max-width: 100%;
+  color: #624321;
+  text-align: left;
+}
+.coin-history-section h2 { font-size: 18px; margin: 0 0 10px; }
+.coin-history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+.coin-history-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #c1a56a;
+  border-radius: 4px;
+  background: #fff9e9;
+}
+.coin-history-card h3 { font-size: 14px; margin: 0 0 8px; overflow-wrap: anywhere; }
+.coin-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 0 0;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.coin-history-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e1d3b5;
+  font-size: 13px;
+}
+.coin-credit { color: #315b3c; }
+.coin-debit { color: #a23535; }
+
+.coin-running-balance { flex-basis: 100%; text-align: right; color: #624321; }
+.coin-history-total { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #c1a56a; font-size: 14px; }

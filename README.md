@@ -51,8 +51,7 @@ Each player has an individual coin transaction history that displays expenses, r
 |---|---:|
 | Starting balance | 5,000 coins |
 | New round reward | +1,000 coins |
-| Qualifying tower height bonus | +200 coins |
-| Victory reward | +300 coins |
+| Qualifying tower height bonus | +1,000 coins |
 | Cannon shot | 50 + 2 coins per percentage point of power |
 
 Manually deleted structural members refund their original purchase cost and remove the corresponding purchase from the transaction history.
@@ -61,7 +60,7 @@ Materials destroyed during combat do not receive refunds.
 
 ### Winning the Game
 
-A player wins when the opposing bard reaches zero HP. If both bards reach zero HP during the same shot resolution, the game ends in a draw.
+A cannonball hit removes one HP. A loose iron or brick member can also remove one HP if it is falling from at least 8 feet above the bard; wood, connected members, and splinters do not cause damage. A player wins when the opposing bard reaches zero HP, with no victory coin payout. If both bards reach zero HP during the same shot resolution, the game ends in a draw.
 
 ## How to Run
 

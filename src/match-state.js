@@ -7,8 +7,7 @@
   const buildPhaseIncomeCoins = 1000;
   const troubadourMaxHealth = 5;
   const heightRewardThreshold = 10;
-  const heightRewardCoins = 200;
-  const troubadourVictoryRewardCoins = 300;
+  const heightRewardCoins = 1000;
   const buildArea = Object.freeze({
     left: -10,
     right: 10,
@@ -929,14 +928,9 @@
         if (survivorIndices.length < players.length) {
           const isDraw = survivorIndices.length === 0;
           const winnerIndex = isDraw ? null : survivorIndices[0];
-          const resultPlayers = winnerIndex === null
-            ? players
-            : players.map((player, index) => index === winnerIndex
-              ? recordCoinTransaction(player, troubadourVictoryRewardCoins, "Victory reward")
-              : player);
           return {
             ...state,
-            players: resultPlayers,
+            players,
             screen: "game-over",
             phase: null,
             pendingMemberStart: null,
@@ -945,7 +939,6 @@
               : {
                 type: "winner",
                 winnerIndex,
-                rewardCoins: troubadourVictoryRewardCoins,
               },
           };
         }
@@ -988,14 +981,8 @@
         if (action.winnerIndex !== winnerIndex) {
           return state;
         }
-        const resultPlayers = winnerIndex === null
-          ? state.players
-          : state.players.map((player, index) => index === winnerIndex
-            ? recordCoinTransaction(player, troubadourVictoryRewardCoins, "Victory reward")
-            : player);
         return {
           ...state,
-          players: resultPlayers,
           screen: "game-over",
           phase: null,
           outcome: winnerIndex === null
@@ -1003,7 +990,6 @@
             : {
               type: "winner",
               winnerIndex,
-              rewardCoins: troubadourVictoryRewardCoins,
             },
         };
       }
@@ -1028,6 +1014,5 @@
     reduceMatchState,
     startingCoins,
     troubadourMaxHealth,
-    troubadourVictoryRewardCoins,
   });
 })(window);

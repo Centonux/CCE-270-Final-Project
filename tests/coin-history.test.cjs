@@ -82,17 +82,23 @@ assert.equal(state.players[0].coins, 100);
 assert.equal(state.buildError, true);
 //build a connected ten foot tower to earn the one time bonus
 start();
-place(0, 0, 0, 5);
-place(0, 5, 3, 10);
-assert.equal(last(0).amount, 200);
-assert.equal(state.players[0].coinHistory.filter(e => e.amount === 200).length, 1);
+place(0, 0, 0, 3);
+place(0, 3, 0, 10);
+assert.equal(state.players[0].coinHistory.filter(e => e.amount === 1000).length, 1);
+assert.equal(last(0).amount, 1000);
+assert.equal(game.heightRewardCoins, 1000);
+place(0, 10, 0, 10.5);
+assert.equal(state.players[0].coinHistory.filter(e => e.reason === 'Tower height reward').length, 1);
+assert.equal(state.players[0].coins, 5580);
 dispatch('DONE_BUILDING');
 dispatch('DONE_BUILDING');
 dispatch('FIRE_CANNON');
 dispatch('FINISH_SIMULATION', { troubadourHealth: 0 });
-assert.equal(last(0).amount, 300);
+assert.equal(last(0).amount, -150);
 assert.equal(count(1), 1);
-assert.ok(game.renderApp(state).includes('Victory reward'));
+assert.equal(state.players[0].coins, 5430);
+assert.equal('rewardCoins' in state.outcome, false);
+assert.ok(!game.renderApp(state).includes('Victory reward'));
 dispatch('REMATCH');
 assert.equal(count(0), 1);
 assert.equal(count(1), 1);
@@ -106,6 +112,21 @@ dispatch('FINISH_SIMULATION', { killedPlayerIndices: [0, 1] });
 assert.equal(state.outcome.type, 'draw');
 assert.equal(last(0).amount, -150);
 assert.equal(last(1).amount, 5000);
+assert.ok(!game.renderApp(state).includes('Victory reward'));
+//the alternate match-finish path must not issue a payout either
+start();
+state = {
+  ...state,
+  players: state.players.map((player, index) => index === 1
+    ? { ...player, troubadourAlive: false, troubadourHealth: 0 }
+    : player),
+};
+dispatch('FINISH_MATCH', { winnerIndex: 0 });
+assert.equal(state.outcome.type, 'winner');
+assert.equal(state.players[0].coins, 5000);
+assert.equal(count(0), 1);
+assert.equal('rewardCoins' in state.outcome, false);
+assert.ok(!game.renderApp(state).includes('Victory reward'));
 //spend the starting wallet with 33 shots and reject the next shot
 start();
 dispatch('DONE_BUILDING');

@@ -576,7 +576,6 @@
   function renderGameOver(state) {
     const isDraw = state.outcome && state.outcome.type === "draw";
     const winner = isDraw ? null : state.players[state.outcome.winnerIndex];
-    const victoryReward = isDraw ? 0 : (state.outcome.rewardCoins || 0);
     const characterLabel = "bard";
     const resultInitial = isDraw ? "A" : winner.name.charAt(0);
     const resultContinuation = isDraw
@@ -595,9 +594,6 @@
             <span class="result-heading-copy">${resultContinuation}</span>
           </h1>
           <p class="result-copy">${isDraw ? "Both bards fell together." : `${escapeHtml(winner.name)}'s bard survived.`}</p>
-          ${victoryReward
-            ? `<p class="result-reward">Victory reward: <strong class="coin-value">${renderCoinIcon()}+${formatCoins(victoryReward)}</strong></p>`
-            : ""}
           <div class="result-towers">
             ${state.players.map((player, index) => `
               <div class="result-tower">

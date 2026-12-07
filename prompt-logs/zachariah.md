@@ -652,3 +652,21 @@ Original author labels `zbaird17` and `zbaid17` are retained and treated as the 
 - **Changed:** Raised each player's starting balance to 5,000 coins and each new-round build-stage stipend to 1,000 coins. Updated the specification, README, and coin-history test expectations, including wallet exhaustion coverage.
 - **Files changed:** `00_Planning/spec.md`, `README.md`, `src/match-state.js`, `tests/coin-history.test.cjs`, `prompt-logs/zachariah.md`.
 - **Worked:** Yes. Browser checks confirmed starting balances, two accumulated stipends, round timing, purchase affordability, shot affordability, and rematch reset. The Node test file could not be run because Node.js and VS Code test discovery are unavailable in this environment; equivalent reducer checks were run in the browser.
+
+## Entry 95
+
+- **Date/time:** Log-record time (prompt receipt time not retained): 2026-12-07 12:36:10.713 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Fix the health bar so they only lose one health per cannonball hit, and not from touching debris unless it's falling really fast and is really heavy. Also, change the tower height bonus to 1000. Get rid of the vicotry bonus, since yhou can't use coins after the game is over.
+- **Changed:** Limited cannonball damage to one HP per cannonball per shot, raised the one-time connected tower height reward to 1,000 coins, and removed victory payouts from match state, coin history, and the result screen. Updated the spec, README, and focused tests.
+- **Files changed:** `00_Planning/spec.md`, `README.md`, `src/match-state.js`, `src/physics.js`, `src/render.js`, `styles.css`, `tests/coin-history.test.cjs`, `tests/bard-health.test.cjs`, `prompt-logs/zachariah.md`.
+- **Worked:** Yes. Browser checks verified one-time height rewards, no winner/draw payout in either match-finish path, and the updated result screen. Physics checks confirmed one HP per cannonball and the clarified fall-damage cases. `git diff --check` passed; Node.js and VS Code test discovery were unavailable, so the new test file could not be run directly.
+
+## Entry 96
+
+- **Date/time:** Log-record time (clarification receipt time not retained): 2026-12-07 12:36:10.984 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Only loose members should qualify, and they must be falling from at least 8 feet above the bard and made of iron or brick.
+- **Changed:** Bard damage from members now requires an unjointed iron or brick member to be descending after reaching at least 8 feet of vertical center-to-center separation above the bard during the shot. Wood, connected members, fracture splinters, and lower falls do not cause damage.
+- **Files changed:** `00_Planning/spec.md`, `src/physics.js`, `tests/bard-health.test.cjs`, `prompt-logs/zachariah.md`.
+- **Worked:** Yes. Browser physics checks verified damage from qualifying iron and brick falls and no damage from wood, connected members, splinters, or iron falling from less than 8 feet above the bard.

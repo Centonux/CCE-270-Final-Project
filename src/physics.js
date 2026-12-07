@@ -254,6 +254,12 @@
       : TROUBADOUR_MAX_HEALTH;
     let troubadourKilled = troubadourHealth === 0;
     const damagedTroubadourBodies = new Set();
+    const maximumHeightAboveTroubadour = new Map(
+      [...bodies.entries()].map(([id, body]) => [
+        id,
+        (troubadour.position.y - body.position.y) / SCALE,
+      ]),
+    );
     let accumulator = 0;
     let previousTime = null;
     let completed = false;
@@ -414,20 +420,18 @@
         return;
       }
       const otherBody = pair.bodyA === troubadour ? pair.bodyB : pair.bodyA;
-      const isCannonballOrSplinter = otherBody === projectile
-        || (otherBody.plugin && otherBody.plugin.debrisId);
-      const isMovingMember = (
-        otherBody.plugin
-        && otherBody.plugin.memberId
-        && (
-          Matter.Vector.magnitude(otherBody.velocity) >= 0.24
-          || Math.abs(otherBody.angularVelocity) >= 0.012
-        )
-      );
+      const memberId = otherBody.plugin && otherBody.plugin.memberId;
+      const member = memberId ? memberById.get(memberId) : null;
+      const isLooseMember = member
+        && !activeConnections.some((connection) => connection.memberIds.includes(memberId));
+      const isQualifyingMemberFall = isLooseMember
+        && (member.material === "iron" || member.material === "brick")
+        && otherBody.velocity.y > 0
+        && maximumHeightAboveTroubadour.get(memberId) >= 8;
       if (
         !troubadourKilled
         && !damagedTroubadourBodies.has(otherBody.id)
-        && (isCannonballOrSplinter || isMovingMember)
+        && (otherBody === projectile || isQualifyingMemberFall)
       ) {
         damagedTroubadourBodies.add(otherBody.id);
         troubadourHealth = Math.max(0, troubadourHealth - 1);
@@ -555,6 +559,15 @@
       accumulator += Math.min(timestamp - previousTime, 100);
       previousTime = timestamp;
       while (accumulator >= STEP_MS) {
+        for (const [id, body] of bodies) {
+          maximumHeightAboveTroubadour.set(
+            id,
+            Math.max(
+              maximumHeightAboveTroubadour.get(id) || -Infinity,
+              (troubadour.position.y - body.position.y) / SCALE,
+            ),
+          );
+        }
         Matter.Engine.update(engine, STEP_MS);
         accumulator -= STEP_MS;
         shotElapsed += STEP_MS / 1000;

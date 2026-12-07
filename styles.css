@@ -1605,29 +1605,6 @@ p {
   font-size: 16px;
 }
 
-.result-reward {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin: 12px 0 0;
-  padding: 7px 14px;
-  border-top: 1px solid #b8944d;
-  border-bottom: 1px solid #b8944d;
-  color: #893b30;
-  font-weight: 800;
-}
-
-.result-reward .coin-value {
-  gap: 4px;
-  vertical-align: middle;
-}
-
-.result-reward .coin-icon {
-  width: 19px;
-  height: 19px;
-}
-
 .result-towers {
   position: relative;
   display: flex;

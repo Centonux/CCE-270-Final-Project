@@ -3,8 +3,8 @@
   const materialCostsPerFoot = Object.freeze({ wood: 40, brick: 70, iron: 100 });
   const cannonBaseShotCost = 50;
   const cannonPowerCostPerPercent = 2;
-  const startingCoins = 1500;
-  const buildPhaseIncomeCoins = 500;
+  const startingCoins = 5000;
+  const buildPhaseIncomeCoins = 1000;
   const troubadourMaxHealth = 5;
   const heightRewardThreshold = 10;
   const heightRewardCoins = 200;

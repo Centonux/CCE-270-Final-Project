@@ -643,3 +643,12 @@ Original author labels `zbaird17` and `zbaid17` are retained and treated as the 
 - **Prompt:** Add an animation of them flinching or acting hurt when they get hit
 - **Changed:** Added a brief flinch animation to the bard artwork when HP decreases, with reduced-motion support; updated the specification and validation cases.
 - **Worked:** Yes. Browser checks confirmed a direct hit starts the flinch animation while reducing HP once, and reduced-motion mode suppresses the animation.
+
+## Entry 94
+
+- **Date/time:** 2026-12-07 12:17:04.434 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Have them start with 5000 coins instead of 1500, and add 1000 each new build stage, so the game lasts more than one round each time.
+- **Changed:** Raised each player's starting balance to 5,000 coins and each new-round build-stage stipend to 1,000 coins. Updated the specification, README, and coin-history test expectations, including wallet exhaustion coverage.
+- **Files changed:** `00_Planning/spec.md`, `README.md`, `src/match-state.js`, `tests/coin-history.test.cjs`, `prompt-logs/zachariah.md`.
+- **Worked:** Yes. Browser checks confirmed starting balances, two accumulated stipends, round timing, purchase affordability, shot affordability, and rematch reset. The Node test file could not be run because Node.js and VS Code test discovery are unavailable in this environment; equivalent reducer checks were run in the browser.

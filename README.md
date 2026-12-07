@@ -13,7 +13,7 @@ The game is designed for casual players and students interested in construction,
 ### Building Phase
 
 1. Enter the names of both players and start a match.
-2. Each player begins with 1,500 coins and 5 HP.
+2. Each player begins with 5,000 coins and 5 HP. Both players receive another 1,000 coins at the start of each new build stage after the first round.
 3. Select wood, brick, or iron as your building material.
 4. Use the Member tool to construct structural members.
 5. Use the Select tool to select existing members.
@@ -49,8 +49,8 @@ Each player has an individual coin transaction history that displays expenses, r
 
 | Transaction | Amount |
 |---|---:|
-| Starting balance | 1,500 coins |
-| New round reward | +500 coins |
+| Starting balance | 5,000 coins |
+| New round reward | +1,000 coins |
 | Qualifying tower height bonus | +200 coins |
 | Victory reward | +300 coins |
 | Cannon shot | 50 + 2 coins per percentage point of power |

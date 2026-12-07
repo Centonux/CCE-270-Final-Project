@@ -11,6 +11,7 @@
   const STRUCTURE_COLLISION_CATEGORY = 0x0001;
   const DEBRIS_COLLISION_CATEGORY = 0x0002;
   const TROUBADOUR_COLLISION_CATEGORY = 0x0004;
+  const PROJECTILE_COLLISION_CATEGORY = 0x0008;
   const TROUBADOUR_MAX_HEALTH = global.TowerSiege.troubadourMaxHealth;
   const troubadourLayout = global.MadBardsTroubadourLayout;
 
@@ -123,7 +124,9 @@
           collisionFilter: {
             group: initialGroup,
             category: STRUCTURE_COLLISION_CATEGORY,
-            mask: STRUCTURE_COLLISION_CATEGORY | TROUBADOUR_COLLISION_CATEGORY,
+            mask: STRUCTURE_COLLISION_CATEGORY
+              | TROUBADOUR_COLLISION_CATEGORY
+              | PROJECTILE_COLLISION_CATEGORY,
           },
           label: `member:${member.id}`,
         },
@@ -183,7 +186,9 @@
         restitution: 0.02,
         collisionFilter: {
           category: TROUBADOUR_COLLISION_CATEGORY,
-          mask: STRUCTURE_COLLISION_CATEGORY | DEBRIS_COLLISION_CATEGORY,
+          mask: STRUCTURE_COLLISION_CATEGORY
+            | DEBRIS_COLLISION_CATEGORY
+            | PROJECTILE_COLLISION_CATEGORY,
         },
         label: "troubadour",
       },
@@ -229,6 +234,12 @@
         friction: 0.25,
         frictionAir: 0,
         restitution: 0.16,
+        collisionFilter: {
+          category: PROJECTILE_COLLISION_CATEGORY,
+          mask: STRUCTURE_COLLISION_CATEGORY
+            | DEBRIS_COLLISION_CATEGORY
+            | TROUBADOUR_COLLISION_CATEGORY,
+        },
         label: "cannonball",
       },
     );
@@ -396,7 +407,9 @@
           restitution: 0.06,
           collisionFilter: {
             category: DEBRIS_COLLISION_CATEGORY,
-            mask: STRUCTURE_COLLISION_CATEGORY | TROUBADOUR_COLLISION_CATEGORY,
+            mask: STRUCTURE_COLLISION_CATEGORY
+              | TROUBADOUR_COLLISION_CATEGORY
+              | PROJECTILE_COLLISION_CATEGORY,
           },
           label: `splinter:${id}`,
         });

@@ -94,3 +94,12 @@ Recorded from the actual conversation; timestamps are log-record times, not infe
 - **Summary:** Separated the combined log by recorded author, retained the original archive, checked Sebastian's existing entries to avoid duplication, and updated the agent instructions for future individual logs.
 - **Files changed:** prompt-logs/zachariah.md; prompt-logs/nathan.md; prompt-logs/sebastian.md; 00_Planning/AGENTS.md.
 - **Worked:** All 91 existing entry blocks accounted for; 80 Zachariah blocks, 3 Nathan blocks, 8 Sebastian blocks already present in his own log. Original wording preserved. Historical grouped entries and author spelling variation require team confirmation. No gameplay code changed.
+## README development
+
+- **Date:** December 7, 2026
+- **Original prompt receipt time:** Unavailable.
+- **Entered by:** Sebastian
+- **Prompt (verbatim):** help me finish the readme. i need to update the changes for the group contributions and revise my roughdraft of the program info
+- **Summary:** Revised the README to include the program overview, gameplay instructions, material costs, coin mechanics, screenshots, local launch instructions, team contributions, validation results, and project resources.
+- **Files changed:** README.md; assets/Screenshots/; prompt-logs/sebastian.md.
+- **Worked:** README created, three gameplay screenshots captured, and Markdown formatting previewed. Final screenshot verification pending.

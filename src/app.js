@@ -12,13 +12,33 @@
   let state = game.createInitialState();
   let simulation = null;
   let drag = null;
+  let hotseatNoticeTimer = null;
+  let scheduledHotseatNoticeId = 0;
+  let hotseatNoticeStartedAt = 0;
 
   function render() {
     app.innerHTML = game.renderApp(state);
+    if (state.hotseatNotice && state.hotseatNoticeId !== scheduledHotseatNoticeId) {
+      scheduledHotseatNoticeId = state.hotseatNoticeId;
+      hotseatNoticeStartedAt = Date.now();
+      if (hotseatNoticeTimer) {
+        clearTimeout(hotseatNoticeTimer);
+      }
+      hotseatNoticeTimer = setTimeout(() => {
+        if (state.hotseatNoticeId === scheduledHotseatNoticeId) {
+          dispatch({ type: "CLEAR_HOTSEAT_NOTICE", noticeId: scheduledHotseatNoticeId });
+        }
+      }, 5000);
+    }
+    const notice = app.querySelector("[data-hotseat-notice]");
+    if (notice && hotseatNoticeStartedAt) {
+      const elapsed = Math.min(Date.now() - hotseatNoticeStartedAt, 5000);
+      notice.style.animationDelay = `-${elapsed}ms`;
+    }
   }
 
   function updateShotPrice() {
-    const cost = game.cannonShotCost(state.cannonPower);
+    const cost = game.cannonShotCostForType(state.cannonPower, state.shotType);
     for (const element of app.querySelectorAll("[data-shot-cost]")) {
       element.textContent = cost.toLocaleString("en-US");
     }
@@ -87,7 +107,7 @@
   }
 
   function snapWorldPoint(worldPoint) {
-    const gridSize = game.buildGridSize;
+    const gridSize = game.getBuildGridSize(state.buildGridMode);
     return {
       x: Math.round(worldPoint.x / gridSize) * gridSize,
       y: Math.round(worldPoint.y / gridSize) * gridSize,
@@ -105,7 +125,7 @@
       return null;
     }
     const bounds = game.buildAreaBounds;
-    const tolerance = game.buildGridSize;
+    const tolerance = game.getBuildGridSize(state.buildGridMode);
     const bottomEdge = 0;
     const bottomTolerance = 1;
     if (
@@ -172,6 +192,10 @@
       ghost.querySelectorAll(".build-ghost-endpoint, .build-ghost-price").forEach((item) => {
         item.style.display = "none";
       });
+      const cursor = ghost.querySelector("[data-build-ghost-cursor]");
+      if (cursor) {
+        cursor.style.display = "none";
+      }
       rect.style.display = "";
       rect.setAttribute("x", -member.length * SCALE / 2);
       rect.setAttribute("y", -member.thickness * SCALE / 2);
@@ -207,6 +231,7 @@
 
     const startMarker = ghost.querySelector(".build-ghost-start");
     const endMarker = ghost.querySelector(".build-ghost-end");
+    const cursor = ghost.querySelector("[data-build-ghost-cursor]");
     const priceLabel = ghost.querySelector(".build-ghost-price");
     startMarker.style.display = "";
     endMarker.style.display = state.pendingMemberStart ? "" : "none";
@@ -214,6 +239,11 @@
     startMarker.setAttribute("cy", GROUND_Y - start.y * SCALE);
     endMarker.setAttribute("cx", ORIGIN_X + point.x * SCALE);
     endMarker.setAttribute("cy", GROUND_Y - point.y * SCALE);
+    if (cursor) {
+      cursor.style.display = "";
+      cursor.setAttribute("cx", ORIGIN_X + point.x * SCALE);
+      cursor.setAttribute("cy", GROUND_Y - point.y * SCALE);
+    }
     priceLabel.style.display = state.pendingMemberStart && length > 0 ? "" : "none";
     priceLabel.textContent = `${game.getMemberCost(state.selectedMaterial, length)} coins`;
     let labelX = ORIGIN_X + center.x * SCALE;
@@ -409,7 +439,7 @@
     const defender = state.players[defenderIndex];
     const angle = state.cannonAngle;
     const power = state.cannonPower;
-    if (!shooter || shooter.coins < game.cannonShotCost(power)) {
+    if (!shooter || shooter.coins < game.cannonShotCostForType(power, state.shotType)) {
       return;
     }
     dispatch({ type: "FIRE_CANNON" });
@@ -442,6 +472,7 @@
       shooterIndex,
       angle,
       power,
+      game.cannonShotMassMultiplierForType(state.shotType),
       (frame) => updatePhysicsFrame(defenderIndex, shooterIndex, frame),
       (result) => {
         simulation = null;
@@ -728,6 +759,8 @@
       "main-menu": "MAIN_MENU",
       "select-material": "SELECT_MATERIAL",
       "select-tool": "SELECT_TOOL",
+      "select-grid-mode": "SET_BUILD_GRID_MODE",
+      "select-shot-type": "SET_SHOT_TYPE",
     };
     if (control.dataset.action === "fire-cannon") {
       stopSimulation();
@@ -745,6 +778,10 @@
       dispatch({ type: action, material: control.dataset.material });
     } else if (action === "SELECT_TOOL") {
       dispatch({ type: action, tool: control.dataset.tool });
+    } else if (action === "SET_BUILD_GRID_MODE") {
+      dispatch({ type: action, mode: control.dataset.mode });
+    } else if (action === "SET_SHOT_TYPE") {
+      dispatch({ type: action, shotType: control.dataset.shotType });
     } else {
       dispatch({ type: action });
     }

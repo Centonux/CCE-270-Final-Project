@@ -60,7 +60,16 @@
     return highest;
   }
 
-  function createShot(player, shooterIndex, angleDegrees, power, onFrame, onComplete, targetOffset) {
+  function createShot(
+    player,
+    shooterIndex,
+    angleDegrees,
+    power,
+    massMultiplier = 1,
+    onFrame,
+    onComplete,
+    targetOffset,
+  ) {
     const Matter = global.Matter;
     if (!Matter) {
       throw new Error("Matter.js is required to simulate a cannon shot.");
@@ -208,7 +217,7 @@
       cannonPose.launch.y,
       global.MadBardsCannonLayout.projectileRadius,
       {
-        density: 0.0014,
+        density: 0.0014 * massMultiplier,
         friction: 0.25,
         frictionAir: 0,
         restitution: 0.16,

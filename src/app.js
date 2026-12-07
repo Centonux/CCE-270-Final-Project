@@ -106,17 +106,19 @@
     }
     const bounds = game.buildAreaBounds;
     const tolerance = game.buildGridSize;
+    const bottomEdge = 0;
+    const bottomTolerance = 1;
     if (
       point.x < bounds.left - tolerance
       || point.x > bounds.right + tolerance
-      || point.y < bounds.bottom - tolerance
+      || point.y < bottomEdge - bottomTolerance
       || point.y > bounds.top + tolerance
     ) {
       return null;
     }
     return snapWorldPoint({
       x: Math.max(bounds.left, Math.min(bounds.right, point.x)),
-      y: Math.max(bounds.bottom, Math.min(bounds.top, point.y)),
+      y: Math.max(bottomEdge, Math.min(bounds.top, point.y)),
     });
   }
 
@@ -155,6 +157,8 @@
       if (!member) {
         return;
       }
+      ghost.classList.remove("material-wood", "material-brick", "material-iron");
+      ghost.classList.add(`material-${member.material}`);
       ghost.style.display = "";
       const center = {
         x: point.x - dragState.offset.x,
@@ -181,6 +185,8 @@
     if (!tool || tool === "select") {
       return;
     }
+    ghost.classList.remove("material-wood", "material-brick", "material-iron");
+    ghost.classList.add(`material-${state.selectedMaterial}`);
     ghost.style.display = "";
     ghost.setAttribute("transform", "");
     const rect = ghost.querySelector(".build-ghost-member");

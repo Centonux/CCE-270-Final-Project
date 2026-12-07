@@ -670,3 +670,12 @@ Original author labels `zbaird17` and `zbaid17` are retained and treated as the 
 - **Changed:** Bard damage from members now requires an unjointed iron or brick member to be descending after reaching at least 8 feet of vertical center-to-center separation above the bard during the shot. Wood, connected members, fracture splinters, and lower falls do not cause damage.
 - **Files changed:** `00_Planning/spec.md`, `src/physics.js`, `tests/bard-health.test.cjs`, `prompt-logs/zachariah.md`.
 - **Worked:** Yes. Browser physics checks verified damage from qualifying iron and brick falls and no damage from wood, connected members, splinters, or iron falling from less than 8 feet above the bard.
+
+## Entry 97
+
+- **Date/time:** 2026-12-07 12:38:15.603 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Fix the member placement so I can place right at the bottom, even if my cursor is outside the box. Also make the ghost memebr preview more visible, and a consistent color for every material. Make sure the README matches the updated coin values and game mechanics.
+- **Changed:** Expanded bottom-edge pointer tolerance to 1 foot and clamp accepted placements to the ground-level row; improved ghost contrast and added consistent wood, brick, and iron ghost colors; updated the README's placement, coin, damage, and match rules.
+- **Files changed:** `00_Planning/spec.md`, `README.md`, `src/app.js`, `src/render.js`, `styles.css`, `prompt-logs/zachariah.md`.
+- **Worked:** Yes. Browser checks placed a 4-foot member whose outside endpoint at `y = -0.85` clamped to `y = 0`, rejected an endpoint at `y = -1.05` without adding a member, and confirmed visible 3-pixel outlined ghosts with distinct material colors and prices. `git diff --check` passed; Node.js is unavailable, so automated tests could not run.

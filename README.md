@@ -20,6 +20,8 @@ The game is designed for casual players and students interested in construction,
 6. Delete unwanted members to receive a refund of their original purchase cost.
 7. Click Done Building to complete your building turn.
 
+Members snap to a 0.5-foot grid. Click two snapped endpoints to set a member's length and angle; brick must remain vertical. The placement ghost is thicker than the finished member and uses a high-contrast color matching its material: golden-brown for wood, red for brick, and slate gray for iron. At the side and top edges, a pointer up to 0.5 feet outside the build area clamps to the edge. At the bottom, a pointer up to 1 foot below the edge clamps to the ground-level row (`y = 0`), even just outside the build-area box.
+
 ![Building phase](assets/Screenshots/building_phase.png)
 
 ### Material Costs
@@ -37,9 +39,11 @@ Players must consider material costs, structural stability, and the amount of mo
 After both players finish building, they take turns firing cannons at each other.
 
 - Adjust the cannon angle and power.
-- Consider the cost of each shot.
+- Each shot costs 50 coins plus 2 coins per power percentage point (a 50-percent shot costs 150 coins).
 - Fire at the opposing structure or bard.
-- Allow the physics simulation to resolve the shot.
+- Allow the physics simulation to resolve the shot before firing again.
+
+A cannonball hit removes one HP. A loose, unjointed iron or brick member can remove one HP if it is descending after reaching at least 8 feet above the bard during that shot. Wood, connected members, fracture splinters, and lower falls do not damage bards. Bards start with 5 HP; the match ends when a bard reaches zero HP, with no victory coin payout.
 
 ![Firing phase](assets/Screenshots/fire_phase.png)
 
@@ -53,6 +57,8 @@ Each player has an individual coin transaction history that displays expenses, r
 | New round reward | +1,000 coins |
 | Qualifying tower height bonus | +1,000 coins |
 | Cannon shot | 50 + 2 coins per percentage point of power |
+
+The height bonus is awarded once per player per match when a joint-connected structure with at least two members and ground contact first reaches 10 feet. An isolated or unsupported high member does not qualify. Winning or drawing does not add coins.
 
 Manually deleted structural members refund their original purchase cost and remove the corresponding purchase from the transaction history.
 
@@ -75,11 +81,11 @@ A cannonball hit removes one HP. A loose iron or brick member can also remove on
 
 The game uses locally bundled JavaScript files and does not require an external game server.
 
-### Running Automated Coin Tests
+### Running Automated Tests
 
-Install Node.js and run the following command from the project directory:
+Install Node.js and run the focused coin-history and bard-health checks from the project directory:
 
-`node --test tests/coin-history.test.cjs`
+`node --test tests/coin-history.test.cjs tests/bard-health.test.cjs`
 
 ## Project Structure
 
@@ -129,13 +135,7 @@ Additional contributions will be documented as development is completed.
 
 ## Validation
 
-The project's validation plan is included in the final project specification.
-
-The coin system was manually tested in the browser to verify material purchases, transaction tracking, material deletion refunds, running balances, and available coin totals.
-
-The automated coin validation test file passed with zero failures.
-
-Additional full gameplay validation is required to confirm that all game mechanics work together correctly.
+The project's full validation plan is included in the final project specification. The automated checks cover coin transactions and bard damage rules; broader desktop, mobile, and gameplay checks are listed there as well.
 
 ## Resources and Technologies
 

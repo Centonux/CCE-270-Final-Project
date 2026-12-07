@@ -854,14 +854,26 @@ p {
 }
 
 .build-ghost-member {
-  fill: rgba(90, 137, 78, 0.42);
-  stroke: #315b3c;
-  stroke-dasharray: 4 3;
-  stroke-width: 1.5;
+  fill: rgba(214, 155, 88, 0.84);
+  stroke: #72451f;
+  stroke-dasharray: 6 2;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.95));
+}
+
+.build-ghost.material-wood .build-ghost-member {
+  fill: rgba(214, 155, 88, 0.84);
+  stroke: #72451f;
 }
 
 .build-ghost.material-brick .build-ghost-member {
-  fill: rgba(198, 75, 60, 0.42);
+  fill: rgba(168, 65, 53, 0.82);
+  stroke: #70251f;
+}
+
+.build-ghost.material-iron .build-ghost-member {
+  fill: rgba(125, 130, 126, 0.84);
+  stroke: #353b3e;
 }
 
 .build-ghost-endpoint {
@@ -883,12 +895,13 @@ p {
 }
 
 .build-ghost.is-invalid .build-ghost-member {
-  stroke: #a53d2f;
-  fill: rgba(165, 61, 47, 0.3);
+  stroke: #67241c;
+  fill: rgba(165, 61, 47, 0.9);
+  stroke-dasharray: 3 2;
 }
 
 .build-ghost.is-valid .build-ghost-member {
-  stroke: #315b3c;
+  stroke-width: 3;
 }
 
 .member-fracture-mark,

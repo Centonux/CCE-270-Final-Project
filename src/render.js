@@ -67,7 +67,7 @@
       return "";
     }
     return `
-      <g class="build-ghost${buildState.selectedMaterial === "brick" ? " material-brick" : ""}"
+      <g class="build-ghost material-${buildState.selectedMaterial}"
         data-build-ghost aria-hidden="true">
         <g clip-path="url(#build-area-clip-${playerIndex})">
           <rect class="build-ghost-member" x="-36" y="${-PREVIEW_THICKNESS * SCALE / 2}" width="72" height="${PREVIEW_THICKNESS * SCALE}" rx="3"></rect>

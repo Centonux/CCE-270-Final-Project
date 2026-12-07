@@ -688,3 +688,12 @@ Original author labels `zbaird17` and `zbaid17` are retained and treated as the 
 - **Changed:** Validated the gameplay updates, integrated the accepted upstream grid modes, shot types, income, hotseat turns, and build-support rule into the spec and README, rejected collinear duplicate and contained-overlap placements without charging coins, corrected the height-reward arithmetic, and preserved collapse feedback alongside hotseat turn notices.
 - **Files changed:** `00_Planning/spec.md`, `README.md`, `src/match-state.js`, `tests/coin-history.test.cjs`, `prompt-logs/zachariah.md`.
 - **Worked:** Yes. Both focused Node suites pass (2/2), including regression coverage for overlap rejection and collapse/turn feedback rendering. Browser checks confirmed material costs and geometry, grounded-frame fracture, alternating firing turns, normal/large shot prices, elevation income, bard movement and gravity, projectile alignment, and responsive layouts. `git diff --check` passed.
+
+## Entry 99
+
+- **Date/time:** Log-record time (prompt receipt time not retained): 2026-12-07 13:38:39 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Preserve current features; only take the collision fix if possible.
+- **Changed:** Integrated the upstream cannonball collision-filter fix while preserving the current gameplay, spec, and README by reverting the broad site restore; resolved the message-state conflict so collapse feedback remains visible with hotseat notices.
+- **Files changed:** `prompt-logs/nathan.md`, `prompt-logs/zachariah.md`, `src/app.js`, `src/match-state.js`, `src/physics.js`, `src/render.js`, `styles.css`, `tests/coin-history.test.cjs`.
+- **Worked:** Yes. Both focused Node suites pass (2/2). Browser validation confirmed a shot fractured one member, failed three connections, damaged the bard once, and advanced the firing turn. `git diff --check` passed; the reconciled changes are ready to push.

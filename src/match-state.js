@@ -351,6 +351,31 @@
     ];
   }
 
+  function getCollinearCenterlineOverlapLength(member, other) {
+    const direction = { x: Math.cos(member.angle), y: Math.sin(member.angle) };
+    const otherDirection = { x: Math.cos(other.angle), y: Math.sin(other.angle) };
+    if (Math.abs(crossProduct(direction, otherDirection)) > geometryEpsilon) {
+      return 0;
+    }
+
+    const centerOffset = {
+      x: other.center.x - member.center.x,
+      y: other.center.y - member.center.y,
+    };
+    if (Math.abs(crossProduct(centerOffset, direction)) > geometryEpsilon) {
+      return 0;
+    }
+
+    const project = (point) => point.x * direction.x + point.y * direction.y;
+    const memberEndpoints = getMemberCenterlineEndpoints(member).map(project);
+    const otherEndpoints = getMemberCenterlineEndpoints(other).map(project);
+    return Math.max(
+      0,
+      Math.min(Math.max(...memberEndpoints), Math.max(...otherEndpoints))
+        - Math.max(Math.min(...memberEndpoints), Math.min(...otherEndpoints)),
+    );
+  }
+
   function getNearEndpointConnectionPoint(member, other) {
     const memberEndpoints = getMemberCenterlineEndpoints(member);
     const otherEndpoints = getMemberCenterlineEndpoints(other);
@@ -443,6 +468,14 @@
       const centerlineIntersection = getCenterlineIntersection(member, existing);
       const connected = getConnectionPoint(member, existing);
       const nearEndpointConnection = getNearEndpointConnectionPoint(member, existing);
+      const collinearOverlapLength = getCollinearCenterlineOverlapLength(member, existing);
+      if (
+        overlap.overlaps
+        && overlap.depth > overlapTolerance
+        && collinearOverlapLength > contactTolerance
+      ) {
+        return { error: "Members may cross at a joint, but cannot occupy the same space." };
+      }
       if (
         overlap.overlaps
         && overlap.depth > overlapTolerance
@@ -633,7 +666,6 @@
           selectedMemberId: null,
           pendingMemberStart: null,
           passedFirePlayers: [...passed],
-          buildMessage: `Hotseat: ${state.players[nextPlayerIndex].name}'s firing turn.`,
           buildError: false,
         }, `Hotseat: ${state.players[nextPlayerIndex].name}'s firing turn.`);
       }

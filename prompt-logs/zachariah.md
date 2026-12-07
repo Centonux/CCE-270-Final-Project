@@ -679,3 +679,12 @@ Original author labels `zbaird17` and `zbaid17` are retained and treated as the 
 - **Changed:** Expanded bottom-edge pointer tolerance to 1 foot and clamp accepted placements to the ground-level row; improved ghost contrast and added consistent wood, brick, and iron ghost colors; updated the README's placement, coin, damage, and match rules.
 - **Files changed:** `00_Planning/spec.md`, `README.md`, `src/app.js`, `src/render.js`, `styles.css`, `prompt-logs/zachariah.md`.
 - **Worked:** Yes. Browser checks placed a 4-foot member whose outside endpoint at `y = -0.85` clamped to `y = 0`, rejected an endpoint at `y = -1.05` without adding a member, and confirmed visible 3-pixel outlined ghosts with distinct material colors and prices. `git diff --check` passed; Node.js is unavailable, so automated tests could not run.
+
+## Entry 98
+
+- **Date/time:** Log-record time (prompt receipt time not retained): 2026-12-07 13:28:58 -07:00
+- **Entered by:** zbaird17
+- **Prompt:** Run all the validation cases to make sure it works.
+- **Changed:** Validated the gameplay updates, integrated the accepted upstream grid modes, shot types, income, hotseat turns, and build-support rule into the spec and README, rejected collinear duplicate and contained-overlap placements without charging coins, corrected the height-reward arithmetic, and preserved collapse feedback alongside hotseat turn notices.
+- **Files changed:** `00_Planning/spec.md`, `README.md`, `src/match-state.js`, `tests/coin-history.test.cjs`, `prompt-logs/zachariah.md`.
+- **Worked:** Yes. Both focused Node suites pass (2/2), including regression coverage for overlap rejection and collapse/turn feedback rendering. Browser checks confirmed material costs and geometry, grounded-frame fracture, alternating firing turns, normal/large shot prices, elevation income, bard movement and gravity, projectile alignment, and responsive layouts. `git diff --check` passed.

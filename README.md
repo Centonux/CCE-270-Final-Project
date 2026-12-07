@@ -13,14 +13,14 @@ The game is designed for casual players and students interested in construction,
 ### Building Phase
 
 1. Enter the names of both players and start a match.
-2. Each player begins with 5,000 coins and 5 HP. Both players receive another 1,000 coins at the start of each new build stage after the first round.
+2. Each player begins with 5,000 coins and 5 HP. At each new build stage after the first round, both players receive 1,000 base coins plus 50 coins per foot of their tower's highest member elevation.
 3. Select wood, brick, or iron as your building material.
 4. Use the Member tool to construct structural members.
 5. Use the Select tool to select existing members.
 6. Delete unwanted members to receive a refund of their original purchase cost.
-7. Click Done Building to complete your building turn.
+7. Click Done Building to complete your building turn. Every member must touch the ground or connect to a grounded member; otherwise the build phase stays active and shows feedback.
 
-Members snap to a 0.5-foot grid. Click two snapped endpoints to set a member's length and angle; brick must remain vertical. The placement ghost is thicker than the finished member and uses a high-contrast color matching its material: golden-brown for wood, red for brick, and slate gray for iron. At the side and top edges, a pointer up to 0.5 feet outside the build area clamps to the edge. At the bottom, a pointer up to 1 foot below the edge clamps to the ground-level row (`y = 0`), even just outside the build-area box.
+Choose Advanced grid mode for 0.5-foot snapping or Simple for 1-foot snapping; Advanced is the default. Members must be at least one selected grid interval long. Click two snapped endpoints to set a member's length and angle; brick must remain vertical. The placement ghost is thicker than the finished member and uses a high-contrast color matching its material: golden-brown for wood, red for brick, and slate gray for iron. Side and top pointers within one selected grid interval outside the build area clamp to the edge. At the bottom, a pointer up to 1 foot below the edge clamps to the ground-level row (`y = 0`), even just outside the build-area box.
 
 ![Building phase](assets/Screenshots/building_phase.png)
 
@@ -36,12 +36,13 @@ Players must consider material costs, structural stability, and the amount of mo
 
 ### Firing Phase
 
-After both players finish building, they take turns firing cannons at each other.
+After both players finish building, they alternate firing turns. Each shot resolves and settles before the other player can fire; either player may end their turn. Once both players have ended their turns or cannot afford a Normal Shot, the next build round begins.
 
 - Adjust the cannon angle and power.
-- Each shot costs 50 coins plus 2 coins per power percentage point (a 50-percent shot costs 150 coins).
+- Choose Normal Shot (default) or Large Shot. Normal costs 50 coins plus 2 coins per power percentage point; Large costs 150 coins plus 2 coins per power point and has twice the cannonball mass.
+- A 50-percent Normal Shot costs 150 coins; a 50-percent Large Shot costs 250 coins.
 - Fire at the opposing structure or bard.
-- Allow the physics simulation to resolve the shot before firing again.
+- Allow the physics simulation to resolve the shot before the opponent's firing turn.
 
 A cannonball hit removes one HP. A loose, unjointed iron or brick member can remove one HP if it is descending after reaching at least 8 feet above the bard during that shot. Wood, connected members, fracture splinters, and lower falls do not damage bards. Bards start with 5 HP; the match ends when a bard reaches zero HP, with no victory coin payout.
 
@@ -54,11 +55,12 @@ Each player has an individual coin transaction history that displays expenses, r
 | Transaction | Amount |
 |---|---:|
 | Starting balance | 5,000 coins |
-| New round reward | +1,000 coins |
+| New round reward | +1,000 base coins + 50 per foot of highest member elevation |
 | Qualifying tower height bonus | +1,000 coins |
-| Cannon shot | 50 + 2 coins per percentage point of power |
+| Normal Shot | 50 + 2 coins per percentage point of power |
+| Large Shot | 150 + 2 coins per percentage point of power |
 
-The height bonus is awarded once per player per match when a joint-connected structure with at least two members and ground contact first reaches 10 feet. An isolated or unsupported high member does not qualify. Winning or drawing does not add coins.
+New-round income is calculated separately for each player from the highest member footprint elevation in their tower. The height bonus is awarded once per player per match when a joint-connected structure with at least two members and ground contact first reaches 10 feet. An isolated or unsupported high member does not qualify. Winning or drawing does not add coins.
 
 Manually deleted structural members refund their original purchase cost and remove the corresponding purchase from the transaction history.
 

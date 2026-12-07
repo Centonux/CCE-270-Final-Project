@@ -8,10 +8,13 @@
   const BUILD_AREA_WIDTH = 20;
   const BUILD_AREA_HEIGHT = 20;
   const GRID_MAJOR_SIZE = 2;
+  const GRID_MINOR_SIZE = 0.5;
   const GROUND_Y = BUILD_AREA_HEIGHT * SCALE + 10;
   const GRID_LEFT = 0;
   const GRID_TOP = GROUND_Y - BUILD_AREA_HEIGHT * SCALE;
   const GRID_WIDTH = BUILD_AREA_WIDTH * SCALE;
+  const GRID_STEP = SCALE * GRID_MINOR_SIZE;
+  const GRID_INTERVALS = BUILD_AREA_HEIGHT / GRID_MINOR_SIZE;
   const VIEWBOX_HEIGHT = GROUND_Y + 30;
 
   function formatCoins(coins) {
@@ -41,17 +44,14 @@
       .replace(/'/g, "&#039;");
   }
 
-  function renderBuildGrid(gridMode) {
-    const gridSize = gridMode === "simple" ? 1 : 0.5;
-    const gridStep = SCALE * gridSize;
-    const gridIntervals = BUILD_AREA_HEIGHT / gridSize;
-    const lineClass = (index) => `build-grid-line${index % (GRID_MAJOR_SIZE / gridSize) === 0 ? " build-grid-line-major" : ""}`;
-    const verticalLines = Array.from({ length: gridIntervals + 1 }, (_, index) => {
-      const x = GRID_LEFT + index * gridStep;
+  function renderBuildGrid() {
+    const lineClass = (index) => `build-grid-line${index % (GRID_MAJOR_SIZE / GRID_MINOR_SIZE) === 0 ? " build-grid-line-major" : ""}`;
+    const verticalLines = Array.from({ length: GRID_INTERVALS + 1 }, (_, index) => {
+      const x = GRID_LEFT + index * GRID_STEP;
       return `<line class="${lineClass(index)}" x1="${x}" y1="${GRID_TOP}" x2="${x}" y2="${GROUND_Y}"></line>`;
     }).join("");
-    const horizontalLines = Array.from({ length: gridIntervals + 1 }, (_, index) => {
-      const y = GRID_TOP + index * gridStep;
+    const horizontalLines = Array.from({ length: GRID_INTERVALS + 1 }, (_, index) => {
+      const y = GRID_TOP + index * GRID_STEP;
       return `<line class="${lineClass(index)}" x1="${GRID_LEFT}" y1="${y}" x2="${GRID_WIDTH}" y2="${y}"></line>`;
     }).join("");
     return `
@@ -73,7 +73,6 @@
           <rect class="build-ghost-member" x="-36" y="${-PREVIEW_THICKNESS * SCALE / 2}" width="72" height="${PREVIEW_THICKNESS * SCALE}" rx="3"></rect>
           <circle class="build-ghost-endpoint build-ghost-start" cx="0" cy="0" r="3"></circle>
           <circle class="build-ghost-endpoint build-ghost-end" cx="0" cy="0" r="3"></circle>
-          <circle class="build-ghost-cursor" data-build-ghost-cursor cx="0" cy="0" r="5"></circle>
         </g>
         <text class="build-ghost-price" x="0" y="0" text-anchor="middle"></text>
       </g>
@@ -160,7 +159,7 @@
     characterLabel = "troubadour",
   ) {
     const buildable = Boolean(buildState);
-    const grid = buildable ? renderBuildGrid(buildState.buildGridMode) : "";
+    const grid = buildable ? renderBuildGrid() : "";
     const buildAreaClip = buildable
       ? `<clipPath id="build-area-clip-${playerIndex}" clipPathUnits="userSpaceOnUse"><rect x="${GRID_LEFT}" y="${GRID_TOP}" width="${GRID_WIDTH}" height="${BUILD_AREA_HEIGHT * SCALE}"></rect></clipPath>`
       : "";
@@ -364,7 +363,6 @@
       ? {
         editorTool: state.editorTool,
         selectedMaterial: state.selectedMaterial,
-        buildGridMode: state.buildGridMode,
         selectedMemberId: state.selectedMemberId,
         pendingMemberStart: state.pendingMemberStart,
       }
@@ -400,7 +398,6 @@
             player.troubadourAlive,
             player.troubadourPosition,
             player.troubadourAngle,
-            "troubadour",
           )}
           <span class="tower-caption">${members} MEMBERS</span>
         </div>
@@ -424,11 +421,6 @@
           <span class="material-cost coin-value">${renderCoinIcon()}${formatCoins(game.materialCostsPerFoot[material])}/ft</span>
         </button>
       `;
-      const gridModeButton = (mode, label) => `
-        <button class="build-choice${state.buildGridMode === mode ? " is-selected" : ""}"
-          type="button" data-action="select-grid-mode" data-mode="${mode}"
-          aria-pressed="${state.buildGridMode === mode}">${label}</button>
-      `;
       return `
         <section class="phase-panel" aria-label="Build controls">
           <div class="phase-kicker"><span class="phase-marker"></span> TURN ${state.turn} <span class="phase-divider">/</span> PHASE 01</div>
@@ -446,13 +438,6 @@
                 ${materialButton("wood")}
                 ${materialButton("brick")}
                 ${materialButton("iron")}
-              </div>
-            </fieldset>
-            <fieldset class="build-choice-group">
-              <legend>Grid</legend>
-              <div class="build-choice-list">
-                ${gridModeButton("simple", "Simple · 1 ft")}
-                ${gridModeButton("advanced", "Advanced · 0.5 ft")}
               </div>
             </fieldset>
             <button class="button button-primary build-done" type="button" data-action="done-building">
@@ -477,7 +462,7 @@
     }
 
     const shooter = state.players[state.activePlayerIndex];
-    const shotCost = game.cannonShotCostForType(state.cannonPower, state.shotType);
+    const shotCost = game.cannonShotCost(state.cannonPower);
     const canAffordShot = shooter.coins >= shotCost;
     const shotFeedback = canAffordShot
       ? `${state.shotCount ? `${state.shotCount} shot${state.shotCount === 1 ? "" : "s"} fired. ` : ""}Higher power costs more coins.`
@@ -489,24 +474,13 @@
         <h2 id="phase-title">Fire phase</h2>
         <div class="fire-controls-layout">
           <div class="cannon-controls">
-            <fieldset class="build-choice-group shot-type-group">
-              <legend>Shot type</legend>
-              <div class="build-choice-list">
-                <button class="build-choice${state.shotType === "normal" ? " is-selected" : ""}"
-                  type="button" data-action="select-shot-type" data-shot-type="normal"
-                  aria-pressed="${state.shotType === "normal"}">Normal Shot</button>
-                <button class="build-choice${state.shotType === "large" ? " is-selected" : ""}"
-                  type="button" data-action="select-shot-type" data-shot-type="large"
-                  aria-pressed="${state.shotType === "large"}">Large Shot</button>
-              </div>
-            </fieldset>
             <label for="cannon-angle">Angle <output>${state.cannonAngle}°</output></label>
             <input id="cannon-angle" type="range" min="20" max="70" step="1"
               value="${state.cannonAngle}" data-action="set-cannon" data-control="angle">
             <label for="cannon-power">Power <output>${state.cannonPower}%</output></label>
             <input id="cannon-power" type="range" min="0" max="100" step="1"
               value="${state.cannonPower}" data-action="set-cannon" data-control="power">
-            <p class="shot-price">Shot cost: <strong><span data-shot-cost>${shotCost.toLocaleString("en-US")}</span> coins</strong> (${state.shotType === "large" ? 150 : 50} base + 2 per power point)</p>
+            <p class="shot-price">Shot cost: <strong><span data-shot-cost>${shotCost.toLocaleString("en-US")}</span> coins</strong> (50 base + 2 per power point)</p>
           </div>
           <div class="fire-actions">
             <button class="button button-primary" type="button" data-action="fire-cannon" ${canAffordShot ? "" : "disabled"}>
@@ -665,11 +639,7 @@
     if (state.screen === "game-over") {
       return renderGameOver(state);
     }
-    const match = renderMatch(state);
-    const notice = state.hotseatNotice
-      ? `<div class="hotseat-notice" data-hotseat-notice-id="${state.hotseatNoticeId || 0}" role="status">${escapeHtml(state.hotseatNotice)}</div>`
-      : "";
-    return `${match}${notice}`;
+    return renderMatch(state);
   }
 
   global.TowerSiege = global.TowerSiege || {};

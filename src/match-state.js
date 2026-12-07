@@ -3,9 +3,6 @@
   const materialCostsPerFoot = Object.freeze({ wood: 40, brick: 70, iron: 100 });
   const cannonBaseShotCost = 50;
   const cannonPowerCostPerPercent = 2;
-  const largeShotBaseCost = 150;
-  const buildPhaseIncomePerFoot = 50;
-  const simpleBuildGridSize = 1;
   const startingCoins = 5000;
   const buildPhaseIncomeCoins = 1000;
   const troubadourMaxHealth = 5;
@@ -32,7 +29,6 @@
       turn: 0,
       outcome: null,
       selectedMaterial: "wood",
-      buildGridMode: "advanced",
       editorTool: "member",
       selectedMemberId: null,
       pendingMemberStart: null,
@@ -41,11 +37,7 @@
       buildError: false,
       cannonAngle: 45,
       cannonPower: 50,
-      shotType: "normal",
       shotCount: 0,
-      passedFirePlayers: [],
-      hotseatNotice: null,
-      hotseatNoticeId: 0,
     };
   }
 
@@ -53,25 +45,8 @@
     return cannonBaseShotCost + power * cannonPowerCostPerPercent;
   }
 
-  function cannonShotCostForType(power, shotType = "normal") {
-    const baseCost = shotType === "large" ? largeShotBaseCost : cannonBaseShotCost;
-    return baseCost + power * cannonPowerCostPerPercent;
-  }
-
-  function cannonShotMassMultiplierForType(shotType = "normal") {
-    return shotType === "large" ? 2 : 1;
-  }
-
-  function canAffordAnyShot(player) {
-    return Boolean(player) && player.coins >= cannonShotCostForType(0, "normal");
-  }
-
   function getMemberCost(material, length) {
     return Math.ceil(materialCostsPerFoot[material] * length - 1e-9);
-  }
-
-  function getBuildGridSize(mode) {
-    return mode === "simple" ? simpleBuildGridSize : buildGridSize;
   }
 
   //keep the balance and its history in sync without changing the old player object
@@ -84,20 +59,7 @@
   }
 
   function addBuildPhaseIncome(players) {
-    return players.map((player) => {
-      const income = getBuildPhaseIncome(player);
-      const elevationBonus = income - buildPhaseIncomeCoins;
-      return recordCoinTransaction(
-        player,
-        income,
-        `Round reward (base ${buildPhaseIncomeCoins} + elevation ${elevationBonus})`,
-      );
-    });
-  }
-
-  function getBuildPhaseIncome(player) {
-    return buildPhaseIncomeCoins
-      + Math.floor(getHighestMemberElevation(player) * buildPhaseIncomePerFoot);
+    return players.map((player) => recordCoinTransaction(player, buildPhaseIncomeCoins, "Round reward"));
   }
 
   function normalizeName(value, defaultName) {
@@ -113,13 +75,6 @@
       bottom: Math.min(...vertices.map((point) => point.y)),
       top: Math.max(...vertices.map((point) => point.y)),
     };
-  }
-
-  function getHighestMemberElevation(player) {
-    return (player.tower || []).reduce(
-      (highest, member) => Math.max(highest, getMemberBounds(member).top),
-      0,
-    );
   }
 
   function getTowerHeight(player) {
@@ -158,10 +113,7 @@
       }
       if (
         component.length < 2
-        || !component.some((part) => (
-          getMemberBounds(part).bottom <= geometryEpsilon
-          || getMemberCenterlineEndpoints(part).some((point) => point.y <= geometryEpsilon)
-        ))
+        || !component.some((part) => getMemberBounds(part).bottom <= geometryEpsilon)
       ) {
         continue;
       }
@@ -409,48 +361,6 @@
     return null;
   }
 
-  function hasGroundSupport(tower, candidate) {
-    const members = [...tower, candidate];
-    const supportedIds = new Set(
-      members
-        .filter((member) => {
-          const bounds = getMemberBounds(member);
-          const endpoints = getMemberCenterlineEndpoints(member);
-          return bounds.bottom <= buildArea.bottom + geometryEpsilon
-            || endpoints.some((point) => point.y <= geometryEpsilon);
-        })
-        .map((member) => member.id),
-    );
-    if (supportedIds.has(candidate.id)) {
-      return true;
-    }
-
-    const connected = new Map(members.map((member) => [member.id, []]));
-    for (let index = 0; index < members.length; index += 1) {
-      for (let otherIndex = index + 1; otherIndex < members.length; otherIndex += 1) {
-        const first = members[index];
-        const second = members[otherIndex];
-        if (getConnectionPoint(first, second) || getNearEndpointConnectionPoint(first, second)) {
-          connected.get(first.id).push(second.id);
-          connected.get(second.id).push(first.id);
-        }
-      }
-    }
-
-    const visited = new Set(supportedIds);
-    const queue = [...supportedIds];
-    while (queue.length) {
-      const currentId = queue.shift();
-      for (const neighborId of connected.get(currentId) || []) {
-        if (!visited.has(neighborId)) {
-          visited.add(neighborId);
-          queue.push(neighborId);
-        }
-      }
-    }
-    return visited.has(candidate.id);
-  }
-
   function validatePlacement(player, member) {
     const bounds = getMemberBounds(member);
     if (
@@ -516,17 +426,10 @@
     };
   }
 
-  function validateMemberEndpoints(
-    player,
-    material,
-    start,
-    end,
-    id = "preview",
-    gridSize = buildGridSize,
-  ) {
+  function validateMemberEndpoints(player, material, start, end, id = "preview") {
     const length = Math.hypot(end.x - start.x, end.y - start.y);
-    if (length < gridSize - geometryEpsilon) {
-      return { error: `A member must be at least one grid interval (${gridSize} ft) long.` };
+    if (length < buildGridSize - geometryEpsilon) {
+      return { error: "A member must be at least one grid interval (0.5 ft) long." };
     }
     if (material === "brick" && Math.abs(start.x - end.x) > geometryEpsilon) {
       return { error: "Brick members must be vertical." };
@@ -550,8 +453,6 @@
       state.selectedMaterial,
       state.pendingMemberStart,
       center,
-      "preview",
-      getBuildGridSize(state.buildGridMode),
     );
     if (result.error) {
       return { valid: false, error: result.error };
@@ -603,7 +504,6 @@
       turn: 1,
       outcome: null,
       selectedMaterial: "wood",
-      buildGridMode: "advanced",
       editorTool: "member",
       selectedMemberId: null,
       pendingMemberStart: null,
@@ -612,11 +512,7 @@
       buildError: false,
       cannonAngle: 45,
       cannonPower: 50,
-      shotType: "normal",
       shotCount: 0,
-      passedFirePlayers: [],
-      hotseatNotice: null,
-      hotseatNoticeId: 0,
     };
   }
 
@@ -683,58 +579,19 @@
         if (state.screen !== "match" || state.phase !== "build") {
           return state;
         }
-        const player = state.players[state.activePlayerIndex];
-        const unsupportedMember = player.tower.find((member) => (
-          !hasGroundSupport(
-            player.tower.filter((existing) => existing.id !== member.id),
-            member,
-          )
-        ));
-        if (unsupportedMember) {
-          return {
-            ...state,
-            buildMessage: "This build has an unsupported member. Set the build on the ground or connect every beam to a grounded member before continuing.",
-            buildError: true,
-          };
-        }
         const nextPlayerIndex = state.activePlayerIndex === 0 ? 1 : 0;
         const nextPhase = state.activePlayerIndex === 0 ? "build" : "fire";
-        const nextState = {
+        return {
           ...state,
           activePlayerIndex: nextPlayerIndex,
           phase: nextPhase,
           editorTool: nextPhase === "build" ? "member" : null,
           selectedMemberId: null,
           pendingMemberStart: null,
-          passedFirePlayers: nextPhase === "fire" ? [] : state.passedFirePlayers,
           buildMessage: "",
           buildError: false,
         };
-        return setHotseatNotice(
-          nextState,
-          `Hotseat: ${state.players[nextPlayerIndex].name}'s ${nextPhase === "build" ? "build" : "firing"} turn.`,
-        );
       }
-      case "CLEAR_HOTSEAT_NOTICE":
-        if (state.hotseatNoticeId !== action.noticeId) {
-          return state;
-        }
-        return { ...state, hotseatNotice: null };
-      case "SET_BUILD_GRID_MODE":
-        if (
-          state.screen !== "match"
-          || state.phase !== "build"
-          || !["simple", "advanced"].includes(action.mode)
-        ) {
-          return state;
-        }
-        return {
-          ...state,
-          buildGridMode: action.mode,
-          pendingMemberStart: null,
-          buildMessage: "",
-          buildError: false,
-        };
       case "MOVE_TROUBADOUR": {
         if (
           state.screen !== "match"
@@ -777,11 +634,22 @@
         if (state.screen !== "match" || state.phase !== "fire") {
           return state;
         }
-        return advanceFireTurn(
-          state,
-          state.activePlayerIndex,
-          [...(state.passedFirePlayers || []), state.activePlayerIndex],
-        );
+        const roundComplete = state.activePlayerIndex === 1;
+        return {
+          ...state,
+          players: roundComplete ? addBuildPhaseIncome(state.players) : state.players,
+          activePlayerIndex: roundComplete ? 0 : 1,
+          phase: roundComplete ? "build" : "fire",
+          turn: state.turn + (roundComplete ? 1 : 0),
+          shotCount: 0,
+          editorTool: roundComplete ? "member" : null,
+          selectedMemberId: null,
+          pendingMemberStart: null,
+          buildMessage: roundComplete
+            ? `New build phase: both players receive ${buildPhaseIncomeCoins} coins.`
+            : "",
+          buildError: false,
+        };
       }
       case "SELECT_TOOL":
         if (state.screen !== "match" || state.phase !== "build") {
@@ -846,8 +714,8 @@
         }
 
         const snapped = {
-          x: Math.round(action.point.x / getBuildGridSize(state.buildGridMode)) * getBuildGridSize(state.buildGridMode),
-          y: Math.round(action.point.y / getBuildGridSize(state.buildGridMode)) * getBuildGridSize(state.buildGridMode),
+          x: Math.round(action.point.x / buildGridSize) * buildGridSize,
+          y: Math.round(action.point.y / buildGridSize) * buildGridSize,
         };
         if (
           Math.abs(action.point.x - snapped.x) > geometryEpsilon
@@ -879,8 +747,8 @@
         }
 
         const end = {
-          x: Math.round(action.end.x / getBuildGridSize(state.buildGridMode)) * getBuildGridSize(state.buildGridMode),
-          y: Math.round(action.end.y / getBuildGridSize(state.buildGridMode)) * getBuildGridSize(state.buildGridMode),
+          x: Math.round(action.end.x / buildGridSize) * buildGridSize,
+          y: Math.round(action.end.y / buildGridSize) * buildGridSize,
         };
         if (
           Math.abs(action.end.x - end.x) > geometryEpsilon
@@ -896,7 +764,6 @@
           state.pendingMemberStart,
           end,
           memberId,
-          getBuildGridSize(state.buildGridMode),
         );
         const placement = validateMemberEndpoints(
           player,
@@ -959,8 +826,8 @@
           return state;
         }
         const center = {
-          x: Math.round(action.center.x / getBuildGridSize(state.buildGridMode)) * getBuildGridSize(state.buildGridMode),
-          y: Math.round(action.center.y / getBuildGridSize(state.buildGridMode)) * getBuildGridSize(state.buildGridMode),
+          x: Math.round(action.center.x / buildGridSize) * buildGridSize,
+          y: Math.round(action.center.y / buildGridSize) * buildGridSize,
         };
         if (center.x === original.center.x && center.y === original.center.y) {
           return state;
@@ -1048,31 +915,18 @@
           return { ...state, cannonPower: action.value };
         }
         return state;
-      case "SET_SHOT_TYPE":
-        if (
-          state.screen !== "match"
-          || state.phase !== "fire"
-          || !["normal", "large"].includes(action.shotType)
-        ) {
-          return state;
-        }
-        return { ...state, shotType: action.shotType };
       case "FIRE_CANNON": {
         if (state.screen !== "match" || state.phase !== "fire") {
           return state;
         }
         const shooter = state.players[state.activePlayerIndex];
-        const cost = cannonShotCostForType(state.cannonPower, state.shotType);
+        const cost = cannonShotCost(state.cannonPower);
         if (!shooter || shooter.coins < cost) {
           return state;
         }
         const players = state.players.map((player, index) => (
           index === state.activePlayerIndex
-            ? recordCoinTransaction(
-              player,
-              -cost,
-              state.shotType === "large" ? "Large Shot fired" : "Cannon fired",
-            )
+            ? recordCoinTransaction(player, -cost, "Cannon fired")
             : player
         ));
         return {
@@ -1168,9 +1022,14 @@
               },
           };
         }
-        return advanceFireTurn({
+        return {
           ...state,
           players,
+          activePlayerIndex: shooterIndex,
+          phase: "fire",
+          editorTool: null,
+          selectedMemberId: null,
+          pendingMemberStart: null,
           buildMessage: [
             action.towerCollapsed ? "The tower collapsed, but the troubadour survived." : "",
             action.fracturedMembers
@@ -1181,7 +1040,7 @@
               : "",
           ].filter(Boolean).join(" "),
           buildError: false,
-        }, shooterIndex);
+        };
       }
       case "RESTART_MATCH":
       case "REMATCH":
@@ -1222,19 +1081,13 @@
   global.TowerSiege = global.TowerSiege || {};
   Object.assign(global.TowerSiege, {
     buildPhaseIncomeCoins,
-    buildPhaseIncomePerFoot,
     cannonShotCost,
-    cannonShotCostForType,
-    cannonShotMassMultiplierForType,
     buildGridSize,
     buildAreaBounds: buildArea,
     createInitialState,
     heightRewardCoins,
     heightRewardThreshold,
-    getBuildGridSize,
-    getHighestMemberElevation,
     getMemberCost,
-    getBuildPhaseIncome,
     materialCostsPerFoot,
     pointInsideBuildArea,
     previewPlacement,

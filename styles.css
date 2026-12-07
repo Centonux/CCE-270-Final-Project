@@ -744,39 +744,6 @@ p {
   justify-content: center;
 }
 
-.hotseat-notice {
-  position: fixed;
-  z-index: 50;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: max-content;
-  max-width: min(90vw, 32rem);
-  padding: 0.8rem 1.2rem;
-  border: 2px solid rgba(91, 61, 37, 0.55);
-  border-radius: 0.6rem;
-  background: rgba(255, 248, 223, 0.97);
-  box-shadow: 0 0.5rem 1.5rem rgba(48, 29, 16, 0.25);
-  color: #4a3424;
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-align: center;
-  text-transform: uppercase;
-  pointer-events: none;
-  animation: hotseat-notice-lifecycle 5s ease forwards;
-}
-
-@keyframes hotseat-notice-lifecycle {
-  0%, 60% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
 .match-screen .tower-scene {
   width: min(300px, 100%);
 }
@@ -913,17 +880,6 @@ p {
   fill: #e5a13e;
   stroke: #75472c;
   stroke-width: 1.5;
-}
-
-.build-ghost-cursor {
-  fill: #fff8df;
-  stroke: #315b3c;
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.build-ghost.is-invalid .build-ghost-cursor {
-  stroke: #a53d2f;
 }
 
 .build-ghost-price {

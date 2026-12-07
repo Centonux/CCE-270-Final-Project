@@ -70,6 +70,14 @@
     onComplete,
     targetOffset,
   ) {
+    // Keep the original public signature working for existing callers while
+    // allowing the optional mass multiplier used by large shots.
+    if (typeof massMultiplier === "function") {
+      targetOffset = onComplete;
+      onComplete = onFrame;
+      onFrame = massMultiplier;
+      massMultiplier = 1;
+    }
     const Matter = global.Matter;
     if (!Matter) {
       throw new Error("Matter.js is required to simulate a cannon shot.");
